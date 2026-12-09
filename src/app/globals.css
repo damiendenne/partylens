@@ -44,7 +44,9 @@ body {
 [class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-purple-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-fuchsia-"] { background-color: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 [class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
 [class*="text-amber-"], [class*="text-purple-"], [class*="text-blue-"], [class*="text-cyan-"], [class*="text-fuchsia-"] { color: var(--accent-light) !important; }
+[class*="text-red-"], [class*="text-green-"], [class*="text-emerald-"] { color: var(--accent-light) !important; }
 [class*="border-amber-"], [class*="border-purple-"], [class*="border-blue-"], [class*="border-cyan-"], [class*="border-fuchsia-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
+[class*="border-red-"], [class*="border-green-"], [class*="border-emerald-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
 [class*="from-purple-"], [class*="from-blue-"], [class*="from-amber-"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-purple-"], [class*="to-blue-"], [class*="to-cyan-"], [class*="to-amber-"] { --tw-gradient-to: var(--accent-light) !important; }
 [data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
@@ -76,6 +78,22 @@ html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !i
 html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
 html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
 html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
+
+html[data-theme="dark"] [class*="bg-red-"],
+html[data-theme="dark"] [class*="bg-green-"],
+html[data-theme="dark"] [class*="bg-emerald-"] { background-color: #E31269 !important; }
+html[data-theme="light"] [class*="bg-red-"],
+html[data-theme="light"] [class*="bg-green-"],
+html[data-theme="light"] [class*="bg-emerald-"] { background-color: #E31269 !important; }
+
+/* Décor de fond conforme aux maquettes : sobre en sombre, pastilles rose pâle en clair. */
+html[data-theme="dark"] .bg-blobs { background: #0B0912 !important; }
+html[data-theme="dark"] .bg-blobs .blob { display: none !important; }
+html[data-theme="light"] .bg-blobs { background: #F2F4F7 !important; }
+html[data-theme="light"] .bg-blobs .blob { display: block !important; opacity: .16 !important; filter: blur(80px); }
+html[data-theme="light"] .bg-blobs .blob-pink { background: #F7C6D9 !important; }
+html[data-theme="light"] .bg-blobs .blob-purple { background: #EED9F0 !important; }
+html[data-theme="light"] .bg-blobs .blob-blue { background: #F8DDE8 !important; }
 
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
