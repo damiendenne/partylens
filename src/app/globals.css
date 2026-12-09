@@ -35,7 +35,6 @@ body {
 /* Les pages historiques utilisent encore des classes Tailwind orange/violet.
    Ces règles les raccordent à la nouvelle identité sans modifier leur logique. */
 [class*="bg-[#0f071e]"], [class*="bg-[#030005]"], [class*="bg-[#170c2c]"], [class*="bg-[#150a28]"] { background-color: var(--bg-dark) !important; }
-[class*="bg-orange-500"], [class*="bg-pink-500"] { background-color: var(--accent) !important; }
 [class*="text-orange-500"], [class*="text-orange-400"], [class*="text-orange-300"] { color: var(--accent-light) !important; }
 [class*="border-orange-500"], [class*="border-orange-400"] { border-color: var(--accent) !important; }
 [class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
