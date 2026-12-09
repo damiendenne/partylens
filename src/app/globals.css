@@ -66,6 +66,17 @@ html[data-theme="light"] main [class*="bg-[#eaeaea]"],
 html[data-theme="light"] main [class*="bg-[#dedede]"] { background-color: #F2F4F7 !important; }
 html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !important; }
 
+/* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
+   remplacer les surfaces PartyLens. */
+html[data-theme="dark"] main [class*="bg-white/"] { background-color: rgba(33,21,37,.92) !important; }
+html[data-theme="dark"] main [class*="border-white"] { border-color: #3A263A !important; }
+html[data-theme="dark"] main [class*="text-gray-"] { color: #C7B8C5 !important; }
+html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
+html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
+html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
+html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
+html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
+
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
 @media (max-width: 639px) {
