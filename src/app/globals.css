@@ -39,6 +39,13 @@ body {
 [class*="border-orange-500"], [class*="border-orange-400"] { border-color: var(--accent) !important; }
 [class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-pink-500"], [class*="to-orange-500"], [class*="to-amber-500"] { --tw-gradient-to: var(--accent-light) !important; }
+[class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
+[class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-purple-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-fuchsia-"] { background-color: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+[class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
+[class*="text-amber-"], [class*="text-purple-"], [class*="text-blue-"], [class*="text-cyan-"], [class*="text-fuchsia-"] { color: var(--accent-light) !important; }
+[class*="border-amber-"], [class*="border-purple-"], [class*="border-blue-"], [class*="border-cyan-"], [class*="border-fuchsia-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
+[class*="from-purple-"], [class*="from-blue-"], [class*="from-amber-"] { --tw-gradient-from: var(--accent) !important; }
+[class*="to-purple-"], [class*="to-blue-"], [class*="to-cyan-"], [class*="to-amber-"] { --tw-gradient-to: var(--accent-light) !important; }
 [data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
 [data-theme="light"] [class*="text-white"] { color: #241421 !important; }
 
