@@ -107,6 +107,8 @@ html[data-theme="dark"] main [class*="text-amber-"] { color: #FF4F98 !important;
 html[data-theme="light"] main [class*="text-orange-"],
 html[data-theme="light"] main [class*="text-amber-"] { color: #E31269 !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: #E31269 !important; }
+html[data-theme="dark"] main a[class*="bg-emerald-"],
+html[data-theme="light"] main a[class*="bg-emerald-"] { color: #FFFFFF !important; }
 
 /* Contraste stable des actions, quel que soit l'ancien nom de couleur utilisé. */
 html[data-theme="dark"] main button { color: #FFFFFF !important; }
