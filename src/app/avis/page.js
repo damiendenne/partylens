@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, limit } from 'firebase/firestore';
 import { ArrowLeft, Star, Send, CheckCircle, MessageSquare, Mail, User, Loader2, Sun, Moon } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 export default function AvisPage() {
   const [darkMode, setDarkMode] = useState(true);
@@ -90,11 +91,7 @@ export default function AvisPage() {
           </Link>
         </div>
 
-        <img 
-          src="/logo-partylens.png" 
-          alt="PartyLens" 
-          className="w-[420px] max-w-[90vw] h-auto mb-6 drop-shadow-md" 
-        />
+        <Logo className="mb-6" classNameLogo="w-24 md:w-32" classNameText="text-3xl md:text-4xl mt-4" />
         
         <h1 className={`text-2xl md:text-3xl font-extrabold tracking-tight text-center mb-10 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
           Votre avis nous intéresse

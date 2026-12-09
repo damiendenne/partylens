@@ -7,6 +7,7 @@ import { db, auth } from "@/lib/firebase";
 import { doc, updateDoc, onSnapshot } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { ArrowLeft, Baby, Cake, Check, Heart, Star, Loader2, Sun, Moon } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 const BUCKET = "partylens-94ad0.firebasestorage.app";
 
@@ -182,11 +183,7 @@ function CatalogueContent() {
         {/* HEADER */}
         <header className="mb-10 text-left">
           <div className="mb-6">
-            <img
-              src="/logo-partylens.png"
-              alt="PartyLens"
-              className="h-auto w-48 drop-shadow-md"
-            />
+            <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tight">

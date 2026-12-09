@@ -5,6 +5,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, orderBy, onSnapshot, doc } from 'firebase/firestore';
 import { QRCodeSVG } from 'qrcode.react';
 import { Maximize, Minimize, Camera, Sun, Moon } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 export default function LiveWall({ params }) {
   const unwrappedParams = use(params);
@@ -100,7 +101,7 @@ export default function LiveWall({ params }) {
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6">
-        <img src="/logo-partylens.png" alt="PartyLens" className="w-56 drop-shadow-md" />
+        <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
         <div className={`w-16 h-16 rounded-2xl backdrop-blur-md flex items-center justify-center animate-bounce border ${
           darkMode ? 'bg-white/10 border-white/20 text-orange-400' : 'bg-[#eaeaea] border-slate-300 text-orange-600'
         }`}>
@@ -165,11 +166,7 @@ export default function LiveWall({ params }) {
 
       {/* LOGO PARTYLENS EN HAUT À GAUCHE */}
       <div className="fixed top-8 left-8 z-40">
-        <img
-          src="/logo-partylens.png"
-          alt="PartyLens"
-          className="w-48 md:w-64 h-auto drop-shadow-md"
-        />
+        <Logo className="drop-shadow-md" classNameLogo="w-16 md:w-20" classNameText="text-xl md:text-2xl mt-2" />
       </div>
 
       {/* DIAPORAMA PHOTO */}

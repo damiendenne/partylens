@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { doc, onSnapshot, collection, query, orderBy } from 'firebase/firestore';
 import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 export default function FinalGallery({ params }) {
   const unwrappedParams = use(params);
@@ -201,11 +202,7 @@ export default function FinalGallery({ params }) {
       <div className="max-w-6xl w-full relative z-10 flex flex-col items-center">
         
         {/* LOGO & HEADER */}
-        <img 
-          src="/logo-partylens.png" 
-          alt="PartyLens" 
-          className="w-[420px] max-w-[90vw] h-auto mb-6 drop-shadow-md" 
-        />
+        <Logo className="mb-6" classNameLogo="w-24 md:w-32" classNameText="text-3xl md:text-4xl mt-4" />
 
         <header className="mb-12 text-center">
           <h1 className={`text-2xl md:text-3xl font-extrabold tracking-tight mb-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>

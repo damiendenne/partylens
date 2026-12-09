@@ -6,6 +6,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "fire
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, ArrowRight, Sun, Moon } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -148,7 +149,7 @@ export default function LoginPage() {
           : 'border-slate-300/80 bg-white/80 shadow-xl text-slate-900'
       }`}>
         <div className="text-center mb-8">
-          <img src="/logo-partylens.png" className="w-32 mx-auto mb-4 drop-shadow-md" alt="PartyLens" />
+          <Logo className="mx-auto mb-4" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
           <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
             {isRegister ? "Inscription" : "Connexion"}
           </h1>

@@ -7,6 +7,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Camera, Music, Share2, ArrowLeft, CheckCircle2, BookOpen, Image as ImageIcon, QrCode, X, Sparkles, Loader2, Sun, Moon, Mic, Square } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import Link from 'next/link';
+import { Logo } from '@/components/logo';
 
 export default function GuestPage({ params }) {
   const unwrappedParams = use(params);
@@ -355,11 +356,7 @@ export default function GuestPage({ params }) {
           <ArrowLeft size={18} />
         </button>
 
-        <img 
-          src="/logo-partylens.png" 
-          alt="PartyLens" 
-          className="w-36 h-auto drop-shadow-md" 
-        />
+        <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
 
         <button 
           onClick={handleShare} 

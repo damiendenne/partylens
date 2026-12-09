@@ -7,6 +7,7 @@ import { doc, onSnapshot, getDoc, collection, query, orderBy, deleteDoc, updateD
 import { onAuthStateChanged } from 'firebase/auth';
 import { Music, Image as ImageIcon, ArrowLeft, Loader2, ExternalLink, Trash2, Layout, Lock, Power, Star, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
+import { Logo } from '@/components/logo';
 
 export default function DJDashboard() {
   const router = useRouter();
@@ -146,11 +147,7 @@ export default function DJDashboard() {
       <div className="relative z-10 w-full max-w-6xl flex flex-col items-center">
         
         {/* LOGO */}
-        <img 
-          src="/logo-partylens.png" 
-          alt="PartyLens" 
-          className="w-[320px] max-w-[80vw] h-auto mb-8 drop-shadow-md" 
-        />
+        <Logo className="mb-8" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
 
         {/* HEADER DE LA RÉGIE */}
         <header className={`w-full mb-10 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 ${

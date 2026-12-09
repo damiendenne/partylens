@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Camera, ArrowRight, Sparkles } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 /** Responsive PartyLens advertising banner.
  * Use format="leaderboard", "square" or "mobile".
@@ -17,7 +18,7 @@ export default function AdBanner({ format = 'leaderboard', href = '/register?dem
       <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-orange-500/25 blur-3xl" />
       <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
         <div className="flex items-center justify-between gap-4">
-          <img src="/logo-partylens.png" alt="PartyLens" className="h-12 w-auto object-contain" />
+          <Logo className="shrink-0" classNameLogo="w-12" classNameText="text-sm mt-2" />
           <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-orange-200">Animation événementielle</span>
         </div>
         <div className="mt-6 max-w-2xl">

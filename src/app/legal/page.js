@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, FileText, Scale, ShieldCheck, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
+import { Logo } from '@/components/logo';
 
 export default function LegalPage() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function LegalPage() {
             <ArrowLeft size={16} /> RETOUR
           </button>
           
-          <img src="/logo-partylens.png" alt="Logo PartyLens" className="w-36 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]" />
+          <Logo className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
           
           <div className="w-20 hidden md:block"></div>
         </header>

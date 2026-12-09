@@ -5,6 +5,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'fire
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, Edit3, Sun, Moon } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 // 1. Contenu du formulaire recevant l'état darkMode
 function LoginContent({ darkMode }) {
@@ -136,7 +137,7 @@ function LoginContent({ darkMode }) {
         : 'bg-[#eaeaea]/80 border border-slate-300/80 shadow-slate-300/30 text-slate-900'
     }`}>
       <div className="text-center mb-8">
-        <img src="/logo-partylens.png" className="w-[280px] max-w-[80vw] mx-auto mb-6 drop-shadow-md" alt="Logo" />
+        <Logo className="mx-auto mb-6" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
         <h1 className={`text-2xl md:text-3xl font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
           {isRegister ? 'Créer votre compte' : 'Espace Organisateur & DJ'}
         </h1>
