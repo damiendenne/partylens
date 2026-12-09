@@ -32,6 +32,17 @@ body {
 [data-theme="light"] .blob { opacity: .14; }
 [data-theme="light"] .glass-card { background: rgba(255,255,255,.82); border-color: var(--border-light); box-shadow: 0 15px 35px rgba(36,20,33,.08); }
 
+/* Les pages historiques utilisent encore des classes Tailwind orange/violet.
+   Ces règles les raccordent à la nouvelle identité sans modifier leur logique. */
+[class*="bg-[#0f071e]"], [class*="bg-[#030005]"], [class*="bg-[#170c2c]"], [class*="bg-[#150a28]"] { background-color: var(--bg-dark) !important; }
+[class*="bg-orange-500"], [class*="bg-pink-500"] { background-color: var(--accent) !important; }
+[class*="text-orange-500"], [class*="text-orange-400"], [class*="text-orange-300"] { color: var(--accent-light) !important; }
+[class*="border-orange-500"], [class*="border-orange-400"] { border-color: var(--accent) !important; }
+[class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
+[class*="to-pink-500"], [class*="to-orange-500"], [class*="to-amber-500"] { --tw-gradient-to: var(--accent-light) !important; }
+[data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
+[data-theme="light"] [class*="text-white"] { color: #241421 !important; }
+
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
 @media (max-width: 639px) {
