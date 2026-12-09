@@ -71,8 +71,10 @@ html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !i
 /* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
    remplacer les surfaces PartyLens. */
 html[data-theme="dark"] main [class*="bg-white/"] { background-color: rgba(33,21,37,.92) !important; }
+html[data-theme="dark"] main [class*="bg-white"] { background-color: #211525 !important; color: #FFFFFF !important; }
 html[data-theme="dark"] main [class*="border-white"] { border-color: #3A263A !important; }
 html[data-theme="dark"] main [class*="text-gray-"] { color: #C7B8C5 !important; }
+html[data-theme="dark"] main [class*="text-white"] { color: #FFFFFF !important; }
 html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
 html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
 html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
@@ -94,6 +96,17 @@ html[data-theme="light"] .bg-blobs .blob { display: block !important; opacity: .
 html[data-theme="light"] .bg-blobs .blob-pink { background: #F7C6D9 !important; }
 html[data-theme="light"] .bg-blobs .blob-purple { background: #EED9F0 !important; }
 html[data-theme="light"] .bg-blobs .blob-blue { background: #F8DDE8 !important; }
+
+html[data-theme="light"] main {
+  background-image:
+    radial-gradient(circle at 8% 88%, rgba(247,198,217,.55) 0 175px, transparent 176px),
+    radial-gradient(circle at 92% 12%, rgba(238,217,240,.58) 0 185px, transparent 186px) !important;
+}
+html[data-theme="dark"] main [class*="text-orange-"],
+html[data-theme="dark"] main [class*="text-amber-"] { color: #FF4F98 !important; }
+html[data-theme="light"] main [class*="text-orange-"],
+html[data-theme="light"] main [class*="text-amber-"] { color: #E31269 !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: #E31269 !important; }
 
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
