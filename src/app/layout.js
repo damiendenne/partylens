@@ -21,6 +21,7 @@ export default function RootLayout({ children }) {
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="googlebot" content="index, follow" />
         <meta name="theme-color" content="#030005" />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var m=document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'dark';localStorage.setItem('partylens_dark_mode',JSON.stringify(t!=='light'));document.documentElement.dataset.theme=t;document.addEventListener('click',function(e){var b=e.target.closest('[aria-label="Changer le mode d\'affichage"]');if(!b)return;setTimeout(function(){var light=document.documentElement.dataset.theme==='light';var next=light?'dark':'light';document.cookie='partylens_theme='+next+'; path=/; max-age=31536000; SameSite=Lax';document.documentElement.dataset.theme=next;localStorage.setItem('partylens_dark_mode',JSON.stringify(next==='dark'));},0)},true)}catch(e){}})()` }} />
         <meta httpEquiv="content-language" content="fr-FR" />
         <meta property="og:title" content="PartyLens — Animation photo interactive" />
         <meta property="og:description" content="Photobooth, galerie et animations live pour des souvenirs inoubliables." />

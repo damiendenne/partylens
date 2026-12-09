@@ -1,12 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --bg-dark: #030005;
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --neon-pink: #ff007f;
-  --neon-purple: #9d00ff;
-  --neon-blue: #00d4ff;
+  --bg-dark: #0B0912;
+  --surface-dark: #15101D;
+  --card-dark: #211525;
+  --border-dark: #3A263A;
+  --bg-light: #F2F4F7;
+  --surface-light: #FFFFFF;
+  --card-light: #FFFFFF;
+  --border-light: #E9D7E1;
+  --accent: #E31269;
+  --accent-light: #FF4F98;
+  --accent-dark: #B90D55;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(227, 18, 105, 0.22);
+  --neon-pink: #E31269;
+  --neon-purple: #713A70;
+  --neon-blue: #22D3EE;
 }
 
 body {
@@ -15,6 +25,13 @@ body {
   font-family: 'Inter', sans-serif;
   overflow-x: hidden;
 }
+
+/* Harmonisation PartyLens : rose #E31269, prune sombre et gris clair. */
+[data-theme="light"] body { background-color: var(--bg-light); color: #241421; }
+[data-theme="light"] .bg-blobs { background: radial-gradient(circle at 50% 50%, #F2F4F7 0%, #FFFFFF 100%); }
+[data-theme="light"] .blob { opacity: .14; }
+[data-theme="light"] .glass-card { background: rgba(255,255,255,.82); border-color: var(--border-light); box-shadow: 0 15px 35px rgba(36,20,33,.08); }
+
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
 @media (max-width: 639px) {
