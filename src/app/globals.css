@@ -51,7 +51,20 @@ body {
 [data-theme="light"] [class*="bg-[#f4f4f6]"], [data-theme="light"] [class*="bg-[#eaeaea]"], [data-theme="light"] [class*="bg-[#dedede]"] { background-color: var(--bg-light) !important; }
 [data-theme="light"] [class*="bg-white"] { background-color: #FFFFFF !important; }
 [data-theme="light"] [class*="text-white"] { color: #241421 !important; }
-main > div.absolute[class*="blur-"] { background: radial-gradient(circle, rgba(227,18,105,.26) 0%, transparent 72%) !important; opacity: .38; }
+main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(227,18,105,.12) 0%, transparent 72%) !important; background-color: transparent !important; opacity: .22 !important; }
+html[data-theme="dark"] main { background-color: #0B0912 !important; }
+html[data-theme="light"] main { background-color: #F2F4F7 !important; color: #241421; }
+html[data-theme="light"] main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(227,18,105,.06) 0%, transparent 72%) !important; opacity: .14 !important; }
+
+/* Les pages historiques utilisent encore leurs anciens fonds Tailwind. */
+html[data-theme="dark"] main [class*="bg-[#0f071e]"],
+html[data-theme="dark"] main [class*="bg-[#030005]"],
+html[data-theme="dark"] main [class*="bg-[#170c2c]"],
+html[data-theme="dark"] main [class*="bg-[#150a28]"] { background-color: #0B0912 !important; }
+html[data-theme="light"] main [class*="bg-[#f4f4f6]"],
+html[data-theme="light"] main [class*="bg-[#eaeaea]"],
+html[data-theme="light"] main [class*="bg-[#dedede]"] { background-color: #F2F4F7 !important; }
+html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !important; }
 
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
