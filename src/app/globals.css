@@ -108,6 +108,26 @@ html[data-theme="light"] main [class*="text-orange-"],
 html[data-theme="light"] main [class*="text-amber-"] { color: #E31269 !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: #E31269 !important; }
 
+/* Contraste stable des actions, quel que soit l'ancien nom de couleur utilisé. */
+html[data-theme="dark"] main button { color: #FFFFFF !important; }
+html[data-theme="light"] main button { color: #241421 !important; }
+html[data-theme="dark"] main button[class*="bg-pink-"],
+html[data-theme="dark"] main button[class*="bg-orange-"],
+html[data-theme="dark"] main button[class*="bg-purple-"],
+html[data-theme="dark"] main button[class*="bg-blue-"],
+html[data-theme="dark"] main button[class*="bg-green-"],
+html[data-theme="dark"] main button[class*="bg-emerald-"],
+html[data-theme="dark"] main button[class*="bg-red-"],
+html[data-theme="light"] main button[class*="bg-pink-"],
+html[data-theme="light"] main button[class*="bg-orange-"],
+html[data-theme="light"] main button[class*="bg-purple-"],
+html[data-theme="light"] main button[class*="bg-blue-"],
+html[data-theme="light"] main button[class*="bg-green-"],
+html[data-theme="light"] main button[class*="bg-emerald-"],
+html[data-theme="light"] main button[class*="bg-red-"],
+html[data-theme="dark"] main button[class*="bg-gradient"],
+html[data-theme="light"] main button[class*="bg-gradient"] { color: #FFFFFF !important; }
+
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
 @media (max-width: 639px) {
