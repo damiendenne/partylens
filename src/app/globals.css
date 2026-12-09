@@ -40,6 +40,7 @@ body {
 [class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-pink-500"], [class*="to-orange-500"], [class*="to-amber-500"] { --tw-gradient-to: var(--accent-light) !important; }
 [class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
+[class~="bg-emerald-500"], [class~="bg-green-500"], [class~="bg-red-500"], [class~="bg-rose-500"] { background-color: var(--accent) !important; }
 [class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-purple-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-fuchsia-"] { background-color: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 [class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
 [class*="text-amber-"], [class*="text-purple-"], [class*="text-blue-"], [class*="text-cyan-"], [class*="text-fuchsia-"] { color: var(--accent-light) !important; }
@@ -47,7 +48,10 @@ body {
 [class*="from-purple-"], [class*="from-blue-"], [class*="from-amber-"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-purple-"], [class*="to-blue-"], [class*="to-cyan-"], [class*="to-amber-"] { --tw-gradient-to: var(--accent-light) !important; }
 [data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
+[data-theme="light"] [class*="bg-[#f4f4f6]"], [data-theme="light"] [class*="bg-[#eaeaea]"], [data-theme="light"] [class*="bg-[#dedede]"] { background-color: var(--bg-light) !important; }
+[data-theme="light"] [class*="bg-white"] { background-color: #FFFFFF !important; }
 [data-theme="light"] [class*="text-white"] { color: #241421 !important; }
+main > div.absolute[class*="blur-"] { background: radial-gradient(circle, rgba(227,18,105,.26) 0%, transparent 72%) !important; opacity: .38; }
 
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
