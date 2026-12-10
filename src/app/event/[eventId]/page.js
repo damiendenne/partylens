@@ -281,7 +281,10 @@ export default function GuestPage({ params }) {
       });
       showNotification("🎤 Demande karaoké envoyée !");
       setKaraokeFirstName(""); setKaraokeLastName(""); setKaraokeTitle(""); setKaraokeArtist(""); setKaraokeNote("");
-    } catch (err) { console.error("Erreur karaoké :", err); }
+    } catch (err) {
+      console.error("Erreur karaoké :", err);
+      showNotification("Impossible d'envoyer la demande. Réessayez.");
+    }
     setLoading(false);
   };
 
