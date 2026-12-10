@@ -19,6 +19,7 @@ export default function DJDashboard() {
   const [requests, setRequests] = useState([]);
   const [karaokeRequests, setKaraokeRequests] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [addingRequest, setAddingRequest] = useState('');
   const [activeTab, setActiveTab] = useState('music');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -108,6 +109,17 @@ export default function DJDashboard() {
 
   const handleDeleteKaraokeRequest = async (id) => {
     try { await deleteDoc(doc(db, "events", eventId, "karaokeRequests", id)); } catch (e) { console.error(e); }
+  };
+
+  const handleAddRequest = async (request, provider) => {
+    setAddingRequest(`${request.id}-${provider}`);
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch('/api/integrations/add-request', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId, requestId: request.id, provider }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Ajout impossible.');
+    } catch (error) { alert(error.message); }
+    setAddingRequest('');
   };
 
   const formatTime = (firebaseDate) => {
@@ -290,7 +302,10 @@ export default function DJDashboard() {
                         <p className="font-bold text-xs tracking-wider mb-1">{req.song}</p>
                         <span className={`text-[10px] font-semibold ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>{formatTime(req.createdAt)}</span>
                       </div>
-                      <button 
+                      <div className="flex items-center gap-2">
+                        <button disabled={addingRequest === `${req.id}-youtube`} onClick={() => handleAddRequest(req, 'youtube')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-youtube` ? '...' : 'YouTube'}</button>
+                        <button disabled={addingRequest === `${req.id}-spotify`} onClick={() => handleAddRequest(req, 'spotify')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-spotify` ? '...' : 'Spotify'}</button>
+                        <button 
                         onClick={() => handleDeleteRequest(req.id)} 
                         className={`p-2 rounded-xl transition-all border-none cursor-pointer ${
                           darkMode ? 'text-slate-400 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent' : 'text-slate-500 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent'
@@ -298,7 +313,8 @@ export default function DJDashboard() {
                         title="Supprimer la demande"
                       >
                         <Trash2 size={16} />
-                      </button>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
