@@ -5,6 +5,7 @@ import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moo
 import { db, storage } from "@/lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { setDoc, serverTimestamp, doc, onSnapshot } from "firebase/firestore";
+import { moderateImage } from "@/lib/moderateImage";
 
 const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
 const PHOTO_QUEUE_STORE = "photos";
@@ -295,6 +296,18 @@ export default function PhotoboothPage({ params }) {
         }
         if (uploadError) continue;
         const url = await getDownloadURL(storageRef);
+        const moderation = await moderateImage(url).catch((error) => ({ allowed: false, error }));
+        if (!moderation.allowed) {
+          await setDoc(doc(db, "events", eventId, "photos", queuedPhoto.id), {
+            url,
+            frameNumber: queuedPhoto.frameNumber,
+            createdAt: queuedPhoto.createdAt,
+            type: "photo",
+            moderationStatus: "blocked"
+          }, { merge: true });
+          await removeQueuedPhoto(queuedPhoto.id);
+          continue;
+        }
         await setDoc(doc(db, "events", eventId, "photos", queuedPhoto.id), {
           url,
           frameNumber: queuedPhoto.frameNumber,
@@ -569,13 +582,29 @@ export default function PhotoboothPage({ params }) {
         if (uploadError) throw uploadError;
 
         const url = await getDownloadURL(storageRef);
+
+        const moderation = await moderateImage(url);
+        if (!moderation.allowed) {
+          await setDoc(doc(db, "events", eventId, "photos", photoId), {
+            url,
+            frameNumber: selectedFrameNumber,
+            createdAt: serverTimestamp(),
+            type: "photo",
+            moderationStatus: "blocked"
+          });
+          await removeQueuedPhoto(photoId);
+          setStep("live");
+          alert("La photo a été mise en attente pour vérification automatique. Elle n’est pas visible dans la galerie.");
+          return;
+        }
         setCapturedPhotoUrl(url);
 
         await setDoc(doc(db, "events", eventId, "photos", photoId), {
           url,
           frameNumber: selectedFrameNumber,
           createdAt: serverTimestamp(),
-          type: "photo"
+          type: "photo",
+          moderationStatus: "approved"
         });
         await removeQueuedPhoto(photoId);
 

@@ -52,7 +52,7 @@ export default function GaleriePage() {
         // Écoute des Photos
         const qPhotos = query(collection(db, "events", eventId, "photos"));
         const unsubPhotos = onSnapshot(qPhotos, (snap) => {
-          setPhotos(snap.docs.map(d => ({ id: d.id, isVideo: false, ...d.data() })));
+          setPhotos(snap.docs.map(d => ({ id: d.id, isVideo: false, ...d.data() })).filter((photo) => photo.moderationStatus !== 'blocked'));
         });
 
         // Écoute des Vidéos

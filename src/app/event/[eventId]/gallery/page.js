@@ -45,7 +45,7 @@ export default function FinalGallery({ params }) {
     // 2. Flux photos en temps réel
     const q = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
     const unsubPhotos = onSnapshot(q, (snap) => {
-      setPhotos(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setPhotos(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter((photo) => photo.moderationStatus !== 'blocked'));
     });
 
     return () => { unsubEvent(); unsubPhotos(); };

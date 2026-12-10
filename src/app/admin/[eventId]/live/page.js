@@ -49,7 +49,7 @@ export default function LiveWall({ params }) {
 
     const q = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
     const unsubPhotos = onSnapshot(q, (snap) => {
-      const newPhotos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const newPhotos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter((photo) => photo.moderationStatus !== 'blocked');
       setPhotos(newPhotos);
       if (newPhotos.length > 0) setCurrentIndex(0);
     });

@@ -8,6 +8,7 @@ import { Camera, Music, Share2, ArrowLeft, CheckCircle2, BookOpen, Image as Imag
 import { QRCodeSVG } from 'qrcode.react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
+import { moderateImage } from '@/lib/moderateImage';
 
 export default function GuestPage({ params }) {
   const unwrappedParams = use(params);
@@ -215,6 +216,7 @@ export default function GuestPage({ params }) {
       }
 
       const options = { maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true, fileType: 'image/jpeg' };
+      let blockedCount = 0;
 
       for (const currentFile of selectedFiles) {
         let finalFile = currentFile;
@@ -234,18 +236,28 @@ export default function GuestPage({ params }) {
         const url = await getDownloadURL(storageRef);
         
         const targetCollection = isVideo ? "videos" : "photos";
+        let isBlockedByModeration = false;
+        if (!isVideo) {
+          const moderation = await moderateImage(url);
+          if (!moderation.allowed) {
+            blockedCount += 1;
+            isBlockedByModeration = true;
+          }
+        }
         await addDoc(collection(db, "events", eventId, targetCollection), { 
-          url, 
+          url,
+          ...(isVideo ? {} : { moderationStatus: isBlockedByModeration ? "blocked" : "approved" }),
           createdAt: serverTimestamp() 
         });
       }
 
-      showNotification(`🚀 ${selectedFiles.length} Média(s) publié(s) !`);
+      const publishedCount = selectedFiles.length - blockedCount;
+      showNotification(blockedCount ? `🛡️ ${publishedCount} média(s) publié(s), ${blockedCount} photo(s) mise(s) en attente de vérification.` : `🚀 ${selectedFiles.length} Média(s) publié(s) !`);
       setFile(null);
       if (fileInput) fileInput.value = "";
     } catch (err) { 
       console.error("Erreur d'envoi :", err);
-      alert("Une erreur est survenue lors de l'envoi de vos médias.");
+      alert(err?.message || "Une erreur est survenue lors de l'envoi de vos médias.");
     }
     setLoading(false);
   };

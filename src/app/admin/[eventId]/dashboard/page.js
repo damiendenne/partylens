@@ -118,6 +118,15 @@ export default function DJDashboard() {
     try { await deleteDoc(doc(db, "events", eventId, "karaokeRequests", id)); } catch (e) { console.error(e); }
   };
 
+  const handleApprovePhoto = async (id) => {
+    try { await updateDoc(doc(db, "events", eventId, "photos", id), { moderationStatus: "approved", moderatedAt: serverTimestamp() }); } catch (e) { console.error(e); }
+  };
+
+  const handleDeletePhoto = async (id) => {
+    if (!confirm("Supprimer cette photo ?")) return;
+    try { await deleteDoc(doc(db, "events", eventId, "photos", id)); } catch (e) { console.error(e); }
+  };
+
   const handleAddRequest = async (request, provider) => {
     setAddingRequest(`${request.id}-${provider}`);
     try {
@@ -281,7 +290,7 @@ export default function DJDashboard() {
           {[
             ['music', `DEMANDES MUSICALES (${requests.length})`],
             ['karaoke', `DEMANDES KARAOKÉ (${karaokeRequests.length})`],
-            ['photos', `GALERIE PHOTOS (${photos.length})`]
+            ['photos', `GALERIE PHOTOS (${photos.filter((photo) => photo.moderationStatus !== 'blocked').length})`]
           ].map(([key, label]) => (
             <button key={key} type="button" onClick={() => setActiveTab(key)} className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-[10px] font-black uppercase tracking-wider transition-all ${activeTab === key ? 'border-[#D080A0] bg-[#D080A0] text-white shadow-lg shadow-[#D080A0]/20' : darkMode ? 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-[#D080A0]' : 'border-slate-300 bg-white text-slate-700 hover:border-[#D080A0]'}`}>
               {key === 'music' ? <Music size={15} /> : key === 'karaoke' ? <Mic2 size={15} /> : <ImageIcon size={15} />} {label}
@@ -349,7 +358,7 @@ export default function DJDashboard() {
               darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'
             }`}>
               <h2 className={`mb-6 flex items-center gap-2.5 text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                <ImageIcon size={18} className="text-[#D080A0]" /> GALERIE PHOTOS ({photos.length})
+                <ImageIcon size={18} className="text-[#D080A0]" /> GALERIE PHOTOS ({photos.filter((photo) => photo.moderationStatus !== 'blocked').length})
               </h2>
 
               {isFinished ? (
@@ -358,13 +367,13 @@ export default function DJDashboard() {
                   <p className="font-bold text-sm">Soirée Clôturée</p>
                   <p className="text-[11px] text-slate-400 mt-1">Accès aux photos transféré à l'organisateur.</p>
                 </div>
-              ) : photos.length === 0 ? (
+              ) : photos.filter((photo) => photo.moderationStatus !== 'blocked').length === 0 ? (
                 <div className={`text-center py-16 rounded-2xl border ${darkMode ? 'bg-white/[0.02] border-white/5 text-slate-400' : 'bg-[#f4f4f6] border-slate-300/60 text-slate-600'}`}>
                   <p className="text-xs font-semibold">Aucune photo envoyée pour le moment</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[500px] overflow-y-auto pr-2">
-                  {photos.map(photo => (
+                  {photos.filter((photo) => photo.moderationStatus !== 'blocked').map(photo => (
                     <img 
                       key={photo.id} 
                       src={photo.url} 
@@ -376,6 +385,12 @@ export default function DJDashboard() {
                   ))}
                 </div>
               )}
+              {photos.some((photo) => photo.moderationStatus === 'blocked') && <div className={`mt-8 rounded-2xl border p-4 ${darkMode ? 'border-[#D080A0]/30 bg-[#D080A0]/10' : 'border-[#D080A0]/40 bg-[#fff4f8]'}`}>
+                <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-[#D080A0]">Photos à vérifier ({photos.filter((photo) => photo.moderationStatus === 'blocked').length})</h3>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {photos.filter((photo) => photo.moderationStatus === 'blocked').map(photo => <div key={photo.id} className="flex items-center gap-3 rounded-xl border border-[#D080A0]/30 p-2"><img src={photo.url} className="h-20 w-20 rounded-lg object-cover" alt="Photo à vérifier" /><div className="flex gap-2"><button onClick={() => handleApprovePhoto(photo.id)} className="rounded-lg bg-[#D080A0] px-3 py-2 text-[10px] font-black text-white">AUTORISER</button><button onClick={() => handleDeletePhoto(photo.id)} className="rounded-lg border border-red-400/40 px-3 py-2 text-[10px] font-black text-red-400">SUPPRIMER</button></div></div>)}
+                </div>
+              </div>}
             </div>
           </div>}
 
