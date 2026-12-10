@@ -139,6 +139,21 @@ html[data-theme="light"] main [class*="from-amber-"] { --tw-gradient-from: #A953
 html[data-theme="light"] main [class*="to-orange-"],
 html[data-theme="light"] main [class*="to-amber-"] { --tw-gradient-to: #D99C78 !important; }
 
+/* Priorité au mode réellement rendu par les pages historiques, même si leur
+   ancien état local n'est pas encore synchronisé avec le cookie. */
+main[class*="bg-[#0f071e]"], main[class*="bg-[#030005]"], main[class*="bg-[#170c2c]"], main[class*="bg-[#150a28]"] { background-color: #100914 !important; color: #FFF3F8 !important; }
+main[class*="bg-[#0f071e]"] [class*="bg-white"], main[class*="bg-[#030005]"] [class*="bg-white"], main[class*="bg-[#170c2c]"] [class*="bg-white"], main[class*="bg-[#150a28]"] [class*="bg-white"] { background-color: #211525 !important; color: #FFF3F8 !important; }
+main[class*="bg-[#0f071e]"] [class*="text-slate-"], main[class*="bg-[#030005]"] [class*="text-slate-"], main[class*="bg-[#170c2c]"] [class*="text-slate-"], main[class*="bg-[#150a28]"] [class*="text-slate-"] { color: #F7D8E5 !important; }
+main[class*="bg-[#f4f4f6]"], main[class*="bg-[#eaeaea]"], main[class*="bg-[#dedede]"] { background-color: #F6F1F4 !important; color: #301927 !important; }
+main[class*="bg-[#f4f4f6]"] [class*="bg-white"], main[class*="bg-[#eaeaea]"] [class*="bg-white"], main[class*="bg-[#dedede]"] [class*="bg-white"] { background-color: #FFFAFB !important; color: #301927 !important; }
+
+/* Boutons PartyLens : rose pour l'action, prune pour les surfaces, or pour
+   les détails premium — jamais de bleu/vert/orange isolé. */
+main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"], main button[class*="bg-green-"], main button[class*="bg-emerald-"], main button[class*="bg-red-"] { background-color: #C66B98 !important; border-color: #C66B98 !important; color: #FFF !important; }
+main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"], main a[class*="bg-green-"], main a[class*="bg-emerald-"], main a[class*="bg-red-"] { background-color: #C66B98 !important; border-color: #C66B98 !important; color: #FFF !important; }
+main button[class*="bg-white"], main a[class*="bg-white"] { background-color: #211525 !important; border-color: #6E3D59 !important; color: #FFF3F8 !important; }
+html[data-theme="light"] main button[class*="bg-white"], html[data-theme="light"] main a[class*="bg-white"] { background-color: #FFFAFB !important; border-color: #E9C5D6 !important; color: #301927 !important; }
+
 /* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
    remplacer les surfaces PartyLens. */
 html[data-theme="dark"] main [class*="bg-white/"] { background-color: rgba(33,21,37,.92) !important; }
