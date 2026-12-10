@@ -294,7 +294,7 @@ export default function RegisterPage() {
   const [darkMode, setDarkMode] = useState(true);
 
   return (
-    <main className={`min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden transition-colors duration-300 ${
+    <main className={`register-page ${darkMode ? 'register-dark' : 'register-light'} min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden transition-colors duration-300 ${
       darkMode 
         ? 'bg-gradient-to-b from-[#2d104d] via-[#210a3b] to-[#140427] text-white selection:bg-[#D080A0] selection:text-white' 
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
@@ -342,6 +342,18 @@ export default function RegisterPage() {
         .input-style:focus {
           border-color: #D080A0 !important;
           box-shadow: 0 0 15px rgba(249, 115, 22, 0.3);
+        }
+        html[data-theme="light"] .input-style::placeholder {
+          color: #6E3D59 !important;
+          opacity: 1 !important;
+        }
+        html[data-theme="dark"] .input-style::placeholder {
+          color: #E8B4C8 !important;
+          opacity: 1 !important;
+        }
+        .register-light .input-style::placeholder {
+          color: #6E3D59 !important;
+          opacity: 1 !important;
         }
       `}</style>
     </main>
