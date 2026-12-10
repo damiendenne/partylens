@@ -3,12 +3,15 @@ import Stripe from 'stripe';
 import { Resend } from 'resend';
 import { requireUser, unauthorized } from '@/lib/apiAuth';
 import { adminDb, admin } from '@/lib/firebaseAdmin';
+import { rateLimit } from '@/lib/rateLimit';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req) {
   try {
+    const limited = rateLimit(req, 'checkout', 8);
+    if (limited) return limited;
     const authUser = await requireUser(req);
     if (!authUser) return unauthorized();
     const body = await req.json();

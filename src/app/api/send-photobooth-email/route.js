@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { adminDb } from '@/lib/firebaseAdmin';
+import { rateLimit } from '@/lib/rateLimit';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request) {
   try {
+    const limited = rateLimit(request, 'photobooth-email', 10);
+    if (limited) return limited;
     const { email, photoUrl, eventId } = await request.json();
 
     if (!email || !photoUrl || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254) {

@@ -1,7 +1,10 @@
 import { Resend } from 'resend';
 import { requireUser, unauthorized } from '@/lib/apiAuth';
+import { rateLimit } from '@/lib/rateLimit';
 const resend = new Resend(process.env.RESEND_API_KEY);
 export async function POST(request) {
+  const limited = rateLimit(request, 'welcome-email', 3);
+  if (limited) return limited;
   const user = await requireUser(request);
   if (!user) return unauthorized();
   const { email, name } = await request.json();
