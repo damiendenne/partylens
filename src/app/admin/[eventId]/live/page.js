@@ -94,20 +94,20 @@ export default function LiveWall({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
         ) : (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
         )}
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6">
         <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
         <div className={`w-16 h-16 rounded-2xl backdrop-blur-md flex items-center justify-center animate-bounce border ${
-          darkMode ? 'bg-white/10 border-white/20 text-orange-400' : 'bg-[#eaeaea] border-slate-300 text-orange-600'
+          darkMode ? 'bg-white/10 border-white/20 text-[#E7B783]' : 'bg-[#eaeaea] border-slate-300 text-[#E7B783]'
         }`}>
           <Camera size={32} />
         </div>
-        <p className={`font-bold uppercase tracking-widest text-sm ${darkMode ? 'text-orange-400' : 'text-orange-600'} animate-pulse`}>
+        <p className={`font-bold uppercase tracking-widest text-sm ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'} animate-pulse`}>
           En attente des premières photos...
         </p>
       </div>
@@ -131,9 +131,9 @@ export default function LiveWall({ params }) {
           />
         ) : (
           darkMode ? (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
           ) : (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
           )
         )}
       </div>
@@ -144,7 +144,7 @@ export default function LiveWall({ params }) {
           onClick={toggleDarkMode}
           className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl ${
             darkMode 
-              ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+              ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
               : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
           }`}
           aria-label="Changer le mode d'affichage"
@@ -198,7 +198,7 @@ export default function LiveWall({ params }) {
         <div className="bg-white p-2.5 rounded-2xl shadow-md">
           {baseUrl && <QRCodeSVG value={`${baseUrl}/event/${eventId}`} size={95} />}
         </div>
-        <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-orange-400' : 'text-orange-600'}`}>
+        <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
           Scannez & Participez
         </p>
       </div>

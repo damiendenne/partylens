@@ -496,7 +496,7 @@ export default function SuperAdmin() {
       <div className={`min-h-screen flex items-center justify-center italic font-black uppercase tracking-[0.3em] ${
         darkMode ? 'bg-gradient-to-b from-[#2d104d] via-[#210a3b] to-[#140427] text-white' : 'bg-[#f4f4f6] text-slate-900'
       }`}>
-        <Loader2 className="animate-spin text-orange-400" size={32} />
+        <Loader2 className="animate-spin text-[#E7B783]" size={32} />
       </div>
     );
   }
@@ -506,7 +506,7 @@ export default function SuperAdmin() {
       onClick={() => setDarkMode(!darkMode)}
       className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
         darkMode 
-          ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+          ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
           : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
       }`}
       aria-label="Changer le mode d'affichage"
@@ -526,13 +526,13 @@ export default function SuperAdmin() {
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {darkMode ? (
             <>
-              <svg className="absolute -top-12 left-0 w-full h-[500px] text-orange-500/35 blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
+              <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#E7B783] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
                 <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
               </svg>
-              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-orange-500/40 via-amber-400/30 to-pink-500/20 rounded-full blur-[130px]"></div>
+              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-amber-400/30 to-[#F9B4D2] rounded-full blur-[130px]"></div>
             </>
           ) : (
-            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-purple-200/30 via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
           )}
         </div>
 
@@ -541,14 +541,14 @@ export default function SuperAdmin() {
         }`}>
           <div className="text-center mb-8">
             <h1 className={`text-4xl font-black italic uppercase tracking-tighter mb-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              CONSOLE <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent">BOSS</span>
+              CONSOLE <span className="bg-gradient-to-r from-[#C66B98] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
             </h1>
-            <p className={`text-xs uppercase tracking-widest font-bold ${darkMode ? 'text-orange-200/70' : 'text-orange-600/80'}`}>Accès restreint administrateur</p>
+            <p className={`text-xs uppercase tracking-widest font-bold ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>Accès restreint administrateur</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className={`block text-[10px] font-black uppercase tracking-wider mb-2 ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>Adresse Email</label>
+              <label className={`block text-[10px] font-black uppercase tracking-wider mb-2 ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>Adresse Email</label>
               <input
                 type="email"
                 value={emailInput}
@@ -556,13 +556,13 @@ export default function SuperAdmin() {
                 placeholder="contact@partylens.fr"
                 required
                 className={`w-full p-4 rounded-2xl text-xs font-bold outline-none transition-all ${
-                  darkMode ? 'bg-black/40 border border-white/20 text-white focus:border-orange-400 placeholder:text-gray-500' : 'bg-white border border-slate-300 text-slate-900 focus:border-orange-500 placeholder:text-slate-400 shadow-sm'
+                  darkMode ? 'bg-black/40 border border-white/20 text-white focus:border-[#E7B783] placeholder:text-gray-500' : 'bg-white border border-slate-300 text-slate-900 focus:border-[#E7B783] placeholder:text-slate-400 shadow-sm'
                 }`}
               />
             </div>
 
             <div>
-              <label className={`block text-[10px] font-black uppercase tracking-wider mb-2 ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>Mot de passe</label>
+              <label className={`block text-[10px] font-black uppercase tracking-wider mb-2 ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>Mot de passe</label>
               <input
                 type="password"
                 value={passwordInput}
@@ -570,19 +570,19 @@ export default function SuperAdmin() {
                 placeholder="••••••••••••"
                 required
                 className={`w-full p-4 rounded-2xl text-xs font-bold outline-none transition-all ${
-                  darkMode ? 'bg-black/40 border border-white/20 text-white focus:border-orange-400 placeholder:text-gray-500' : 'bg-white border border-slate-300 text-slate-900 focus:border-orange-500 placeholder:text-slate-400 shadow-sm'
+                  darkMode ? 'bg-black/40 border border-white/20 text-white focus:border-[#E7B783] placeholder:text-gray-500' : 'bg-white border border-slate-300 text-slate-900 focus:border-[#E7B783] placeholder:text-slate-400 shadow-sm'
                 }`}
               />
             </div>
 
             {loginError && (
-              <p className="text-red-400 text-[10px] font-black uppercase tracking-wider text-center">{loginError}</p>
+              <p className="text-[#C66B98] text-[10px] font-black uppercase tracking-wider text-center">{loginError}</p>
             )}
 
             <button
               type="submit"
               disabled={submittingLogin}
-              className="w-full mt-4 bg-gradient-to-r from-orange-500 via-amber-500 to-pink-500 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-orange-300/40 cursor-pointer"
+              className="w-full mt-4 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] cursor-pointer"
             >
               {submittingLogin ? <Loader2 className="animate-spin" size={16} /> : <>Se connecter <ArrowRight size={16} /></>}
             </button>
@@ -611,20 +611,20 @@ export default function SuperAdmin() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <svg className="absolute -top-12 left-0 w-full h-[500px] text-orange-500/35 blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#E7B783] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
               <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
             </svg>
-            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-orange-500/40 via-amber-400/30 to-pink-500/20 rounded-full blur-[130px]"></div>
+            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-amber-400/30 to-[#F9B4D2] rounded-full blur-[130px]"></div>
           </>
         ) : (
-          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-purple-200/30 via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto">
         <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
           <h1 className={`text-5xl md:text-6xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            CONSOLE <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent">BOSS</span>
+            CONSOLE <span className="bg-gradient-to-r from-[#C66B98] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
           </h1>
 
           <nav className={`flex flex-wrap gap-2 p-1.5 rounded-full border backdrop-blur-xl shadow-lg ${
@@ -647,7 +647,7 @@ export default function SuperAdmin() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-full text-[10px] font-black uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-gradient-to-r from-orange-500 via-amber-500 to-pink-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] border border-orange-300/40'
+                    ? 'bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] border border-[#E7B783]'
                     : darkMode 
                       ? 'text-gray-300 hover:text-white hover:bg-white/10' 
                       : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200'
@@ -661,9 +661,9 @@ export default function SuperAdmin() {
 
         {activeTab === "dashboard" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4">
-            <StatCard label="CHIFFRE D'AFFAIRES" value={`${stats.totalCA.toFixed(0)}€`} icon={<Euro className="text-orange-400" />} darkMode={darkMode} />
-            <StatCard label="ABONNEMENTS" value={`${(stats.bronze.ca + stats.silver.ca + stats.gold.ca).toFixed(0)}€`} icon={<Zap className="text-amber-300" />} darkMode={darkMode} />
-            <StatCard label="CADRES UNITÉS" value={stats.frames.count} icon={<CheckCircle className="text-orange-400" />} darkMode={darkMode} />
+            <StatCard label="CHIFFRE D'AFFAIRES" value={`${stats.totalCA.toFixed(0)}€`} icon={<Euro className="text-[#E7B783]" />} darkMode={darkMode} />
+            <StatCard label="ABONNEMENTS" value={`${(stats.bronze.ca + stats.silver.ca + stats.gold.ca).toFixed(0)}€`} icon={<Zap className="text-[#E7B783]" />} darkMode={darkMode} />
+            <StatCard label="CADRES UNITÉS" value={stats.frames.count} icon={<CheckCircle className="text-[#E7B783]" />} darkMode={darkMode} />
           </div>
         )}
 
@@ -671,26 +671,26 @@ export default function SuperAdmin() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in">
             {feedbacks.map((f) => (
               <div key={f.id} className={`border p-8 rounded-[35px] relative group transition-all backdrop-blur-xl shadow-xl ${
-                darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-orange-400/80' : 'bg-white/90 border-slate-300 text-slate-950 hover:border-orange-500/80 shadow-slate-300/40'
+                darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#E7B783]' : 'bg-white/90 border-slate-300 text-slate-950 hover:border-[#E7B783] shadow-slate-300/40'
               }`}>
                 <button 
                   onClick={() => deleteFeedback(f.id)}
-                  className={`absolute top-6 right-6 transition-colors cursor-pointer ${darkMode ? 'text-gray-400 hover:text-red-400' : 'text-slate-400 hover:text-red-600'}`}
+                  className={`absolute top-6 right-6 transition-colors cursor-pointer ${darkMode ? 'text-gray-400 hover:text-[#C66B98]' : 'text-slate-400 hover:text-[#C66B98]'}`}
                 >
                   <Trash2 size={18} />
                 </button>
 
                 <div className="flex items-center gap-1 mb-6">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} fill={i < f.rating ? "#fbbf24" : "none"} className={i < f.rating ? "text-amber-400" : "text-gray-400"} />
+                    <Star key={i} size={14} fill={i < f.rating ? "#fbbf24" : "none"} className={i < f.rating ? "text-[#E7B783]" : "text-gray-400"} />
                   ))}
                 </div>
 
                 <p className="text-lg font-bold italic mb-6 leading-tight">&ldquo;{f.message}&rdquo;</p>
 
                 <div className={`space-y-3 pt-6 border-t ${darkMode ? 'border-white/10' : 'border-slate-200'}`}>
-                  <div className={`flex items-center gap-3 text-[10px] font-black uppercase tracking-wider ${darkMode ? 'text-orange-200/80' : 'text-orange-700'}`}>
-                    <Mail size={14} className="text-orange-400" /> {f.email}
+                  <div className={`flex items-center gap-3 text-[10px] font-black uppercase tracking-wider ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+                    <Mail size={14} className="text-[#E7B783]" /> {f.email}
                   </div>
                   <div className="flex items-center gap-3 text-[9px] font-black uppercase tracking-widest text-gray-400">
                     <Calendar size={14} /> {f.createdAt?.toDate().toLocaleDateString('fr-FR')}
@@ -704,7 +704,7 @@ export default function SuperAdmin() {
                   href={`mailto:${f.email}?subject=Votre avis sur PartyLens`}
                   className={`mt-6 block text-center py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all no-underline shadow-md ${
                     darkMode 
-                      ? 'bg-white/15 hover:bg-white text-white hover:text-purple-950 border border-white/25' 
+                      ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border border-white/25' 
                       : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300'
                   }`}
                 >
@@ -732,8 +732,8 @@ export default function SuperAdmin() {
               ...photoboothEmails.map((e) => [e.email.toLowerCase(), { email: e.email, source: 'Photobooth', date: e.createdAt }])
             ]).values()].sort((a, b) => (b.date?.seconds || 0) - (a.date?.seconds || 0)).map((item) => (
               <div key={item.email} className={`flex items-center justify-between gap-4 p-5 rounded-2xl border ${darkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'}`}>
-                <div><Mail size={16} className="inline mr-3 text-orange-400" /><span className="font-bold">{item.email}</span></div>
-                <div className="flex items-center gap-3"><span className="text-[10px] uppercase font-black opacity-60">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-orange-500 text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-pink-500 text-white text-[10px] font-black uppercase">Promo</button></div>
+                <div><Mail size={16} className="inline mr-3 text-[#E7B783]" /><span className="font-bold">{item.email}</span></div>
+                <div className="flex items-center gap-3"><span className="text-[10px] uppercase font-black opacity-60">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-[#E7B783] text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-[#C66B98] text-white text-[10px] font-black uppercase">Promo</button></div>
               </div>
             ))}
           </div>
@@ -741,10 +741,10 @@ export default function SuperAdmin() {
 
         {activeTab === "boite-mail" && (
           <div className={`rounded-3xl border p-8 text-center animate-in fade-in ${darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white border-slate-300 text-slate-900'}`}>
-            <Mail size={48} className="mx-auto mb-4 text-orange-400" />
+            <Mail size={48} className="mx-auto mb-4 text-[#E7B783]" />
             <h2 className="text-2xl font-black uppercase mb-2">Boîte mail PartyLens</h2>
             <p className="opacity-70 mb-6">Ouvre ta messagerie Zimbra OVH pour consulter tous tes e-mails et les réponses clients.</p>
-            <a href="https://zimbra1.mail.ovh.net/modern/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl px-8 py-4 bg-gradient-to-r from-orange-500 to-pink-500 text-white font-black uppercase text-xs no-underline">Ouvrir contact@partylens.fr</a>
+            <a href="https://zimbra1.mail.ovh.net/modern/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl px-8 py-4 bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] text-white font-black uppercase text-xs no-underline">Ouvrir contact@partylens.fr</a>
           </div>
         )}
 
@@ -759,11 +759,11 @@ export default function SuperAdmin() {
                 <label className={`block cursor-pointer rounded-xl border border-dashed p-4 text-center text-xs font-bold uppercase ${darkMode ? 'border-white/20 bg-white/5' : 'border-slate-300 bg-white'}`}>
                   Ajouter plusieurs images depuis le PC
                   <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => setProductImageFiles(Array.from(e.target.files || []))} />
-                  {productImageFiles.length > 0 && <span className="mt-2 block text-orange-400">{productImageFiles.length} image(s) sélectionnée(s)</span>}
+                  {productImageFiles.length > 0 && <span className="mt-2 block text-[#E7B783]">{productImageFiles.length} image(s) sélectionnée(s)</span>}
                 </label>
                 <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.active} onChange={(e) => setProductForm({ ...productForm, active: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Visible dans la boutique</label>
                 <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.customizable} onChange={(e) => setProductForm({ ...productForm, customizable: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Article personnalisable</label>
-                <button disabled={productSaving} className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 p-3 text-xs font-black uppercase text-white">{productSaving ? 'Enregistrement...' : 'Ajouter l’article'}</button>
+                <button disabled={productSaving} className="w-full rounded-xl bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] p-3 text-xs font-black uppercase text-white">{productSaving ? 'Enregistrement...' : 'Ajouter l’article'}</button>
               </div>
             </form>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -771,8 +771,8 @@ export default function SuperAdmin() {
               {products.map((product) => (
                 <div key={product.id} className={`rounded-3xl border p-5 ${darkMode ? 'bg-[#170c2c]/80 border-white/20' : 'bg-white border-slate-300'}`}>
                   {(product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : []).length > 0 && <div className="mb-4 grid grid-cols-2 gap-2">{(product.imageUrls?.length ? product.imageUrls : [product.imageUrl]).map((url) => <img key={url} src={url} alt="" className="h-24 w-full rounded-xl object-cover" />)}</div>}
-                  <div className="flex items-start justify-between gap-3"><div><h3 className="font-black uppercase">{product.name}</h3><p className="mt-1 text-xs opacity-70">{product.description}</p>{product.customizable && <span className="mt-2 inline-block rounded-full bg-orange-500/15 px-2 py-1 text-[9px] font-black uppercase text-orange-400">Personnalisable</span>}</div><strong className="text-orange-400">{Number(product.price).toFixed(2)} €</strong></div>
-                  <div className="mt-4 flex items-center justify-between"><button type="button" onClick={() => toggleProduct(product)} className="rounded-lg border border-orange-500/30 px-3 py-2 text-[10px] font-black uppercase text-orange-400">{product.active ? 'Masquer' : 'Publier'}</button><button type="button" onClick={() => deleteProduct(product)} className="rounded-lg border border-red-500/30 px-3 py-2 text-[10px] font-black uppercase text-red-400">Supprimer</button></div>
+                  <div className="flex items-start justify-between gap-3"><div><h3 className="font-black uppercase">{product.name}</h3><p className="mt-1 text-xs opacity-70">{product.description}</p>{product.customizable && <span className="mt-2 inline-block rounded-full bg-[#E7B783] px-2 py-1 text-[9px] font-black uppercase text-[#E7B783]">Personnalisable</span>}</div><strong className="text-[#E7B783]">{Number(product.price).toFixed(2)} €</strong></div>
+                  <div className="mt-4 flex items-center justify-between"><button type="button" onClick={() => toggleProduct(product)} className="rounded-lg border border-[#E7B783] px-3 py-2 text-[10px] font-black uppercase text-[#E7B783]">{product.active ? 'Masquer' : 'Publier'}</button><button type="button" onClick={() => deleteProduct(product)} className="rounded-lg border border-[#C66B98] px-3 py-2 text-[10px] font-black uppercase text-[#C66B98]">Supprimer</button></div>
                 </div>
               ))}
             </div>
@@ -789,10 +789,10 @@ export default function SuperAdmin() {
               <div key={order.id} className={`rounded-3xl border p-6 ${darkMode ? 'border-white/20 bg-[#170c2c]/80' : 'border-slate-300 bg-white'}`}>
                 <div className="flex flex-wrap justify-between gap-3">
                   <div><h3 className="font-black uppercase">{order.customerName || order.email || 'Client'}</h3><p className="text-xs opacity-70">{order.email}</p></div>
-                  <strong className="text-orange-400">{(Number(order.amountTotal || 0) / 100).toFixed(2)} €</strong>
+                  <strong className="text-[#E7B783]">{(Number(order.amountTotal || 0) / 100).toFixed(2)} €</strong>
                 </div>
                 <div className="mt-4 space-y-1 text-sm">{(order.items || []).map((item, index) => <p key={`${order.id}-${index}`}>{item.name} × {item.quantity}</p>)}</div>
-                <div className="mt-4 flex flex-wrap items-center gap-3"><label className="text-[10px] font-black uppercase opacity-70">Statut</label><select value={order.status || 'paid'} onChange={(e) => updateOrderStatus(order, e.target.value)} className="rounded-lg border border-orange-500/30 bg-black/20 px-3 py-2 text-xs font-black uppercase text-orange-300"><option value="pending">En attente</option><option value="paid">Payée</option><option value="processing">En préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select><button type="button" onClick={() => downloadOrderInvoice(order)} className="rounded-lg bg-orange-500 px-4 py-2 text-[10px] font-black uppercase text-white">Télécharger la facture PDF</button></div>
+                <div className="mt-4 flex flex-wrap items-center gap-3"><label className="text-[10px] font-black uppercase opacity-70">Statut</label><select value={order.status || 'paid'} onChange={(e) => updateOrderStatus(order, e.target.value)} className="rounded-lg border border-[#E7B783] bg-black/20 px-3 py-2 text-xs font-black uppercase text-[#E7B783]"><option value="pending">En attente</option><option value="paid">Payée</option><option value="processing">En préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select><button type="button" onClick={() => downloadOrderInvoice(order)} className="rounded-lg bg-[#E7B783] px-4 py-2 text-[10px] font-black uppercase text-white">Télécharger la facture PDF</button></div>
               </div>
             ))}
           </div>
@@ -811,12 +811,12 @@ export default function SuperAdmin() {
                     key={e.id}
                     className={`border p-8 rounded-[40px] flex flex-wrap justify-between items-center gap-8 transition-all backdrop-blur-xl ${
                       darkMode 
-                        ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-orange-400/90' 
-                        : 'bg-white/90 border-slate-300 text-slate-900 hover:border-orange-500/90 shadow-slate-300/40'
+                        ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#E7B783]' 
+                        : 'bg-white/90 border-slate-300 text-slate-900 hover:border-[#E7B783] shadow-slate-300/40'
                     }`}
                   >
                     <div className="flex-grow min-w-[250px]">
-                      <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1">
+                      <p className="text-[10px] font-black text-[#E7B783] uppercase tracking-widest mb-1">
                         {e.plan || "PLAN GRATUIT / BRONZE"} {e.usbOrdered ? "• Option USB" : ""}
                       </p>
 
@@ -824,7 +824,7 @@ export default function SuperAdmin() {
                         {e.eventName}
                       </h3>
                       
-                      <p className={`text-xs font-bold mb-1 ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>
+                      <p className={`text-xs font-bold mb-1 ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>
                         Organisateur : <span className={darkMode ? 'text-white' : 'text-slate-900'}>{user?.name || user?.email || e.userId}</span>
                       </p>
 
@@ -839,7 +839,7 @@ export default function SuperAdmin() {
                         disabled={downloadingId === e.id}
                         className={`px-5 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border flex items-center gap-2 shadow-md cursor-pointer ${
                           darkMode 
-                            ? 'bg-white/15 hover:bg-white text-white hover:text-purple-950 border-white/25' 
+                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border-white/25' 
                             : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border-slate-300'
                         }`}
                       >
@@ -849,7 +849,7 @@ export default function SuperAdmin() {
 
                       <button
                         onClick={() => purgeEvent(e.id)}
-                        className="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-red-500/30 flex items-center gap-2 cursor-pointer"
+                        className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
                         title="Supprimer la soirée"
                       >
                         <Trash2 size={14} />
@@ -874,19 +874,19 @@ export default function SuperAdmin() {
                   key={e.id}
                   className={`border p-8 rounded-[40px] flex flex-wrap justify-between items-center gap-8 transition-all backdrop-blur-xl ${
                     darkMode 
-                      ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-orange-400/90 hover:shadow-[0_0_30px_rgba(249,115,22,0.45)]' 
-                      : 'bg-white/90 border-slate-300 text-slate-900 hover:border-orange-500/90 shadow-slate-300/40'
+                      ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#E7B783] hover:shadow-[0_0_30px_rgba(249,115,22,0.45)]' 
+                      : 'bg-white/90 border-slate-300 text-slate-900 hover:border-[#E7B783] shadow-slate-300/40'
                   }`}
                 >
                   <div className="flex-grow min-w-[250px]">
-                    <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1">
+                    <p className="text-[10px] font-black text-[#E7B783] uppercase tracking-widest mb-1">
                       {e.usbStatus || "VALIDÉE"}
                     </p>
 
                     <h3 className="text-2xl font-black italic tracking-tighter mb-2">
                       {e.eventName}
                     </h3>
-                    <p className={`text-xs font-bold mb-2 ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>
+                    <p className={`text-xs font-bold mb-2 ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>
                       Organisateur ID : <span className={darkMode ? 'text-white' : 'text-slate-900'}>{e.userId}</span>
                     </p>
 
@@ -899,7 +899,7 @@ export default function SuperAdmin() {
                         <p><strong className={darkMode ? 'text-white' : 'text-slate-900'}>Tél :</strong> {shipping.phone || "Non renseigné"} | <strong className={darkMode ? 'text-white' : 'text-slate-900'}>Email :</strong> {shipping.email}</p>
                       </div>
                     ) : (
-                      <p className="text-xs text-amber-500 italic mt-2">Aucune adresse de livraison renseignée.</p>
+                      <p className="text-xs text-[#E7B783] italic mt-2">Aucune adresse de livraison renseignée.</p>
                     )}
                   </div>
 
@@ -909,12 +909,12 @@ export default function SuperAdmin() {
                         value={e.usbStatus || "en attente"}
                         onChange={(ev) => updateUsbStatus(e.id, ev.target.value)}
                         className={`border px-4 py-2 rounded-xl text-xs font-bold outline-none cursor-pointer ${
-                          darkMode ? 'bg-black/40 border-white/20 text-white focus:border-orange-400' : 'bg-white border-slate-300 text-slate-900 focus:border-orange-500 shadow-sm'
+                          darkMode ? 'bg-black/40 border-white/20 text-white focus:border-[#E7B783]' : 'bg-white border-slate-300 text-slate-900 focus:border-[#E7B783] shadow-sm'
                         }`}
                       >
-                        <option value="en attente" className={darkMode ? "bg-purple-950" : "bg-white"}>En attente</option>
-                        <option value="en préparation" className={darkMode ? "bg-purple-950" : "bg-white"}>En préparation</option>
-                        <option value="envoyé" className={darkMode ? "bg-purple-950" : "bg-white"}>Envoyé</option>
+                        <option value="en attente" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>En attente</option>
+                        <option value="en préparation" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>En préparation</option>
+                        <option value="envoyé" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>Envoyé</option>
                       </select>
                       <input
                         type="text"
@@ -922,7 +922,7 @@ export default function SuperAdmin() {
                         defaultValue={e.trackingNumber || ""}
                         onBlur={(ev) => updateUsbStatus(e.id, e.usbStatus || "en attente", ev.target.value)}
                         className={`border px-4 py-2 rounded-xl text-xs font-bold outline-none ${
-                          darkMode ? 'bg-black/40 border-white/20 text-white focus:border-orange-400 placeholder:text-gray-500' : 'bg-white border-slate-300 text-slate-900 focus:border-orange-500 placeholder:text-slate-400 shadow-sm'
+                          darkMode ? 'bg-black/40 border-white/20 text-white focus:border-[#E7B783] placeholder:text-gray-500' : 'bg-white border-slate-300 text-slate-900 focus:border-[#E7B783] placeholder:text-slate-400 shadow-sm'
                         }`}
                       />
                     </div>
@@ -933,7 +933,7 @@ export default function SuperAdmin() {
                         disabled={downloadingId === e.id}
                         className={`px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border flex items-center gap-2 shadow-md cursor-pointer ${
                           darkMode 
-                            ? 'bg-white/15 hover:bg-white text-white hover:text-purple-950 border-white/25' 
+                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border-white/25' 
                             : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border-slate-300'
                         }`}
                       >
@@ -942,7 +942,7 @@ export default function SuperAdmin() {
                       </button>
                       <button
                         onClick={() => purgeEvent(e.id)}
-                        className="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-red-500/30 flex items-center gap-2 cursor-pointer"
+                        className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
                         title="Supprimer la soirée"
                       >
                         <Trash2 size={14} />
@@ -966,7 +966,7 @@ export default function SuperAdmin() {
                 }`}>
                   <div>
                     <h3 className="text-xl font-black italic tracking-tighter mb-1">{u.name || u.email}</h3>
-                    <p className={`text-xs ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>Plan : <span className="text-amber-500 font-bold">{u.plan || "Gratuit"}</span></p>
+                    <p className={`text-xs ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>Plan : <span className="text-[#E7B783] font-bold">{u.plan || "Gratuit"}</span></p>
                     <p className="text-[10px] text-gray-400 mt-1">ID : {u.id}</p>
                   </div>
                   
@@ -978,7 +978,7 @@ export default function SuperAdmin() {
 
                     <button
                       onClick={() => deleteUser(u.id)}
-                      className="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white p-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-red-500/30 flex items-center gap-2 cursor-pointer"
+                      className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white p-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
                       title="Supprimer le client"
                     >
                       <Trash2 size={16} />
@@ -995,13 +995,13 @@ export default function SuperAdmin() {
             darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
           }`}>
             <h3 className="text-2xl font-black italic mb-4">Espace DJs / Régie</h3>
-            <p className={`text-xs ${darkMode ? 'text-orange-200/80' : 'text-slate-600'}`}>Gestion centralisée des accès DJ et des demandes de titres en temps réel.</p>
+            <p className={`text-xs ${darkMode ? 'text-[#E7B783]' : 'text-slate-600'}`}>Gestion centralisée des accès DJ et des demandes de titres en temps réel.</p>
           </div>
         )}
       </div>
 
       {notify.show && (
-        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-orange-500 via-amber-500 to-pink-500 text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-orange-300/40 z-50 animate-bounce">
+        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] z-50 animate-bounce">
           {notify.msg}
         </div>
       )}
@@ -1015,7 +1015,7 @@ function StatCard({ label, value, icon, darkMode }) {
       darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
     }`}>
       <div>
-        <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${darkMode ? 'text-orange-200/70' : 'text-orange-700'}`}>{label}</p>
+        <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>{label}</p>
         <p className={`text-4xl font-black italic tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>{value}</p>
       </div>
       <div className={`p-4 rounded-2xl border shadow-inner ${darkMode ? 'bg-black/40 border-white/10' : 'bg-slate-100 border-slate-200'}`}>

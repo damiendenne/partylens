@@ -150,7 +150,7 @@ export default function ProfilPage() {
       <div className={`min-h-screen flex items-center justify-center font-black italic uppercase tracking-[0.3em] transition-colors duration-300 ${
         darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
       }`}>
-        <Loader2 className="animate-spin text-orange-400 mr-3" size={24} />
+        <Loader2 className="animate-spin text-[#E7B783] mr-3" size={24} />
         Chargement...
       </div>
     );
@@ -158,15 +158,15 @@ export default function ProfilPage() {
 
   return (
     <main className={`min-h-screen relative overflow-hidden p-6 md:p-12 font-sans flex flex-col transition-colors duration-300 ${
-      darkMode ? 'bg-[#0f071e] text-white selection:bg-orange-500 selection:text-white' : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+      darkMode ? 'bg-[#0f071e] text-white selection:bg-[#E7B783] selection:text-white' : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* Halos de lumière d'ambiance */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-orange-500/20 via-amber-500/10 to-purple-600/20 rounded-full blur-[140px]"></div>
-            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-purple-600/15 to-orange-500/10 rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#C66B98] via-amber-500/10 to-[#F9B4D2] rounded-full blur-[140px]"></div>
+            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#C66B98] to-[#E7B783] rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -176,7 +176,7 @@ export default function ProfilPage() {
         onClick={toggleDarkMode}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
           darkMode 
-            ? 'bg-white/15 text-amber-300 border-white/20 hover:bg-white/25' 
+            ? 'bg-white/15 text-[#E7B783] border-white/20 hover:bg-white/25' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -200,7 +200,7 @@ export default function ProfilPage() {
             <ArrowLeft size={24} />
           </button>
           <h1 className={`text-4xl md:text-5xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            MON <span className="text-orange-500">COMPTE</span>
+            MON <span className="text-[#E7B783]">COMPTE</span>
           </h1>
         </header>
 
@@ -209,11 +209,11 @@ export default function ProfilPage() {
           {/* COLONNE GAUCHE (Formulaire) */}
           <div className="md:col-span-2 space-y-6">
             <div className={`p-8 sm:p-10 rounded-[45px] transition-colors duration-300 ${cardBg}`}>
-              <h2 className={`text-xl font-black uppercase italic tracking-widest mb-8 ${darkMode ? 'text-orange-200/70' : 'text-orange-600'}`}>Informations Personnelles</h2>
+              <h2 className={`text-xl font-black uppercase italic tracking-widest mb-8 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>Informations Personnelles</h2>
               
               <form onSubmit={handleSave} className="space-y-5">
                 <div className="relative">
-                  <User className="absolute left-5 top-5 text-orange-500" size={18} />
+                  <User className="absolute left-5 top-5 text-[#E7B783]" size={18} />
                   <input type="text" placeholder="NOM COMPLET" className={`input-style ${darkMode ? 'dark-input' : 'light-input'}`} value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
                 </div>
 
@@ -223,14 +223,14 @@ export default function ProfilPage() {
                 </div>
 
                 <div className="relative">
-                  <Phone className="absolute left-5 top-5 text-orange-500" size={18} />
+                  <Phone className="absolute left-5 top-5 text-[#E7B783]" size={18} />
                   <input type="tel" placeholder="TÉLÉPHONE" className={`input-style ${darkMode ? 'dark-input' : 'light-input'}`} value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
                 </div>
 
                 <div className="pt-4">
                   <h3 className={`text-[11px] font-black uppercase tracking-[0.2em] mb-4 ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>Adresse de facturation / Livraison</h3>
                   <div className="relative mb-5">
-                    <MapPin className="absolute left-5 top-5 text-orange-500" size={18} />
+                    <MapPin className="absolute left-5 top-5 text-[#E7B783]" size={18} />
                     <input type="text" placeholder="RUE / ADRESSE" className={`input-style ${darkMode ? 'dark-input' : 'light-input'}`} value={formData.street} onChange={(e) => setFormData({...formData, street: e.target.value})} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -242,7 +242,7 @@ export default function ProfilPage() {
                 <button 
                   type="submit" 
                   disabled={saving} 
-                  className="w-full mt-8 py-6 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
+                  className="w-full mt-8 py-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
                 >
                   {saving ? <Loader2 className="animate-spin" size={18} /> : <><Save size={18} /> ENREGISTRER LES MODIFICATIONS</>}
                 </button>
@@ -255,11 +255,11 @@ export default function ProfilPage() {
             
             {/* ABONNEMENT */}
             <div className={`p-8 rounded-[45px] flex flex-col transition-colors duration-300 ${cardBg}`}>
-              <div className="w-12 h-12 bg-orange-500/20 rounded-2xl flex items-center justify-center mb-6 border border-orange-500/30 text-orange-500">
+              <div className="w-12 h-12 bg-[#E7B783] rounded-2xl flex items-center justify-center mb-6 border border-[#E7B783] text-[#E7B783]">
                 <CreditCard size={20} />
               </div>
               <h2 className={`text-[10px] font-black uppercase tracking-[0.3em] mb-2 ${darkMode ? 'text-gray-300' : 'text-slate-600'}`}>Abonnement Actuel</h2>
-              <p className={`text-3xl font-black italic uppercase mb-6 tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>PACK <span className="text-orange-500">{packInfo.plan}</span></p>
+              <p className={`text-3xl font-black italic uppercase mb-6 tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>PACK <span className="text-[#E7B783]">{packInfo.plan}</span></p>
               
               <div className={`space-y-4 mb-8 border-b pb-4 ${darkMode ? 'border-white/10' : 'border-slate-300'}`}>
                 <div className="flex justify-between items-center text-[11px] font-bold pb-1">
@@ -283,17 +283,17 @@ export default function ProfilPage() {
             </div>
 
             {/* ZONE DANGER : SUPPRESSION COMPTE */}
-            <div className="p-8 rounded-[45px] border border-red-500/40 bg-red-500/10 backdrop-blur-3xl flex flex-col items-start shadow-lg">
-              <div className="w-12 h-12 bg-red-500/20 rounded-2xl flex items-center justify-center mb-4 border border-red-500/30 text-red-400">
+            <div className="p-8 rounded-[45px] border border-[#C66B98] bg-[#C66B98] backdrop-blur-3xl flex flex-col items-start shadow-lg">
+              <div className="w-12 h-12 bg-[#C66B98] rounded-2xl flex items-center justify-center mb-4 border border-[#C66B98] text-[#C66B98]">
                 <ShieldAlert size={20} />
               </div>
-              <h2 className="text-[12px] font-black uppercase text-red-400 tracking-widest mb-2">Zone Danger</h2>
+              <h2 className="text-[12px] font-black uppercase text-[#C66B98] tracking-widest mb-2">Zone Danger</h2>
               <p className={`text-[10px] font-bold mb-6 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>
                 La suppression de votre compte est définitive. Toutes vos données, soirées et photos seront effacées instantanément.
               </p>
               <button 
                 onClick={() => setShowDeleteModal(true)}
-                className="w-full py-4 bg-transparent border border-red-500/50 hover:bg-red-600 text-red-400 hover:text-white rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all cursor-pointer"
+                className="w-full py-4 bg-transparent border border-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all cursor-pointer"
               >
                 SUPPRIMER MON COMPTE
               </button>
@@ -306,7 +306,7 @@ export default function ProfilPage() {
       {/* MODALE DE CONFIRMATION DE SUPPRESSION */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-          <div className={`w-full max-w-md p-8 sm:p-10 rounded-[45px] border border-red-500/40 relative shadow-2xl ${
+          <div className={`w-full max-w-md p-8 sm:p-10 rounded-[45px] border border-[#C66B98] relative shadow-2xl ${
             darkMode ? 'bg-[#1a0831] text-white' : 'bg-white text-slate-900'
           }`}>
             
@@ -315,19 +315,19 @@ export default function ProfilPage() {
             </button>
             
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/30 text-red-400">
+              <div className="w-16 h-16 bg-[#C66B98] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#C66B98] text-[#C66B98]">
                 <AlertTriangle size={24} />
               </div>
               <h3 className={`text-2xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>Suppression Définitive</h3>
               <p className={`text-[11px] font-bold mt-3 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-slate-600'}`}>
-                Cette action est irréversible. Pour confirmer, veuillez taper le mot <strong className="text-red-400">SUPPRIMER</strong> ci-dessous.
+                Cette action est irréversible. Pour confirmer, veuillez taper le mot <strong className="text-[#C66B98]">SUPPRIMER</strong> ci-dessous.
               </p>
             </div>
 
             <input 
               type="text" 
               placeholder="Tapez SUPPRIMER" 
-              className={`w-full p-4 mb-6 rounded-2xl border border-red-500/40 font-black uppercase text-center outline-none focus:border-red-500 transition-colors ${
+              className={`w-full p-4 mb-6 rounded-2xl border border-[#C66B98] font-black uppercase text-center outline-none focus:border-[#C66B98] transition-colors ${
                 darkMode ? 'bg-black/50 text-white' : 'bg-slate-100 text-slate-900'
               }`}
               value={deleteConfirmText}
@@ -337,7 +337,7 @@ export default function ProfilPage() {
             <button 
               onClick={handleDeleteAccount}
               disabled={deleteConfirmText !== "SUPPRIMER" || deleting}
-              className="w-full py-5 bg-red-600 text-white rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all border-none cursor-pointer flex items-center justify-center gap-2 hover:bg-red-500 disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
+              className="w-full py-5 bg-[#C66B98] text-white rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all border-none cursor-pointer flex items-center justify-center gap-2 hover:bg-[#C66B98] disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
             >
               {deleting ? <Loader2 className="animate-spin" size={16} /> : "CONFIRMER LA SUPPRESSION"}
             </button>
@@ -349,7 +349,7 @@ export default function ProfilPage() {
       {/* NOTIFICATION FLOTTANTE DE SUCCÈS */}
       {notify.show && (
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-bottom-5">
-          <div className="flex items-center gap-3 px-8 py-4 rounded-full border border-orange-500/50 bg-black/90 text-orange-400 backdrop-blur-xl shadow-2xl">
+          <div className="flex items-center gap-3 px-8 py-4 rounded-full border border-[#E7B783] bg-black/90 text-[#E7B783] backdrop-blur-xl shadow-2xl">
             <CheckCircle2 size={18}/>
             <span className="text-[10px] font-black uppercase italic tracking-widest">{notify.msg}</span>
           </div>

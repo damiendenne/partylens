@@ -142,7 +142,7 @@ function LoginContent({ darkMode }) {
           {isRegister ? 'Créer votre compte' : 'Espace Organisateur & DJ'}
         </h1>
         {isDemo && isRegister && (
-          <p className="text-orange-400 text-xs font-bold uppercase tracking-widest mt-2">
+          <p className="text-[#E7B783] text-xs font-bold uppercase tracking-widest mt-2">
             ✨ Mode Test Gratuit Activé ✨
           </p>
         )}
@@ -155,7 +155,7 @@ function LoginContent({ darkMode }) {
             onClick={() => setRole('organisateur')} 
             className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-xs tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer border ${
               role === 'organisateur' 
-                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400 shadow-md' 
+                ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
                 : darkMode 
                   ? 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10' 
                   : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#d4d4d4]'
@@ -168,7 +168,7 @@ function LoginContent({ darkMode }) {
             onClick={() => setRole('dj')} 
             className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-xs tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer border ${
               role === 'dj' 
-                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400 shadow-md' 
+                ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
                 : darkMode 
                   ? 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10' 
                   : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#d4d4d4]'
@@ -235,7 +235,7 @@ function LoginContent({ darkMode }) {
 
             {role === 'organisateur' && (
               <div className="relative">
-                <Hash className="absolute left-4 top-4 text-orange-500" size={18} />
+                <Hash className="absolute left-4 top-4 text-[#E7B783]" size={18} />
                 <input 
                   type="text" 
                   placeholder="CODE DJ (OPTIONNEL)" 
@@ -249,7 +249,7 @@ function LoginContent({ darkMode }) {
             {/* --- SECTION ADRESSE --- */}
             <div className="space-y-3">
               <div className="relative">
-                {isManualAddress ? <Edit3 className="absolute left-4 top-4 text-orange-500" size={18} /> : <MapPin className={`absolute left-4 top-4 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} size={18} />}
+                {isManualAddress ? <Edit3 className="absolute left-4 top-4 text-[#E7B783]" size={18} /> : <MapPin className={`absolute left-4 top-4 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} size={18} />}
                 <input 
                   type="text" 
                   placeholder={isManualAddress ? "NUMÉRO ET NOM DE RUE" : "RECHERCHE TON ADRESSE"} 
@@ -268,7 +268,7 @@ function LoginContent({ darkMode }) {
                         key={i} 
                         onClick={() => handleSelectAddress(s)} 
                         className={`p-3 cursor-pointer text-xs font-semibold border-b transition-colors ${
-                          darkMode ? 'hover:bg-white/10 border-white/5' : 'hover:bg-orange-50 border-slate-100'
+                          darkMode ? 'hover:bg-white/10 border-white/5' : 'hover:bg-[#E7B783] border-slate-100'
                         }`}
                       >
                         {s.properties.label}
@@ -283,7 +283,7 @@ function LoginContent({ darkMode }) {
                 onClick={toggleManualAddress}
                 className={`w-full py-2.5 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   isManualAddress 
-                    ? 'border-orange-500 text-orange-400 bg-orange-500/10' 
+                    ? 'border-[#E7B783] text-[#E7B783] bg-[#E7B783]' 
                     : darkMode 
                       ? 'border-white/10 text-slate-300 hover:text-white hover:bg-white/5 bg-white/[0.02]' 
                       : 'border-slate-300 text-slate-700 hover:text-slate-900 bg-[#dedede]'
@@ -327,7 +327,7 @@ function LoginContent({ darkMode }) {
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
+          className="w-full py-3.5 bg-gradient-to-r from-[#C66B98] to-[#E7B783] rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
         >
           {loading ? <Loader2 className="animate-spin text-white" size={18} /> : (isRegister ? "Créer mon compte" : "Se connecter")}
         </button>
@@ -353,8 +353,8 @@ export default function LoginPage() {
   return (
     <main className={`min-h-screen flex flex-col items-center justify-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -362,7 +362,7 @@ export default function LoginPage() {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
           darkMode 
-            ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -374,13 +374,13 @@ export default function LoginPage() {
       {/* BACKGROUND EFFECTS IDENTIQUES ACCUEIL */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
-      <Suspense fallback={<Loader2 className="animate-spin text-orange-500 w-8 h-8" />}>
+      <Suspense fallback={<Loader2 className="animate-spin text-[#E7B783] w-8 h-8" />}>
         <LoginContent darkMode={darkMode} />
       </Suspense>
 

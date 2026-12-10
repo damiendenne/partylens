@@ -103,7 +103,7 @@ function RegisterContent({ darkMode }) {
         <h1 className={`text-3xl sm:text-4xl font-black italic uppercase tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
           Inscription
         </h1>
-        <p className={`text-[10px] font-black uppercase tracking-[0.3em] mt-1 ${darkMode ? 'text-orange-200/60' : 'text-orange-600/80'}`}>
+        <p className={`text-[10px] font-black uppercase tracking-[0.3em] mt-1 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
           Rejoignez l&apos;expérience PartyLens
         </p>
       </div>
@@ -114,7 +114,7 @@ function RegisterContent({ darkMode }) {
           onClick={() => setRole('organisateur')} 
           className={`flex-1 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer ${
             role === 'organisateur' 
-              ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400/50 shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
+              ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
               : darkMode 
                 ? 'bg-white/5 text-gray-300 border-white/10 hover:border-white/30 hover:text-white' 
                 : 'bg-[#dedede] text-slate-700 border-slate-300 hover:border-slate-400 hover:text-slate-900'
@@ -128,7 +128,7 @@ function RegisterContent({ darkMode }) {
           onClick={() => setRole('dj')} 
           className={`flex-1 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer ${
             role === 'dj' 
-              ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400/50 shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
+              ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
               : darkMode 
                 ? 'bg-white/5 text-gray-300 border-white/10 hover:border-white/30 hover:text-white' 
                 : 'bg-[#dedede] text-slate-700 border-slate-300 hover:border-slate-400 hover:text-slate-900'
@@ -196,11 +196,11 @@ function RegisterContent({ darkMode }) {
         {/* Code DJ (Organisateur uniquement) */}
         {role === 'organisateur' && (
           <div className="relative transition-all animate-in fade-in duration-200">
-            <Hash className="absolute left-5 top-1/2 -translate-y-1/2 text-amber-400" size={18} />
+            <Hash className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
             <input 
               type="text" 
               placeholder="CODE DJ (OPTIONNEL - POUR COMPTE GRATUIT)" 
-              className={`input-style border-amber-500/40 focus:border-amber-400 ${darkMode ? 'bg-black/40 text-white placeholder:text-amber-200/40' : 'bg-white text-slate-900 placeholder:text-amber-700/50 shadow-sm'}`} 
+              className={`input-style border-[#E7B783] focus:border-[#E7B783] ${darkMode ? 'bg-black/40 text-white placeholder:text-[#E7B783]' : 'bg-white text-slate-900 placeholder:text-[#E7B783] shadow-sm'}`} 
               value={djCodeInput} 
               onChange={(e) => setDjCodeInput(e.target.value)} 
             />
@@ -229,7 +229,7 @@ function RegisterContent({ darkMode }) {
                   key={i} 
                   onClick={() => handleSelectAddress(s)} 
                   className={`p-4 cursor-pointer text-[10px] font-bold uppercase border-b transition-colors ${
-                    darkMode ? 'hover:bg-orange-500/20 border-white/10' : 'hover:bg-orange-500/10 border-slate-200'
+                    darkMode ? 'hover:bg-[#E7B783] border-white/10' : 'hover:bg-[#E7B783] border-slate-200'
                   }`}
                 >
                   {s.properties.label}
@@ -263,7 +263,7 @@ function RegisterContent({ darkMode }) {
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-5 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:to-amber-400 rounded-2xl font-black uppercase text-xs tracking-[0.25em] shadow-[0_0_25px_rgba(249,115,22,0.4)] border border-orange-400/30 text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 mt-6 disabled:opacity-50"
+          className="w-full py-5 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] hover:from-[#C66B98] hover:to-[#E7B783] rounded-2xl font-black uppercase text-xs tracking-[0.25em] shadow-[0_0_25px_rgba(249,115,22,0.4)] border border-[#E7B783] text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 mt-6 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="animate-spin" size={20} />
@@ -280,7 +280,7 @@ function RegisterContent({ darkMode }) {
       <Link 
         href="/login" 
         className={`block text-center mt-6 text-[10px] uppercase font-black tracking-widest no-underline italic transition-colors ${
-          darkMode ? 'text-orange-200/50 hover:text-white' : 'text-orange-600 hover:text-slate-900'
+          darkMode ? 'text-[#E7B783] hover:text-white' : 'text-[#E7B783] hover:text-slate-900'
         }`}
       >
         Vous avez déjà un compte ? → Connexion
@@ -296,8 +296,8 @@ export default function RegisterPage() {
   return (
     <main className={`min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden transition-colors duration-300 ${
       darkMode 
-        ? 'bg-gradient-to-b from-[#2d104d] via-[#210a3b] to-[#140427] text-white selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-gradient-to-b from-[#2d104d] via-[#210a3b] to-[#140427] text-white selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -305,7 +305,7 @@ export default function RegisterPage() {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
           darkMode 
-            ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -318,11 +318,11 @@ export default function RegisterPage() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-purple-600/20 blur-[130px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-orange-500/15 blur-[130px] rounded-full pointer-events-none" />
+            <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#C66B98] blur-[130px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-[#E7B783] blur-[130px] rounded-full pointer-events-none" />
           </>
         ) : (
-          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-purple-200/30 via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 

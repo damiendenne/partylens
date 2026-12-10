@@ -134,7 +134,7 @@ export default function AudioGuestbook({ eventId }) {
   return (
     <div className="glass-card p-8 rounded-[40px]">
       <h2 className="text-lg font-black italic uppercase mb-6 flex items-center gap-3">
-        <Mic size={20} className="text-purple-400" /> Livre d'or Audio & Magique ✨
+        <Mic size={20} className="text-[#C66B98]" /> Livre d'or Audio & Magique ✨
       </h2>
       <p className="text-xs text-gray-400 mb-6 font-medium">
         Enregistre ton message : il sera converti en texte et ajouté automatiquement au livre d'or écrit, tout en gardant l'audio original !
@@ -146,7 +146,7 @@ export default function AudioGuestbook({ eventId }) {
           placeholder="Ton nom / signature" 
           value={author} 
           onChange={(e) => setAuthor(e.target.value)} 
-          className="w-full bg-black border border-white/20 p-5 rounded-2xl outline-none focus:border-purple-500 transition text-sm text-white font-bold placeholder:text-gray-600"
+          className="w-full bg-black border border-white/20 p-5 rounded-2xl outline-none focus:border-[#C66B98] transition text-sm text-white font-bold placeholder:text-gray-600"
         />
 
         {!recording && !audioUrl && (
@@ -155,7 +155,7 @@ export default function AudioGuestbook({ eventId }) {
             onClick={startRecording}
             className="w-full py-6 bg-white/5 hover:bg-white/10 border-2 border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition"
           >
-            <Mic size={28} className="text-purple-400 animate-pulse" />
+            <Mic size={28} className="text-[#C66B98] animate-pulse" />
             <span className="text-xs font-black uppercase tracking-widest text-white">Appuyer pour parler</span>
           </button>
         )}
@@ -165,14 +165,14 @@ export default function AudioGuestbook({ eventId }) {
             <button 
               type="button" 
               onClick={stopRecording}
-              className="w-full py-6 bg-red-500/20 border-2 border-red-500 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition animate-pulse"
+              className="w-full py-6 bg-[#C66B98] border-2 border-[#C66B98] rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition animate-pulse"
             >
-              <Square size={28} className="text-red-500 fill-red-500" />
-              <span className="text-xs font-black uppercase tracking-widest text-red-400">Enregistrement en cours... (Clique pour stopper)</span>
+              <Square size={28} className="text-[#C66B98] fill-red-500" />
+              <span className="text-xs font-black uppercase tracking-widest text-[#C66B98]">Enregistrement en cours... (Clique pour stopper)</span>
             </button>
             {/* Aperçu du texte en direct */}
             <div className="p-4 bg-black/60 rounded-2xl border border-white/10 text-xs text-gray-300 italic min-h-[60px]">
-              <span className="text-purple-400 font-bold not-italic block mb-1">Transcription en direct :</span>
+              <span className="text-[#C66B98] font-bold not-italic block mb-1">Transcription en direct :</span>
               {transcript || "Parle, le texte va s'afficher ici..."}
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function AudioGuestbook({ eventId }) {
             <div className="p-4 bg-black/40 rounded-2xl border border-white/10 flex flex-col gap-3">
               <audio src={audioUrl} controls className="w-full" />
               <div className="text-xs text-gray-300 bg-black/50 p-3 rounded-xl border border-white/5">
-                <span className="text-purple-400 font-bold block mb-1">Texte généré :</span>
+                <span className="text-[#C66B98] font-bold block mb-1">Texte généré :</span>
                 <textarea 
                   value={transcript} 
                   onChange={(e) => setTranscript(e.target.value)}
@@ -207,7 +207,7 @@ export default function AudioGuestbook({ eventId }) {
           <button 
             type="submit" 
             disabled={loading || !author.trim()} 
-            className="w-full py-5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-purple-600/20 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-5 bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-purple-600/20 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
             {loading ? "Publication..." : "Ajouter au livre d'or écrit & audio 🚀"}
@@ -215,7 +215,7 @@ export default function AudioGuestbook({ eventId }) {
         )}
 
         {successMsg && (
-          <div className="flex items-center justify-center gap-2 text-green-400 text-xs font-black uppercase tracking-wider mt-2">
+          <div className="flex items-center justify-center gap-2 text-[#C66B98] text-xs font-black uppercase tracking-wider mt-2">
             <CheckCircle2 size={16} /> Envoyé et retranscrit avec succès !
           </div>
         )}

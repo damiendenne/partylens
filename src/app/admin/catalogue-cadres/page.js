@@ -141,11 +141,11 @@ function CatalogueContent() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
           </>
         ) : (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -170,7 +170,7 @@ function CatalogueContent() {
             onClick={toggleDarkMode}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl ${
               darkMode 
-                ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+                ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
             aria-label="Changer le mode d'affichage"
@@ -187,10 +187,10 @@ function CatalogueContent() {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tight">
-            CATALOGUE <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">CADRES</span>
+            CATALOGUE <span className="bg-gradient-to-r from-[#C66B98] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">CADRES</span>
           </h1>
 
-          <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-orange-300/80' : 'text-orange-600'}`}>
+          <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
             Tous les cadres sont 100% gratuits
           </p>
         </header>
@@ -203,7 +203,7 @@ function CatalogueContent() {
               onClick={() => setFilter(category.id)}
               className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
                 filter === category.id
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 border-orange-400/50 text-white shadow-lg scale-105"
+                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] border-[#E7B783] text-white shadow-lg scale-105"
                   : darkMode
                     ? "bg-white/10 border-white/15 text-white/70 hover:bg-white/20 hover:text-white backdrop-blur-md"
                     : "bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede]"
@@ -236,13 +236,13 @@ function CatalogueContent() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
-                  <div className="absolute right-4 top-4 rounded-full bg-orange-500/90 border border-orange-300/40 backdrop-blur-md px-4 py-1.5 text-[9px] font-black uppercase tracking-widest text-white shadow-lg">
+                  <div className="absolute right-4 top-4 rounded-full bg-[#E7B783] border border-[#E7B783] backdrop-blur-md px-4 py-1.5 text-[9px] font-black uppercase tracking-widest text-white shadow-lg">
                     GRATUIT
                   </div>
                 </div>
 
                 <div className="p-6">
-                  <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-amber-300' : 'text-orange-600'}`}>
+                  <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
                     {item.cat}
                   </p>
 
@@ -253,7 +253,7 @@ function CatalogueContent() {
                   <button
                     onClick={() => handleSelect(item)}
                     disabled={loadingId !== null}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-orange-400/30 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#E7B783] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {loadingId === item.id ? (
                       <Loader2 size={16} className="animate-spin" />

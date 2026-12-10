@@ -164,7 +164,7 @@ export default function GaleriePage() {
 
   if (loading) return (
     <div className={`min-h-screen flex flex-col items-center justify-center transition-colors duration-300 ${darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'}`}>
-      <Loader2 className="animate-spin text-orange-500 mb-4" size={40} />
+      <Loader2 className="animate-spin text-[#E7B783] mb-4" size={40} />
       <p className="text-xs uppercase tracking-widest font-bold opacity-70">Chargement des souvenirs...</p>
     </div>
   );
@@ -172,8 +172,8 @@ export default function GaleriePage() {
   return (
     <main className={`min-h-screen flex flex-col px-6 md:px-12 py-12 font-sans relative overflow-x-hidden pb-16 transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -181,7 +181,7 @@ export default function GaleriePage() {
         onClick={toggleDarkMode}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -193,9 +193,9 @@ export default function GaleriePage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -214,9 +214,9 @@ export default function GaleriePage() {
             </Link>
             <div>
               <h1 className={`text-2xl md:text-3xl font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                GALERIE <span className="text-orange-500">/</span> {eventName || "ÉVÉNEMENT"}
+                GALERIE <span className="text-[#E7B783]">/</span> {eventName || "ÉVÉNEMENT"}
               </h1>
-              <p className={`text-[11px] font-bold uppercase tracking-wider mt-1 ${darkMode ? 'text-orange-400' : 'text-orange-600'}`}>
+              <p className={`text-[11px] font-bold uppercase tracking-wider mt-1 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
                 {mediaItems.length} Média(s) capturé(s)
               </p>
             </div>
@@ -226,7 +226,7 @@ export default function GaleriePage() {
             <Link 
               href={`/event/${eventId}/guestbook`}
               className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                darkMode ? 'bg-white/[0.04] text-amber-400 border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-amber-700 border-slate-300 hover:bg-[#dedede]'
+                darkMode ? 'bg-white/[0.04] text-[#E7B783] border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-[#E7B783] border-slate-300 hover:bg-[#dedede]'
               }`}
             >
               <BookOpen size={16} /> LIVRE D'OR
@@ -235,7 +235,7 @@ export default function GaleriePage() {
             <button 
               onClick={downloadAllMedia} 
               disabled={isDownloadingAll || mediaItems.length === 0}
-              className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-105 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isDownloadingAll ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />} 
               {isDownloadingAll ? "CRÉATION DU ZIP..." : "TOUT TÉLÉCHARGER (.ZIP)"}
@@ -249,7 +249,7 @@ export default function GaleriePage() {
         }`}>
           {mediaItems.length === 0 ? (
             <div className={`text-center py-20 rounded-2xl border ${darkMode ? 'bg-white/[0.02] border-white/5 text-slate-400' : 'bg-[#f4f4f6] border-slate-300/60 text-slate-600'}`}>
-              <ImageIcon size={48} className="mx-auto mb-3 text-orange-500 opacity-80" />
+              <ImageIcon size={48} className="mx-auto mb-3 text-[#E7B783] opacity-80" />
               <p className="text-sm font-bold tracking-wider">Aucun souvenir pour l'instant</p>
             </div>
           ) : (
@@ -270,7 +270,7 @@ export default function GaleriePage() {
                         loop
                       />
                       <div className="absolute bottom-3 right-3 bg-black/60 p-2 rounded-full backdrop-blur-md border border-white/20 shadow-md">
-                        <Play size={12} className="text-amber-300 fill-amber-300" />
+                        <Play size={12} className="text-[#E7B783] fill-amber-300" />
                       </div>
                     </div>
                   ) : (
@@ -285,7 +285,7 @@ export default function GaleriePage() {
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                     <button 
                       onClick={() => downloadSingleMedia(item.url, index, item.isVideo)}
-                      className="p-3 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
+                      className="p-3 bg-gradient-to-r from-[#C66B98] to-[#E7B783] rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
                       title="Télécharger ce souvenir"
                     >
                       <Download size={16} />

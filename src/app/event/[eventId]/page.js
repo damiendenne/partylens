@@ -306,7 +306,7 @@ export default function GuestPage({ params }) {
   if (!mounted) {
     return (
       <main className="min-h-screen bg-[#0f071e] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-orange-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#E7B783] animate-spin" />
       </main>
     );
   }
@@ -314,8 +314,8 @@ export default function GuestPage({ params }) {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-12 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE */}
@@ -324,7 +324,7 @@ export default function GuestPage({ params }) {
         onClick={() => setDarkMode(!darkMode)}
         className={`fixed top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
           darkMode 
-            ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -336,9 +336,9 @@ export default function GuestPage({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -386,9 +386,9 @@ export default function GuestPage({ params }) {
             {eventData?.eventName || "SOIRÉE"}
           </h1>
 
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-500/20 border border-orange-300/40 rounded-full mb-6 shadow-sm">
-            <Music size={14} className="text-amber-400" />
-            <span className="text-[11px] font-black uppercase text-amber-300 tracking-wider">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#E7B783] border border-[#E7B783] rounded-full mb-6 shadow-sm">
+            <Music size={14} className="text-[#E7B783]" />
+            <span className="text-[11px] font-black uppercase text-[#E7B783] tracking-wider">
               CODE DJ : {eventData?.djCode || "..."}
             </span>
           </div>
@@ -401,13 +401,13 @@ export default function GuestPage({ params }) {
                 : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
             }`}
           >
-            <QrCode size={16} className="text-orange-500" /> Afficher le QR Code
+            <QrCode size={16} className="text-[#E7B783]" /> Afficher le QR Code
           </button>
 
           <div className="flex flex-col gap-3">
             {optionEnabled('photobooth') && <Link
               href={`/photobooth/${eventId}`}
-              className="w-full py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold uppercase tracking-wider text-xs no-underline flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all"
+              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase tracking-wider text-xs no-underline flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all"
             >
               <Sparkles size={16} /> Photobooth Live
             </Link>}
@@ -421,7 +421,7 @@ export default function GuestPage({ params }) {
                     : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 }`}
               >
-                <ImageIcon size={14} className="text-orange-500" /> Galerie
+                <ImageIcon size={14} className="text-[#E7B783]" /> Galerie
               </Link>}
               {optionEnabled('guestbook') && <Link
                 href={`/event/${eventId}/guestbook`}
@@ -431,7 +431,7 @@ export default function GuestPage({ params }) {
                     : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 }`}
               >
-                <BookOpen size={14} className="text-amber-400" /> Livre d'or
+                <BookOpen size={14} className="text-[#E7B783]" /> Livre d'or
               </Link>}
             </div>
 
@@ -455,13 +455,13 @@ export default function GuestPage({ params }) {
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            <Camera size={20} className="text-orange-500" /> Médias en direct
+            <Camera size={20} className="text-[#E7B783]" /> Médias en direct
           </h2>
           <form onSubmit={handlePhotoUpload} className="space-y-4">
             <label className={`block border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all group ${
               darkMode 
-                ? 'border-white/20 hover:border-orange-500 bg-white/[0.02] hover:bg-white/[0.06] text-slate-300' 
-                : 'border-slate-300 hover:border-orange-500 bg-white/50 hover:bg-orange-500/5 text-slate-700'
+                ? 'border-white/20 hover:border-[#E7B783] bg-white/[0.02] hover:bg-white/[0.06] text-slate-300' 
+                : 'border-slate-300 hover:border-[#E7B783] bg-white/50 hover:bg-[#E7B783] text-slate-700'
             }`}>
               <input 
                 type="file" 
@@ -472,7 +472,7 @@ export default function GuestPage({ params }) {
                 className="hidden" 
                 disabled={loading}
               />
-              <Camera size={32} className="text-orange-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+              <Camera size={32} className="text-[#E7B783] mx-auto mb-2 group-hover:scale-110 transition-transform" />
               <span key="upload-label-text" className="text-xs font-bold uppercase tracking-wider block">
                 {file ? (
                   fileCount > 1
@@ -487,7 +487,7 @@ export default function GuestPage({ params }) {
                 key="publish-media-btn"
                 type="submit" 
                 disabled={loading} 
-                className="w-full py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
+                className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
               >
                 {loading ? (
                   <span key="loading-state" className="flex items-center justify-center gap-2">
@@ -508,7 +508,7 @@ export default function GuestPage({ params }) {
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            <BookOpen size={20} className="text-amber-400" /> Livre d'or & Mémo Vocal
+            <BookOpen size={20} className="text-[#E7B783]" /> Livre d'or & Mémo Vocal
           </h2>
           <form onSubmit={handleGuestbookSubmit} className="space-y-4">
             <input 
@@ -519,8 +519,8 @@ export default function GuestPage({ params }) {
               onChange={(e) => setGuestName(e.target.value)} 
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
                 darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500' 
-                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-orange-500'
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#E7B783]' 
+                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#E7B783]'
               }`}
             />
             
@@ -530,8 +530,8 @@ export default function GuestPage({ params }) {
               onChange={(e) => setGuestMsg(e.target.value)} 
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium h-28 resize-none ${
                 darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500' 
-                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-orange-500'
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#E7B783]' 
+                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#E7B783]'
               }`}
             />
 
@@ -539,7 +539,7 @@ export default function GuestPage({ params }) {
               {optionEnabled('guestbook') && <div className={`border rounded-2xl p-4 flex flex-col items-center gap-3 ${
               darkMode ? 'bg-white/[0.02] border-white/10' : 'bg-white/50 border-slate-300'
             }`}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#E7B783] flex items-center gap-1.5">
                 <Mic size={14} /> Optionnel : Laisser un mémo vocal 🎙️
               </span>
 
@@ -548,7 +548,7 @@ export default function GuestPage({ params }) {
                   key="btn-start"
                   type="button"
                   onClick={startRecording}
-                  className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-105 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
                 >
                   <Mic size={15} /> Enregistrer la voix
                 </button>
@@ -559,7 +559,7 @@ export default function GuestPage({ params }) {
                   key="btn-stop"
                   type="button"
                   onClick={stopRecording}
-                  className="flex items-center gap-2 bg-red-600 hover:bg-red-700 animate-pulse text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-[#C66B98] hover:bg-[#C66B98] animate-pulse text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
                 >
                   <Square size={15} /> Arrêter l'enregistrement
                 </button>
@@ -571,7 +571,7 @@ export default function GuestPage({ params }) {
                   <button
                     type="button"
                     onClick={clearAudio}
-                    className="text-[10px] uppercase tracking-wider text-red-400 hover:underline font-bold cursor-pointer"
+                    className="text-[10px] uppercase tracking-wider text-[#C66B98] hover:underline font-bold cursor-pointer"
                   >
                     Effacer et recommencer l'audio
                   </button>
@@ -582,7 +582,7 @@ export default function GuestPage({ params }) {
             <button 
               type="submit" 
               disabled={loading || !guestName.trim() || (!guestMsg.trim() && !audioBlob)} 
-              className="w-full py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
+              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi en cours..." : "Envoyer et signer le livre d'or"}
             </button>
@@ -596,7 +596,7 @@ export default function GuestPage({ params }) {
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            <Music size={20} className="text-orange-500" /> Demander un titre
+            <Music size={20} className="text-[#E7B783]" /> Demander un titre
           </h2>
           <form onSubmit={handleMusicRequest} className="space-y-4">
             <input 
@@ -606,8 +606,8 @@ export default function GuestPage({ params }) {
               onChange={(e) => setArtist(e.target.value)} 
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
                 darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500' 
-                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-orange-500'
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#E7B783]' 
+                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#E7B783]'
               }`} 
             />
             <input 
@@ -617,14 +617,14 @@ export default function GuestPage({ params }) {
               onChange={(e) => setSong(e.target.value)} 
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
                 darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500' 
-                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-orange-500'
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#E7B783]' 
+                  : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#E7B783]'
               }`} 
             />
             <button 
               type="submit" 
               disabled={loading || !artist.trim() || !song.trim()} 
-              className="w-full py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
+              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi..." : "Envoyer au DJ"}
             </button>
@@ -637,10 +637,10 @@ export default function GuestPage({ params }) {
         <div key="toast-notification" className="fixed bottom-8 z-[100] animate-bounce">
           <div className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl border backdrop-blur-xl shadow-xl ${
             darkMode 
-              ? 'border-orange-500/30 bg-[#170c2c]/95 text-white shadow-2xl' 
-              : 'border-orange-500/30 bg-white/95 text-slate-900 shadow-xl'
+              ? 'border-[#E7B783] bg-[#170c2c]/95 text-white shadow-2xl' 
+              : 'border-[#E7B783] bg-white/95 text-slate-900 shadow-xl'
           }`}>
-            <CheckCircle2 size={18} className="text-amber-500" />
+            <CheckCircle2 size={18} className="text-[#E7B783]" />
             <span className="text-xs font-bold uppercase tracking-wider">{notify.msg}</span>
           </div>
         </div>

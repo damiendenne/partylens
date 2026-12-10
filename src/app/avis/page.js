@@ -48,8 +48,8 @@ export default function AvisPage() {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -57,7 +57,7 @@ export default function AvisPage() {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -69,9 +69,9 @@ export default function AvisPage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -107,7 +107,7 @@ export default function AvisPage() {
           }`}>
             {status === "success" ? (
               <div className="text-center py-12 space-y-4">
-                <CheckCircle size={56} className="text-emerald-400 mx-auto animate-bounce drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
+                <CheckCircle size={56} className="text-[#C66B98] mx-auto animate-bounce drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
                 <h3 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>Merci pour votre retour !</h3>
                 <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Votre message est désormais visible par la communauté.</p>
               </div>
@@ -126,7 +126,7 @@ export default function AvisPage() {
                         size={28} 
                         onClick={() => setRating(s)} 
                         fill={s <= rating ? "#f97316" : "none"} 
-                        className={`cursor-pointer transition-all hover:scale-110 ${s <= rating ? "text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" : darkMode ? "text-white/30" : "text-slate-300"}`} 
+                        className={`cursor-pointer transition-all hover:scale-110 ${s <= rating ? "text-[#E7B783] drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" : darkMode ? "text-white/30" : "text-slate-300"}`} 
                       />
                     ))}
                   </div>
@@ -142,8 +142,8 @@ export default function AvisPage() {
                     onChange={e => setEmail(e.target.value)} 
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
                       darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-orange-500' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-orange-500'
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
+                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
                     }`} 
                   />
                 </div>
@@ -157,8 +157,8 @@ export default function AvisPage() {
                     onChange={e => setName(e.target.value)} 
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
                       darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-orange-500' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-orange-500'
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
+                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
                     }`} 
                   />
                 </div>
@@ -171,15 +171,15 @@ export default function AvisPage() {
                   onChange={e => setMessage(e.target.value)} 
                   className={`w-full p-4 rounded-xl outline-none transition-all resize-none text-xs font-medium border ${
                     darkMode 
-                      ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-orange-500' 
-                      : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-orange-500'
+                      ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
+                      : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
                   }`} 
                 />
 
                 <button 
                   type="submit" 
                   disabled={status === "loading"}
-                  className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {status === "loading" ? (
                     <>
@@ -198,7 +198,7 @@ export default function AvisPage() {
           {/* LISTE DES DERNIERS AVIS */}
           <div className="space-y-4">
             <h2 className={`text-lg font-bold flex items-center gap-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              <MessageSquare className="text-orange-500" size={18} /> Les derniers retours
+              <MessageSquare className="text-[#E7B783]" size={18} /> Les derniers retours
             </h2>
             
             <div className="max-h-[520px] overflow-y-auto pr-2 space-y-4 custom-scrollbar">
@@ -219,14 +219,14 @@ export default function AvisPage() {
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
                           darkMode 
-                            ? 'bg-orange-500/10 border border-orange-500/20 text-orange-400' 
-                            : 'bg-orange-50 border border-orange-200/60 text-orange-600'
+                            ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' 
+                            : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'
                         }`}>
                           <User size={14} />
                         </div>
                         <span className={`font-bold text-xs ${darkMode ? 'text-white' : 'text-slate-900'}`}>{f.name}</span>
                       </div>
-                      <div className="flex gap-1 text-orange-500">
+                      <div className="flex gap-1 text-[#E7B783]">
                         {[...Array(f.rating || 5)].map((_, i) => (
                           <Star key={i} size={13} fill="currentColor" />
                         ))}

@@ -123,8 +123,8 @@ export default function LoginPage() {
       darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
       {/* Halos de lumière décoratifs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/25 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-orange-500/20 blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#C66B98] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#E7B783] blur-[130px] rounded-full pointer-events-none" />
 
       {/* BOUTON TOGGLE MODE EN HAUT À DROITE */}
       <div className="absolute top-8 right-8 z-50">
@@ -132,7 +132,7 @@ export default function LoginPage() {
           onClick={toggleDarkMode}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl cursor-pointer ${
             darkMode 
-              ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+              ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
               : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
           }`}
           aria-label="Changer le mode d'affichage"
@@ -150,10 +150,10 @@ export default function LoginPage() {
       }`}>
         <div className="text-center mb-8">
           <Logo className="mx-auto mb-4" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
-          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#C66B98] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">
             {isRegister ? "Inscription" : "Connexion"}
           </h1>
-          <p className={`text-[10px] font-black uppercase tracking-widest mt-1 ${darkMode ? 'text-orange-200/70' : 'text-orange-600'}`}>
+          <p className={`text-[10px] font-black uppercase tracking-widest mt-1 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
             {isRegister ? "Rejoignez l'expérience PartyLens" : "Accédez à vos événements"}
           </p>
         </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
               onClick={() => setRole("organisateur")}
               className={`flex-1 py-4 px-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer active:scale-95 ${
                 role === "organisateur"
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400/40 shadow-lg"
+                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
                   : darkMode 
                     ? "bg-white/5 text-white/50 border-white/10 hover:border-white/20 hover:text-white"
                     : "bg-[#eaeaea] text-slate-600 border-slate-300 hover:bg-[#dedede] hover:text-slate-900"
@@ -180,7 +180,7 @@ export default function LoginPage() {
               onClick={() => setRole("dj")}
               className={`flex-1 py-4 px-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer active:scale-95 ${
                 role === "dj"
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400/40 shadow-lg"
+                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
                   : darkMode 
                     ? "bg-white/5 text-white/50 border-white/10 hover:border-white/20 hover:text-white"
                     : "bg-[#eaeaea] text-slate-600 border-slate-300 hover:bg-[#dedede] hover:text-slate-900"
@@ -195,15 +195,15 @@ export default function LoginPage() {
         <form onSubmit={handleAuth} className="space-y-4">
           {/* Email */}
           <div className="relative">
-            <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-orange-400" size={18} />
+            <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
             <input
               type="email"
               placeholder="EMAIL"
               required
               className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                 darkMode 
-                  ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-orange-500' 
-                  : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
+                  ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-[#E7B783]' 
+                  : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]'
               }`}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -213,15 +213,15 @@ export default function LoginPage() {
           {/* Passwords */}
           <div className={`grid ${isRegister ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} gap-4`}>
             <div className="relative">
-              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-orange-400" size={18} />
+              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
               <input
                 type="password"
                 placeholder="MOT DE PASSE"
                 required
                 className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                   darkMode 
-                    ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-orange-500' 
-                    : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
+                    ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-[#E7B783]' 
+                    : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]'
                 }`}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -229,15 +229,15 @@ export default function LoginPage() {
             </div>
             {isRegister && (
               <div className="relative animate-in zoom-in">
-                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-orange-400" size={18} />
+                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
                 <input
                   type="password"
                   placeholder="CONFIRMATION"
                   required
                   className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                     darkMode 
-                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-orange-500' 
-                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
+                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-[#E7B783]' 
+                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]'
                   }`}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -251,15 +251,15 @@ export default function LoginPage() {
             <div className="space-y-4 animate-in fade-in slide-in-from-top-4">
               {/* Téléphone */}
               <div className="relative">
-                <Phone className="absolute left-5 top-1/2 -translate-y-1/2 text-orange-400" size={18} />
+                <Phone className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
                 <input
                   type="tel"
                   placeholder="TÉLÉPHONE"
                   required
                   className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                     darkMode 
-                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-orange-500' 
-                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
+                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-[#E7B783]' 
+                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]'
                   }`}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -269,14 +269,14 @@ export default function LoginPage() {
               {/* Code DJ Optionnel */}
               {role === "organisateur" && (
                 <div className="relative animate-in slide-in-from-top-2">
-                  <Hash className="absolute left-5 top-1/2 -translate-y-1/2 text-amber-400" size={18} />
+                  <Hash className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
                   <input
                     type="text"
                     placeholder="CODE DJ (OPTIONNEL - POUR COMPTE GRATUIT)"
                     className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                       darkMode 
-                        ? 'bg-amber-500/10 border-amber-400/30 text-amber-100 placeholder-amber-300/40 focus:border-amber-400' 
-                        : 'bg-amber-500/10 border-amber-400/40 text-amber-900 placeholder-amber-700/60 focus:border-amber-500'
+                        ? 'bg-[#E7B783] border-[#E7B783] text-[#E7B783] placeholder-amber-300/40 focus:border-[#E7B783]' 
+                        : 'bg-[#E7B783] border-[#E7B783] text-[#E7B783] placeholder-amber-700/60 focus:border-[#E7B783]'
                     }`}
                     value={djCodeInput}
                     onChange={(e) => setDjCodeInput(e.target.value)}
@@ -286,15 +286,15 @@ export default function LoginPage() {
 
               {/* Adresse API */}
               <div className="relative">
-                <MapPin className="absolute left-5 top-1/2 -translate-y-1/2 text-orange-400" size={18} />
+                <MapPin className="absolute left-5 top-1/2 -translate-y-1/2 text-[#E7B783]" size={18} />
                 <input
                   type="text"
                   placeholder="RECHERCHE TON ADRESSE"
                   required
                   className={`w-full pl-13 pr-5 py-4 border rounded-2xl text-xs font-bold uppercase outline-none transition-all ${
                     darkMode 
-                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-orange-500' 
-                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
+                      ? 'bg-white/10 border-white/15 text-white placeholder-white/40 focus:border-[#E7B783]' 
+                      : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]'
                   }`}
                   value={addressSearch}
                   onChange={(e) => {
@@ -304,14 +304,14 @@ export default function LoginPage() {
                 />
                 {suggestions.length > 0 && (
                   <div className={`absolute z-50 w-full mt-2 border rounded-2xl overflow-hidden shadow-2xl backdrop-blur-xl ${
-                    darkMode ? 'bg-[#140427]/95 border-white/15 text-orange-100' : 'bg-white/95 border-slate-300 text-slate-800'
+                    darkMode ? 'bg-[#140427]/95 border-white/15 text-[#E7B783]' : 'bg-white/95 border-slate-300 text-slate-800'
                   }`}>
                     {suggestions.map((s, i) => (
                       <div
                         key={i}
                         onClick={() => handleSelectAddress(s)}
                         className={`p-4 cursor-pointer text-[10px] font-bold uppercase border-b transition-colors ${
-                          darkMode ? 'hover:bg-orange-500/20 border-white/5' : 'hover:bg-orange-500/10 border-slate-200'
+                          darkMode ? 'hover:bg-[#E7B783] border-white/5' : 'hover:bg-[#E7B783] border-slate-200'
                         }`}
                       >
                         {s.properties.label}
@@ -351,7 +351,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 mt-6 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:to-amber-400 rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-orange-400/30 disabled:opacity-50"
+            className="w-full py-4 mt-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] hover:from-[#C66B98] hover:to-[#E7B783] rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-[#E7B783] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />
@@ -368,7 +368,7 @@ export default function LoginPage() {
         <button
           onClick={() => setIsRegister(!isRegister)}
           className={`w-full mt-6 text-[10px] uppercase font-black tracking-widest bg-transparent border-none cursor-pointer transition-colors text-center ${
-            darkMode ? 'text-orange-200/70 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+            darkMode ? 'text-[#E7B783] hover:text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           {isRegister

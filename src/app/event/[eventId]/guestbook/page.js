@@ -107,8 +107,8 @@ export default function GuestbookView({ params }) {
     <div className={`min-h-screen flex flex-col items-center justify-center font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
-      <Loader2 className="animate-spin text-orange-500 mb-4 drop-shadow-[0_0_15px_rgba(249,115,22,0.6)]" size={40} />
-      <p className="tracking-[0.5em] uppercase text-[11px] font-black text-orange-400/80 italic">Ouverture du Grimoire...</p>
+      <Loader2 className="animate-spin text-[#E7B783] mb-4 drop-shadow-[0_0_15px_rgba(249,115,22,0.6)]" size={40} />
+      <p className="tracking-[0.5em] uppercase text-[11px] font-black text-[#E7B783] italic">Ouverture du Grimoire...</p>
     </div>
   );
 
@@ -117,16 +117,16 @@ export default function GuestbookView({ params }) {
   return (
     <main className={`min-h-screen flex flex-col items-center justify-center relative p-6 font-sans overflow-x-hidden pb-16 transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-orange-500 selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-orange-500 selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
     }`}>
 
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-600/15 via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-purple-200/30 via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -151,7 +151,7 @@ export default function GuestbookView({ params }) {
             onClick={() => setDarkMode(!darkMode)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md border cursor-pointer active:scale-95 ${
               darkMode 
-                ? 'bg-white/10 text-amber-300 border-white/20 hover:bg-white/20' 
+                ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
             aria-label="Changer le mode d'affichage"
@@ -169,7 +169,7 @@ export default function GuestbookView({ params }) {
                   : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-700 border-slate-300'
               }`}
             >
-              <FileAudio size={15} className="text-amber-500" /> Tout télécharger ({audioCount})
+              <FileAudio size={15} className="text-[#E7B783]" /> Tout télécharger ({audioCount})
             </button>
           )}
 
@@ -251,7 +251,7 @@ export default function GuestbookView({ params }) {
                             </div>
                             <button 
                               onClick={() => downloadSingleAudio(m.audioUrl, `Vocal_${m.author || 'Invite'}_${index + 1}.webm`)}
-                              className="flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-orange-300/40"
+                              className="flex items-center gap-1.5 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-[#E7B783]"
                             >
                               <DownloadCloud size={14} /> Télécharger
                             </button>
