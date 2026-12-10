@@ -19,109 +19,6 @@ export default function LiveWall({ params }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
-  const [newYearPhase, setNewYearPhase] = useState(null);
-  const [countdownSeconds, setCountdownSeconds] = useState(10);
-  const [audioUnlocked, setAudioUnlocked] = useState(false);
-  const audioContextRef = useRef(null);
-  const lastBeepRef = useRef(null);
-  const celebrationPlayedRef = useRef(false);
-
-  const unlockAudio = () => {
-    if (typeof window === 'undefined') return;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioContextRef.current) audioContextRef.current = new AudioContextClass();
-    audioContextRef.current.resume();
-    setAudioUnlocked(true);
-  };
-
-  const playTone = (frequency, duration = 0.18, delay = 0, type = 'sine', volume = 0.08) => {
-    const context = audioContextRef.current;
-    if (!context || context.state === 'suspended') return;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, context.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(volume, context.currentTime + delay + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + delay + duration);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(context.currentTime + delay);
-    oscillator.stop(context.currentTime + delay + duration + 0.03);
-  };
-
-  const playDrum = (strong = false, delay = 0) => {
-    const context = audioContextRef.current;
-    if (!context || context.state === 'suspended') return;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(strong ? 150 : 115, context.currentTime + delay);
-    oscillator.frequency.exponentialRampToValueAtTime(42, context.currentTime + delay + 0.22);
-    gain.gain.setValueAtTime(0.0001, context.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(strong ? 0.7 : 0.48, context.currentTime + delay + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + delay + 0.28);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(context.currentTime + delay);
-    oscillator.stop(context.currentTime + delay + 0.3);
-  };
-
-  const playCelebrationSound = () => {
-    [0, 0.18, 0.36, 0.54, 0.72].forEach((delay, index) => playDrum(index === 4, delay));
-    [523, 659, 784, 1047, 1319].forEach((frequency, index) => playTone(frequency, 0.55, index * 0.11, 'triangle', 0.12));
-    playTone(1047, 1.1, 0.6, 'sawtooth', 0.05);
-  };
-
-  useEffect(() => {
-    const isPreview = new URLSearchParams(window.location.search).get('newyearTest') === '1';
-    if (isPreview) {
-      setNewYearPhase('countdown');
-      setCountdownSeconds(10);
-      let previewSeconds = 10;
-      const previewTimer = setInterval(() => {
-        previewSeconds -= 1;
-        if (previewSeconds > 0) setCountdownSeconds(previewSeconds);
-        else {
-          clearInterval(previewTimer);
-          setNewYearPhase('celebration');
-          playCelebrationSound();
-        }
-      }, 1000);
-      return () => clearInterval(previewTimer);
-    }
-    const target = new Date('2027-01-01T00:00:00+01:00').getTime();
-    const updateCountdown = () => {
-      const remaining = target - Date.now();
-      if (remaining <= 0 && remaining > -60_000) {
-        setNewYearPhase('celebration');
-        if (!celebrationPlayedRef.current) {
-          celebrationPlayedRef.current = true;
-          playCelebrationSound();
-        }
-        return;
-      }
-      if (remaining > 0 && remaining <= 10_000) {
-        const seconds = Math.ceil(remaining / 1000);
-        setNewYearPhase('countdown');
-        setCountdownSeconds(seconds);
-        if (lastBeepRef.current !== seconds) {
-          lastBeepRef.current = seconds;
-          playDrum(seconds === 1);
-          if (seconds <= 3) playTone(seconds === 1 ? 880 : 660, 0.18, 0.04, 'square', 0.08);
-        }
-      }
-    };
-    updateCountdown();
-    const timer = setInterval(updateCountdown, 100);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const unlock = () => unlockAudio();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    return () => window.removeEventListener('pointerdown', unlock);
-  }, []);
-
   // Gestion du mode jour/nuit avec localStorage
   useEffect(() => {
     const savedMode = localStorage.getItem('partylens_dark_mode');
@@ -211,7 +108,6 @@ export default function LiveWall({ params }) {
     <div className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
-      <NewYearOverlay phase={newYearPhase} seconds={countdownSeconds} audioUnlocked={audioUnlocked} onUnlock={unlockAudio} />
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
@@ -241,7 +137,6 @@ export default function LiveWall({ params }) {
     <main ref={mainRef} className={`h-screen w-screen overflow-hidden relative select-none font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
-      <NewYearOverlay phase={newYearPhase} seconds={countdownSeconds} audioUnlocked={audioUnlocked} onUnlock={unlockAudio} />
       
       {/* BACKGROUND EFFECTS / HABILLAGE */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -343,42 +238,5 @@ export default function LiveWall({ params }) {
         .animate-vibe { animation: vibe 15s infinite alternate ease-in-out; }
       `}</style>
     </main>
-  );
-}
-
-function NewYearOverlay({ phase, seconds, audioUnlocked, onUnlock }) {
-  if (!phase) return null;
-  const confetti = Array.from({ length: 70 }, (_, index) => index);
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#100914]/[.97] text-white">
-      {phase === 'countdown' ? (
-        <div className="relative z-10 text-center">
-          <p className="mb-5 text-xl font-black uppercase tracking-[.35em] text-[#F0A0C0]">Préparez-vous</p>
-          <div className="text-[clamp(10rem,35vw,24rem)] font-black leading-none tabular-nums text-[#F0A0C0] drop-shadow-[0_0_35px_rgba(240,160,192,.65)]">{seconds}</div>
-          {!audioUnlocked && <button onClick={onUnlock} className="mt-8 rounded-full border border-[#F0A0C0] px-6 py-3 text-xs font-black uppercase tracking-wider text-[#F0A0C0]">Activer le son</button>}
-        </div>
-      ) : (
-        <>
-          <div className="pointer-events-none absolute inset-0">
-            {confetti.map((item) => <span key={item} className="new-year-confetti" style={{ left: `${(item * 37) % 100}%`, animationDelay: `${(item % 12) * 0.08}s`, backgroundColor: ['#F0A0C0', '#D080A0', '#F6D6B8', '#FFFFFF'][item % 4] }} />)}
-            {[0, 1, 2, 3, 4].map((item) => <span key={`firework-${item}`} className="new-year-firework" style={{ left: `${18 + item * 17}%`, top: `${18 + (item % 2) * 18}%`, animationDelay: `${item * 0.35}s` }} />)}
-          </div>
-          <div className="relative z-10 px-6 text-center animate-new-year-pop">
-            <p className="mb-4 text-2xl font-black uppercase tracking-[.3em] text-[#F6D6B8]">Minuit est arrivé</p>
-            <h1 className="text-[clamp(4rem,13vw,12rem)] font-black uppercase leading-[.85] text-[#F0A0C0] drop-shadow-[0_0_40px_rgba(240,160,192,.8)]">Bonne année</h1>
-            <p className="mt-6 text-[clamp(3rem,9vw,8rem)] font-black text-white">2027</p>
-          </div>
-        </>
-      )}
-      <style jsx>{`
-        .new-year-confetti { position:absolute; top:-8%; width:12px; height:26px; border-radius:3px; animation: new-year-fall 3.8s linear infinite; transform:rotate(25deg); }
-        .new-year-firework { position:absolute; width:8px; height:8px; border-radius:999px; background:#F6D6B8; box-shadow:0 0 18px 8px rgba(246,214,184,.8); animation:new-year-firework 1.8s ease-out infinite; }
-        .new-year-firework::before { content:""; position:absolute; inset:-45px; background:radial-gradient(circle, #F0A0C0 0 3px, transparent 4px), radial-gradient(circle, #F6D6B8 0 3px, transparent 4px); background-size:24px 24px, 30px 30px; background-position:0 0, 12px 12px; border-radius:50%; }
-        @keyframes new-year-fall { to { top:110%; transform:translateX(80px) rotate(680deg); } }
-        @keyframes new-year-firework { 0%,100% { opacity:0; transform:scale(.2); } 25% { opacity:1; transform:scale(1); } 70% { opacity:1; transform:scale(1.7); } }
-        @keyframes new-year-pop { 0% { opacity:0; transform:scale(.7); } 70% { transform:scale(1.05); } 100% { opacity:1; transform:scale(1); } }
-        .animate-new-year-pop { animation:new-year-pop .8s cubic-bezier(.2,.8,.2,1) both; }
-      `}</style>
-    </div>
   );
 }
