@@ -12,8 +12,8 @@
   --accent: #D080A0;
   --accent-light: #F0A0C0;
   --accent-dark: #A04070;
-  --gold: #E7B783;
-  --gold-light: #F7D8B8;
+  --gold: #D080A0;
+  --gold-light: #F0A0C0;
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(198, 107, 152, 0.34);
   --neon-pink: #D080A0;
@@ -90,7 +90,6 @@ html[data-theme="dark"] main [class*="border-purple-"],
 html[data-theme="dark"] main [class*="border-blue-"],
 html[data-theme="dark"] main [class*="border-green-"],
 html[data-theme="dark"] main [class*="border-emerald-"] { border-color: #6E3D59 !important; }
-html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A04070 0%, #D080A0 100%) !important; }
 
 html[data-theme="light"] body { background-color: #F6F1F4 !important; color: #301927 !important; }
 html[data-theme="light"] main { background-color: #F6F1F4 !important; color: #301927 !important; }
@@ -106,7 +105,6 @@ html[data-theme="light"] main [class*="border-purple-"],
 html[data-theme="light"] main [class*="border-blue-"],
 html[data-theme="light"] main [class*="border-green-"],
 html[data-theme="light"] main [class*="border-emerald-"] { border-color: #E9C5D6 !important; }
-html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A9537E 0%, #D080A0 100%) !important; }
 html[data-theme="dark"] .bg-blobs { background: #100914 !important; }
 html[data-theme="dark"] .bg-blobs .blob { opacity: .16 !important; }
 html[data-theme="light"] .bg-blobs { background: #F6F1F4 !important; }
@@ -119,11 +117,11 @@ html[data-theme="dark"] main div.absolute[class*="blur-"] { background-image: ra
 /* Accent doré présent sur les flyers et cartes de visite. Le rose reste réservé
    aux actions principales ; l'or souligne les éléments premium. */
 html[data-theme="dark"] main [class*="text-orange-"],
-html[data-theme="dark"] main [class*="text-amber-"] { color: #F7D8B8 !important; }
+html[data-theme="dark"] main [class*="text-amber-"] { color: #F0A0C0 !important; }
 html[data-theme="light"] main [class*="text-orange-"],
-html[data-theme="light"] main [class*="text-amber-"] { color: #9B684D !important; }
+html[data-theme="light"] main [class*="text-amber-"] { color: #A04070 !important; }
 html[data-theme="dark"] main [class*="border-orange-"],
-html[data-theme="dark"] main [class*="border-amber-"] { border-color: #B98563 !important; }
+html[data-theme="dark"] main [class*="border-amber-"] { border-color: #A06078 !important; }
 html[data-theme="light"] main [class*="border-orange-"],
 html[data-theme="light"] main [class*="border-amber-"] { border-color: #E4C2A8 !important; }
 html[data-theme="dark"] main [class*="bg-orange-"],
@@ -133,11 +131,11 @@ html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(231,
 html[data-theme="dark"] main [class*="from-orange-"],
 html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #D080A0 !important; }
 html[data-theme="dark"] main [class*="to-orange-"],
-html[data-theme="dark"] main [class*="to-amber-"] { --tw-gradient-to: #E7B783 !important; }
+html[data-theme="dark"] main [class*="to-amber-"] { --tw-gradient-to: #D080A0 !important; }
 html[data-theme="light"] main [class*="from-orange-"],
 html[data-theme="light"] main [class*="from-amber-"] { --tw-gradient-from: #A9537E !important; }
 html[data-theme="light"] main [class*="to-orange-"],
-html[data-theme="light"] main [class*="to-amber-"] { --tw-gradient-to: #D99C78 !important; }
+html[data-theme="light"] main [class*="to-amber-"] { --tw-gradient-to: #D080A0 !important; }
 
 /* Priorité au mode réellement rendu par les pages historiques, même si leur
    ancien état local n'est pas encore synchronisé avec le cookie. */
@@ -153,6 +151,13 @@ main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[clas
 main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"], main a[class*="bg-green-"], main a[class*="bg-emerald-"], main a[class*="bg-red-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
 main button[class*="bg-white"], main a[class*="bg-white"] { background-color: #211525 !important; border-color: #6E3D59 !important; color: #FFF3F8 !important; }
 html[data-theme="light"] main button[class*="bg-white"], html[data-theme="light"] main a[class*="bg-white"] { background-color: #FFFAFB !important; border-color: #E9C5D6 !important; color: #301927 !important; }
+main button[class*="bg-[#D080A0]"], main a[class*="bg-[#D080A0]"] { color: #FFFFFF !important; border-color: #D080A0 !important; }
+html[data-theme="dark"] main [class*="bg-slate-"], html[data-theme="dark"] main [class*="bg-gray-"] { background-color: #211525 !important; }
+html[data-theme="dark"] main [class*="border-slate-"], html[data-theme="dark"] main [class*="border-gray-"] { border-color: #6E3D59 !important; }
+html[data-theme="dark"] main [class*="text-slate-"], html[data-theme="dark"] main [class*="text-gray-"] { color: #F0A0C0 !important; }
+html[data-theme="light"] main [class*="bg-slate-"], html[data-theme="light"] main [class*="bg-gray-"] { background-color: #FFFAFB !important; }
+html[data-theme="light"] main [class*="border-slate-"], html[data-theme="light"] main [class*="border-gray-"] { border-color: #E9C5D6 !important; }
+html[data-theme="light"] main [class*="text-slate-"], html[data-theme="light"] main [class*="text-gray-"] { color: #6E3D59 !important; }
 
 /* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
    remplacer les surfaces PartyLens. */
@@ -164,8 +169,6 @@ html[data-theme="dark"] main [class*="text-white"] { color: #FFFFFF !important; 
 html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
 html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
 html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
-html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #D080A0 0%, #F0A0C0 100%) !important; }
-html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #D080A0 0%, #F0A0C0 100%) !important; }
 
 html[data-theme="dark"] [class*="bg-red-"],
 html[data-theme="dark"] [class*="bg-green-"],

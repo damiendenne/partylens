@@ -106,7 +106,7 @@ export default function DJDashboard() {
 
   if (loading) return (
     <div className={`min-h-screen flex flex-col items-center justify-center transition-colors duration-300 ${darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'}`}>
-      <Loader2 className="animate-spin text-[#E7B783] mb-4" size={40} />
+      <Loader2 className="animate-spin text-[#D080A0] mb-4" size={40} />
       <p className="text-xs uppercase tracking-widest font-bold opacity-70">Chargement de la régie...</p>
     </div>
   );
@@ -117,8 +117,8 @@ export default function DJDashboard() {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-12 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -126,7 +126,7 @@ export default function DJDashboard() {
         onClick={toggleDarkMode}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -163,11 +163,11 @@ export default function DJDashboard() {
             </Link>
             <div>
               <h1 className={`text-xl md:text-2xl font-extrabold tracking-tight flex items-center gap-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                RÉGIE LIVE <span className="text-[#E7B783]">/</span> {eventData?.eventName || eventData?.title}
+                RÉGIE LIVE <span className="text-[#D080A0]">/</span> {eventData?.eventName || eventData?.title}
               </h1>
               <div className="flex items-center gap-3 mt-2">
                 <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-md border ${
-                  darkMode ? 'bg-white/5 text-[#E7B783] border-white/10' : 'bg-[#dedede] text-[#E7B783] border-slate-300'
+                  darkMode ? 'bg-white/5 text-[#D080A0] border-white/10' : 'bg-[#dedede] text-[#D080A0] border-slate-300'
                 }`}>
                   CODE DJ : {eventData?.djCode || '---'}
                 </span>
@@ -185,7 +185,7 @@ export default function DJDashboard() {
             <Link 
               href="/avis" 
               className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                darkMode ? 'bg-white/[0.04] text-[#E7B783] border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-[#E7B783] border-slate-300 hover:bg-[#dedede]'
+                darkMode ? 'bg-white/[0.04] text-[#D080A0] border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-[#D080A0] border-slate-300 hover:bg-[#dedede]'
               }`}
             >
               <Star size={15} /> AVIS
@@ -233,7 +233,7 @@ export default function DJDashboard() {
               <Link 
                 href={`/admin/${eventId}/live`} 
                 target="_blank" 
-                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#E7B783] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20"
+                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20"
               >
                 DIAPORAMA <ExternalLink size={15} />
               </Link>
@@ -250,7 +250,7 @@ export default function DJDashboard() {
               darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'
             }`}>
               <h2 className={`mb-6 flex items-center gap-2.5 text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                <Music size={18} className="text-[#E7B783]" /> DEMANDES MUSICALES ({requests.length})
+                <Music size={18} className="text-[#D080A0]" /> DEMANDES MUSICALES ({requests.length})
               </h2>
               
               {requests.length === 0 ? (
@@ -265,7 +265,7 @@ export default function DJDashboard() {
                     }`}>
                       <div>
                         <p className="font-bold text-xs tracking-wider mb-1">{req.song}</p>
-                        <span className={`text-[10px] font-semibold ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>{formatTime(req.createdAt)}</span>
+                        <span className={`text-[10px] font-semibold ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>{formatTime(req.createdAt)}</span>
                       </div>
                       <button 
                         onClick={() => handleDeleteRequest(req.id)} 
@@ -289,12 +289,12 @@ export default function DJDashboard() {
               darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'
             }`}>
               <h2 className={`mb-6 flex items-center gap-2.5 text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                <ImageIcon size={18} className="text-[#E7B783]" /> GALERIE PHOTOS ({photos.length})
+                <ImageIcon size={18} className="text-[#D080A0]" /> GALERIE PHOTOS ({photos.length})
               </h2>
 
               {isFinished ? (
                 <div className={`text-center py-20 rounded-2xl border border-dashed ${darkMode ? 'bg-white/[0.02] border-white/10 text-slate-300' : 'bg-[#f4f4f6] border-slate-300 text-slate-700'}`}>
-                  <Lock size={36} className="text-[#E7B783] mb-3 mx-auto" />
+                  <Lock size={36} className="text-[#D080A0] mb-3 mx-auto" />
                   <p className="font-bold text-sm">Soirée Clôturée</p>
                   <p className="text-[11px] text-slate-400 mt-1">Accès aux photos transféré à l'organisateur.</p>
                 </div>
@@ -309,7 +309,7 @@ export default function DJDashboard() {
                       key={photo.id} 
                       src={photo.url} 
                       className={`w-full h-36 object-cover rounded-2xl border transition-all shadow-sm hover:scale-[1.02] ${
-                        darkMode ? 'border-white/10 hover:border-[#E7B783]' : 'border-slate-300/80 hover:border-[#E7B783]'
+                        darkMode ? 'border-white/10 hover:border-[#D080A0]' : 'border-slate-300/80 hover:border-[#D080A0]'
                       }`} 
                       alt="Photo invité" 
                     />

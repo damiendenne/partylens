@@ -344,7 +344,7 @@ function AdminContent() {
       <div className={`min-h-screen flex items-center justify-center font-black italic uppercase tracking-[0.3em] ${
         darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
       }`}>
-        <Loader2 className="animate-spin text-[#E7B783] mr-3" size={24} />
+        <Loader2 className="animate-spin text-[#D080A0] mr-3" size={24} />
         Chargement...
       </div>
     );
@@ -361,14 +361,14 @@ function AdminContent() {
     : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg';
 
   const inputBg = darkMode 
-    ? 'bg-[#150a28] border-white/10 text-white placeholder-gray-500 focus:border-[#E7B783]' 
-    : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#E7B783]';
+    ? 'bg-[#150a28] border-white/10 text-white placeholder-gray-500 focus:border-[#D080A0]' 
+    : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#D080A0]';
 
   return (
     <main className={`min-h-screen relative overflow-hidden p-6 md:p-12 font-sans transition-colors duration-300 flex flex-col ${
       darkMode 
-        ? 'bg-[#0f071e] text-white selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* Bouton Switch Mode Clair / Sombre */}
@@ -376,7 +376,7 @@ function AdminContent() {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/15 text-[#E7B783] border-white/20 hover:bg-white/25' 
+            ? 'bg-white/15 text-[#D080A0] border-white/20 hover:bg-white/25' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -389,7 +389,7 @@ function AdminContent() {
         {darkMode && (
           <>
             <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
-            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#E7B783] rounded-full blur-[120px]"></div>
+            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#D080A0] rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -411,7 +411,7 @@ function AdminContent() {
 
                 <Link
                   href="/avis"
-                  className="bg-[#E7B783] hover:bg-[#E7B783] text-[#E7B783] px-6 py-3 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase border border-[#E7B783] no-underline transition-all shadow-[0_0_15px_rgba(245,158,11,0.2)]"
+                  className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] px-6 py-3 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase border border-[#D080A0] no-underline transition-all shadow-[0_0_15px_rgba(245,158,11,0.2)]"
                 >
                   <Star size={16} /> AVIS
                 </Link>
@@ -426,7 +426,7 @@ function AdminContent() {
                 {!(userData?.role === 'organisateur' && userData?.isStandalone === false) && (
                   <button
                     onClick={handleStartCreate}
-                    className={`${validSubscription ? 'bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.4)]' : 'bg-[#D080A0]'} text-white px-10 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border border-[#E7B783] cursor-pointer hover:scale-105 transition-all`}
+                    className={`${validSubscription ? 'bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] shadow-[0_0_20px_rgba(249,115,22,0.4)]' : 'bg-[#D080A0]'} text-white px-10 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border border-[#D080A0] cursor-pointer hover:scale-105 transition-all`}
                   >
                     {validSubscription ? '+ CRÉER SOIRÉE' : '⚠️ S\'ABONNER'}
                   </button>
@@ -437,7 +437,7 @@ function AdminContent() {
             {userData?.linkedDjCode && (
               <div className={`mb-10 p-6 rounded-[30px] flex flex-col md:flex-row items-center justify-between gap-6 ${cardBg}`}>
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-[#E7B783] rounded-xl border border-[#E7B783] text-[#E7B783]">
+                  <div className="p-3 bg-[#D080A0] rounded-xl border border-[#D080A0] text-[#D080A0]">
                     <Edit2 size={20} />
                   </div>
 
@@ -451,14 +451,14 @@ function AdminContent() {
                   <div className="flex items-center gap-3">
                     <input
                       type="text"
-                      className={`px-6 py-3 rounded-xl border border-[#E7B783] font-black uppercase text-center outline-none ${inputBg}`}
+                      className={`px-6 py-3 rounded-xl border border-[#D080A0] font-black uppercase text-center outline-none ${inputBg}`}
                       value={newDjCode}
                       onChange={(e) => setNewDjCode(e.target.value.toUpperCase())}
                     />
 
                     <button
                       onClick={handleUpdateDjCode}
-                      className="bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md"
+                      className="bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md"
                     >
                       OK
                     </button>
@@ -489,7 +489,7 @@ function AdminContent() {
             )}
 
             <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
-              <h2 className={`text-[11px] font-black uppercase tracking-[0.4em] italic ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+              <h2 className={`text-[11px] font-black uppercase tracking-[0.4em] italic ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
                 Mes événements
               </h2>
             </div>
@@ -499,12 +499,12 @@ function AdminContent() {
               {visibleEvents.map((event) => (
                 <div
                   key={event.id}
-                  className={`p-6 md:p-8 rounded-[35px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-all hover:border-[#E7B783] ${cardBg}`}
+                  className={`p-6 md:p-8 rounded-[35px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-all hover:border-[#D080A0] ${cardBg}`}
                 >
                   {/* Partie gauche : Nom de la soirée et badge USB */}
                   <div className="flex flex-col gap-2 max-w-sm">
                     {event.usbOrdered && (
-                      <div className="flex items-center gap-2 bg-[#E7B783] text-[#E7B783] px-3 py-1 rounded-full border border-[#E7B783] w-fit">
+                      <div className="flex items-center gap-2 bg-[#D080A0] text-[#D080A0] px-3 py-1 rounded-full border border-[#D080A0] w-fit">
                         <Package size={12} />
                         <span className="text-[8px] font-black uppercase tracking-tighter">Clé USB incluse</span>
                       </div>
@@ -519,7 +519,7 @@ function AdminContent() {
                     {(userData?.role === 'dj' || userData?.isStandalone !== false) ? (
                       <Link
                         href={`/admin/${event.id}/dashboard`}
-                        className="px-4 py-3 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:from-[#D080A0] hover:to-[#E7B783] transition-all"
+                        className="px-4 py-3 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:from-[#D080A0] hover:to-[#D080A0] transition-all"
                       >
                         RÉGIE
                       </Link>
@@ -549,7 +549,7 @@ function AdminContent() {
 
                     <Link
                       href={`/event/${event.id}/guestbook`}
-                      className="px-4 py-3 bg-[#E7B783] hover:bg-[#E7B783] text-[#E7B783] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#E7B783] transition-all"
+                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <BookOpen size={12} /> LIVRE D'OR
                     </Link>
@@ -598,7 +598,7 @@ function AdminContent() {
                   </div>
 
                   <div className={`w-full rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
-                    <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-[#E7B783]">Options page invités</p>
+                    <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-[#D080A0]">Options page invités</p>
                     <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
                       {[
                         ['photobooth', 'Photobooth'],
@@ -634,7 +634,7 @@ function AdminContent() {
               <ArrowLeft size={14} /> RETOUR
             </button>
             <h2 className="text-4xl font-black italic uppercase mb-12 tracking-tighter">
-              Nouvelle <span className="text-[#E7B783]">Soirée</span>
+              Nouvelle <span className="text-[#D080A0]">Soirée</span>
             </h2>
             <input
               type="text"
@@ -647,24 +647,24 @@ function AdminContent() {
               onClick={() => setFormData({ ...formData, includeUsb: !formData.includeUsb })}
               className={`mt-6 w-full p-6 rounded-[30px] border transition-all cursor-pointer flex items-center justify-between ${
                 formData.includeUsb 
-                  ? 'bg-[#E7B783] border-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.2)]' 
+                  ? 'bg-[#D080A0] border-[#D080A0] shadow-[0_0_20px_rgba(249,115,22,0.2)]' 
                   : darkMode ? 'bg-white/5 border-white/10 hover:border-white/20' : 'bg-white/60 border-slate-300 hover:border-slate-400'
               }`}
             >
               <div className="flex items-center gap-4 text-left">
-                <Package size={24} className={formData.includeUsb ? "text-[#E7B783]" : darkMode ? "text-gray-400" : "text-slate-500"} />
+                <Package size={24} className={formData.includeUsb ? "text-[#D080A0]" : darkMode ? "text-gray-400" : "text-slate-500"} />
                 <div>
                   <p className={`font-black uppercase tracking-widest text-[12px] ${formData.includeUsb ? '' : darkMode ? 'text-gray-300' : 'text-slate-700'}`}>INCLURE UNE CLÉ USB</p>
-                  <p className="text-[10px] font-bold uppercase mt-1 text-[#E7B783]">
+                  <p className="text-[10px] font-bold uppercase mt-1 text-[#D080A0]">
                     Option physique (+15,00 €)
                   </p>
                 </div>
               </div>
-              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${formData.includeUsb ? 'border-[#E7B783] bg-[#E7B783]' : 'border-gray-500'}`}>
+              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${formData.includeUsb ? 'border-[#D080A0] bg-[#D080A0]' : 'border-gray-500'}`}>
                 {formData.includeUsb && <CheckCircle2 size={14} className="text-white" />}
               </div>
             </div>
-            <button onClick={handleCheckBeforeCreate} className="w-full p-8 rounded-[30px] bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] font-black uppercase text-white cursor-pointer mt-8 border-none shadow-[0_0_25px_rgba(249,115,22,0.5)] transition-all hover:scale-[1.02]">
+            <button onClick={handleCheckBeforeCreate} className="w-full p-8 rounded-[30px] bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] font-black uppercase text-white cursor-pointer mt-8 border-none shadow-[0_0_25px_rgba(249,115,22,0.5)] transition-all hover:scale-[1.02]">
               LANCER LA SOIRÉE
             </button>
           </div>
@@ -672,7 +672,7 @@ function AdminContent() {
 
         {step === 5 && (
           <div className={`p-12 rounded-[50px] max-w-xl mx-auto text-center animate-in zoom-in shadow-2xl ${cardBg}`}>
-            <Package size={40} className="text-[#E7B783] mx-auto mb-6" />
+            <Package size={40} className="text-[#D080A0] mx-auto mb-6" />
             <h2 className="text-3xl font-black italic uppercase mb-2">Livraison de la clé</h2>
             <p className={`text-xs font-bold uppercase mb-6 ${darkMode ? 'text-gray-400' : 'text-slate-600'}`}>
               Option facturée 15,00 €
@@ -686,16 +686,16 @@ function AdminContent() {
               </div>
               <input type="tel" placeholder="TÉLÉPHONE" className={`w-full p-5 rounded-2xl font-bold text-xs outline-none border ${inputBg}`} value={shippingData.phone} onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })} />
             </div>
-            <button onClick={() => setStep(4)} disabled={!shippingData.name || !shippingData.address} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#E7B783] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">Continuer vers le paiement</button>
+            <button onClick={() => setStep(4)} disabled={!shippingData.name || !shippingData.address} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">Continuer vers le paiement</button>
           </div>
         )}
 
         {step === 4 && (
-          <div className={`p-12 rounded-[50px] max-w-xl mx-auto text-center border-[#E7B783] animate-in zoom-in bg-[#E7B783] shadow-2xl ${cardBg}`}>
-            <AlertTriangle size={60} className="text-[#E7B783] mx-auto mb-6" />
-            <h2 className="text-3xl font-black italic uppercase mb-4 text-[#E7B783]">Paiement de la clé USB</h2>
+          <div className={`p-12 rounded-[50px] max-w-xl mx-auto text-center border-[#D080A0] animate-in zoom-in bg-[#D080A0] shadow-2xl ${cardBg}`}>
+            <AlertTriangle size={60} className="text-[#D080A0] mx-auto mb-6" />
+            <h2 className="text-3xl font-black italic uppercase mb-4 text-[#D080A0]">Paiement de la clé USB</h2>
             <p className={`font-bold mb-8 ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>Cette clé USB souvenir sera facturée 15,00 €.</p>
-            <button onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#E7B783] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">
+            <button onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">
               {loading ? <Loader2 className="animate-spin" size={18} /> : <><CreditCard size={18} /> Payer 15,00 € et Lancer</>}
             </button>
             <button onClick={() => setStep(1)} className={`w-full p-6 mt-4 font-black uppercase text-xs cursor-pointer bg-transparent border-none ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>Annuler</button>
@@ -709,7 +709,7 @@ function AdminContent() {
               <div className="bg-white p-8 rounded-[45px] inline-block mb-12 shadow-[0_0_30px_rgba(255,255,255,0.2)]">
                 {typeof window !== "undefined" && <QRCodeSVG value={`${window.location.origin}/event/${activeEventId}`} size={220} />}
               </div>
-              <Link href={`/admin/${activeEventId}/dashboard`} className="w-full py-6 flex items-center justify-center bg-gradient-to-r from-[#D080A0] to-[#E7B783] rounded-[30px] text-[11px] font-black uppercase tracking-[0.3em] no-underline text-white shadow-[0_0_25px_rgba(249,115,22,0.4)]">ACCÉDER RÉGIE →</Link>
+              <Link href={`/admin/${activeEventId}/dashboard`} className="w-full py-6 flex items-center justify-center bg-gradient-to-r from-[#D080A0] to-[#D080A0] rounded-[30px] text-[11px] font-black uppercase tracking-[0.3em] no-underline text-white shadow-[0_0_25px_rgba(249,115,22,0.4)]">ACCÉDER RÉGIE →</Link>
             </div>
             <button onClick={() => setStep(0)} className={`mt-12 border-none bg-transparent cursor-pointer font-black uppercase text-[10px] italic ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>Retour à l'accueil</button>
           </div>
@@ -718,7 +718,7 @@ function AdminContent() {
       </div>
 
       {notify.show && (
-        <div className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-[300] flex items-center gap-3 px-8 py-4 rounded-full border border-[#E7B783] backdrop-blur-xl shadow-[0_0_30px_rgba(249,115,22,0.3)] animate-in slide-in-from-bottom-5 ${darkMode ? 'bg-[#170c2c] text-[#E7B783]' : 'bg-white text-[#E7B783]'}`}>
+        <div className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-[300] flex items-center gap-3 px-8 py-4 rounded-full border border-[#D080A0] backdrop-blur-xl shadow-[0_0_30px_rgba(249,115,22,0.3)] animate-in slide-in-from-bottom-5 ${darkMode ? 'bg-[#170c2c] text-[#D080A0]' : 'bg-white text-[#D080A0]'}`}>
           <CheckCircle2 size={18} />
           <span className="text-[10px] font-black uppercase italic tracking-widest">{notify.msg}</span>
         </div>

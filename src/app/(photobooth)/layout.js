@@ -4,8 +4,8 @@ export default function PhotoboothLayout({ children, mode = "dark" }) {
   return (
     <div className={`min-h-screen w-full relative overflow-x-hidden font-sans transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* BACKGROUND EFFECTS */}

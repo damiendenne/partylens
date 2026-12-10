@@ -61,7 +61,7 @@ export default function JoinRegie() {
     }`}>
       {/* Halos lumineux d'ambiance */}
       <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#D080A0] blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#E7B783] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#D080A0] blur-[130px] rounded-full pointer-events-none" />
 
       {/* Bouton retour en haut à gauche */}
       <Link
@@ -81,7 +81,7 @@ export default function JoinRegie() {
           onClick={toggleDarkMode}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl cursor-pointer ${
             darkMode 
-              ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+              ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
               : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
           }`}
           aria-label="Changer le mode d'affichage"
@@ -97,14 +97,14 @@ export default function JoinRegie() {
           ? 'bg-white/[0.05] border-white/10 text-white shadow-[0_25px_60px_rgba(0,0,0,0.6)]' 
           : 'bg-white/80 border-slate-300/80 text-slate-900 shadow-xl'
       }`}>
-        <div className="inline-flex p-4 bg-gradient-to-tr from-[#D080A0] to-[#E7B783] border border-[#E7B783] rounded-2xl mb-6 shadow-lg">
-          <Music className="text-[#E7B783]" size={40} />
+        <div className="inline-flex p-4 bg-gradient-to-tr from-[#D080A0] to-[#D080A0] border border-[#D080A0] rounded-2xl mb-6 shadow-lg">
+          <Music className="text-[#D080A0]" size={40} />
         </div>
 
-        <h2 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#E7B783] bg-clip-text text-transparent mb-2">
+        <h2 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent mb-2">
           Rejoindre une Régie
         </h2>
-        <p className={`text-[10px] uppercase tracking-widest font-black mb-8 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+        <p className={`text-[10px] uppercase tracking-widest font-black mb-8 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
           Entrez le code fourni par l&apos;organisateur
         </p>
 
@@ -115,8 +115,8 @@ export default function JoinRegie() {
               placeholder="EX: DJ-711"
               className={`w-full p-5 rounded-2xl border text-center text-xl font-black uppercase tracking-widest outline-none transition-all ${
                 darkMode 
-                  ? 'bg-white/10 border-white/15 text-white placeholder:text-white/20 focus:border-[#E7B783]' 
-                  : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#E7B783]'
+                  ? 'bg-white/10 border-white/15 text-white placeholder:text-white/20 focus:border-[#D080A0]' 
+                  : 'bg-[#eaeaea]/60 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'
               }`}
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -127,7 +127,7 @@ export default function JoinRegie() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] hover:from-[#D080A0] hover:to-[#E7B783] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#E7B783] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <LoaderCircle className="animate-spin" size={20} />

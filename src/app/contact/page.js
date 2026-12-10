@@ -66,8 +66,8 @@ export default function ContactPage() {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -75,7 +75,7 @@ export default function ContactPage() {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -122,7 +122,7 @@ export default function ContactPage() {
             <div className={`p-6 rounded-2xl transition-all shadow-sm border ${
               darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
             }`}>
-              <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>Une question ? Un besoin ?</p>
+              <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Une question ? Un besoin ?</p>
               <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                 Notre équipe est à votre écoute pour toute question concernant nos packs, un problème technique ou un accompagnement personnalisé pour vos événements.
               </p>
@@ -133,7 +133,7 @@ export default function ContactPage() {
                 darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'
+                  darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'
                 }`}>
                   <Mail size={18} />
                 </div>
@@ -147,7 +147,7 @@ export default function ContactPage() {
                 darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'
+                  darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'
                 }`}>
                   <Phone size={18} />
                 </div>
@@ -184,8 +184,8 @@ export default function ContactPage() {
                     onChange={e => setFormData({...formData, name: e.target.value})} 
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
                       darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
                     }`} 
                   />
                 </div>
@@ -200,8 +200,8 @@ export default function ContactPage() {
                     onChange={e => setFormData({...formData, email: e.target.value})} 
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
                       darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
                     }`} 
                   />
                 </div>
@@ -215,8 +215,8 @@ export default function ContactPage() {
                     onChange={e => setFormData({...formData, message: e.target.value})} 
                     className={`w-full p-4 rounded-xl outline-none transition-all resize-none text-xs font-medium border ${
                       darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
                     }`} 
                   />
                 </div>
@@ -224,7 +224,7 @@ export default function ContactPage() {
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? (
                     <>

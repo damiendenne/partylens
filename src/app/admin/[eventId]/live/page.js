@@ -103,11 +103,11 @@ export default function LiveWall({ params }) {
       <div className="relative z-10 flex flex-col items-center gap-6">
         <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
         <div className={`w-16 h-16 rounded-2xl backdrop-blur-md flex items-center justify-center animate-bounce border ${
-          darkMode ? 'bg-white/10 border-white/20 text-[#E7B783]' : 'bg-[#eaeaea] border-slate-300 text-[#E7B783]'
+          darkMode ? 'bg-white/10 border-white/20 text-[#D080A0]' : 'bg-[#eaeaea] border-slate-300 text-[#D080A0]'
         }`}>
           <Camera size={32} />
         </div>
-        <p className={`font-bold uppercase tracking-widest text-sm ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'} animate-pulse`}>
+        <p className={`font-bold uppercase tracking-widest text-sm ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'} animate-pulse`}>
           En attente des premières photos...
         </p>
       </div>
@@ -144,7 +144,7 @@ export default function LiveWall({ params }) {
           onClick={toggleDarkMode}
           className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl ${
             darkMode 
-              ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+              ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
               : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
           }`}
           aria-label="Changer le mode d'affichage"
@@ -198,7 +198,7 @@ export default function LiveWall({ params }) {
         <div className="bg-white p-2.5 rounded-2xl shadow-md">
           {baseUrl && <QRCodeSVG value={`${baseUrl}/event/${eventId}`} size={95} />}
         </div>
-        <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+        <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
           Scannez & Participez
         </p>
       </div>

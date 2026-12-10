@@ -83,7 +83,7 @@ export default function FinalGallery({ params }) {
       <main className={`min-h-screen flex items-center justify-center font-sans transition-colors duration-300 ${
         darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
       }`}>
-        <div className="flex items-center gap-3 text-[#E7B783] font-black uppercase text-xs tracking-widest animate-pulse">
+        <div className="flex items-center gap-3 text-[#D080A0] font-black uppercase text-xs tracking-widest animate-pulse">
           <Loader2 className="animate-spin" size={20} />
           Chargement de l&apos;album...
         </div>
@@ -96,8 +96,8 @@ export default function FinalGallery({ params }) {
     return (
       <main className={`relative min-h-screen w-full flex items-center justify-center p-6 overflow-hidden transition-colors duration-300 ${
         darkMode 
-          ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-          : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+          ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+          : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
       }`}>
         
         {/* BOUTON SWITCH MODE CLAIR / SOMBRE */}
@@ -105,7 +105,7 @@ export default function FinalGallery({ params }) {
           onClick={() => setDarkMode(!darkMode)}
           className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
             darkMode 
-              ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+              ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
               : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
           }`}
           aria-label="Changer le mode d'affichage"
@@ -126,7 +126,7 @@ export default function FinalGallery({ params }) {
         <div className={`w-full max-w-sm p-8 sm:p-10 rounded-[36px] text-center shadow-xl relative z-10 border backdrop-blur-xl animate-in zoom-in-95 duration-200 ${
           darkMode ? 'bg-[#170c2c]/80 border-white/10 shadow-2xl' : 'bg-[#eaeaea]/80 border-slate-300/80 shadow-slate-300/30'
         }`}>
-          <div className="w-16 h-16 bg-[#E7B783] border border-[#E7B783] rounded-2xl flex items-center justify-center mx-auto mb-6 text-[#E7B783]">
+          <div className="w-16 h-16 bg-[#D080A0] border border-[#D080A0] rounded-2xl flex items-center justify-center mx-auto mb-6 text-[#D080A0]">
             <Lock size={28} />
           </div>
 
@@ -145,8 +145,8 @@ export default function FinalGallery({ params }) {
                 error 
                   ? 'border-[#D080A0] text-[#D080A0]' 
                   : darkMode 
-                    ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
-                    : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
+                    ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                    : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
               }`}
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
@@ -158,7 +158,7 @@ export default function FinalGallery({ params }) {
             )}
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               Accéder <ArrowRight size={16} />
             </button>
@@ -172,8 +172,8 @@ export default function FinalGallery({ params }) {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE */}
@@ -181,7 +181,7 @@ export default function FinalGallery({ params }) {
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -245,7 +245,7 @@ export default function FinalGallery({ params }) {
                         e.stopPropagation();
                         downloadImage(photo.url, index);
                       }} 
-                      className="bg-white/10 hover:bg-[#E7B783] text-white p-3 rounded-xl border border-white/20 transition-all active:scale-95 cursor-pointer"
+                      className="bg-white/10 hover:bg-[#D080A0] text-white p-3 rounded-xl border border-white/20 transition-all active:scale-95 cursor-pointer"
                       title="Télécharger"
                     >
                       <Download size={18} />
@@ -257,7 +257,7 @@ export default function FinalGallery({ params }) {
                       <Maximize2 size={18} />
                     </button>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#E7B783]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#D080A0]">
                     Souvenir #{index + 1}
                   </span>
                 </div>
@@ -293,7 +293,7 @@ export default function FinalGallery({ params }) {
             <div className="mt-4 flex items-center gap-4">
               <button
                 onClick={() => downloadImage(selectedPhoto.photo.url, selectedPhoto.index)}
-                className="py-3 px-6 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold text-xs shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center gap-2"
+                className="py-3 px-6 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold text-xs shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center gap-2"
               >
                 <Download size={16} />
                 Télécharger la photo

@@ -170,7 +170,7 @@ function CatalogueContent() {
             onClick={toggleDarkMode}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl ${
               darkMode 
-                ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+                ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
             aria-label="Changer le mode d'affichage"
@@ -187,10 +187,10 @@ function CatalogueContent() {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tight">
-            CATALOGUE <span className="bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">CADRES</span>
+            CATALOGUE <span className="bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent">CADRES</span>
           </h1>
 
-          <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+          <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
             Tous les cadres sont 100% gratuits
           </p>
         </header>
@@ -203,7 +203,7 @@ function CatalogueContent() {
               onClick={() => setFilter(category.id)}
               className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
                 filter === category.id
-                  ? "bg-gradient-to-r from-[#D080A0] to-[#E7B783] border-[#E7B783] text-white shadow-lg scale-105"
+                  ? "bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-lg scale-105"
                   : darkMode
                     ? "bg-white/10 border-white/15 text-white/70 hover:bg-white/20 hover:text-white backdrop-blur-md"
                     : "bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede]"
@@ -236,13 +236,13 @@ function CatalogueContent() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
-                  <div className="absolute right-4 top-4 rounded-full bg-[#E7B783] border border-[#E7B783] backdrop-blur-md px-4 py-1.5 text-[9px] font-black uppercase tracking-widest text-white shadow-lg">
+                  <div className="absolute right-4 top-4 rounded-full bg-[#D080A0] border border-[#D080A0] backdrop-blur-md px-4 py-1.5 text-[9px] font-black uppercase tracking-widest text-white shadow-lg">
                     GRATUIT
                   </div>
                 </div>
 
                 <div className="p-6">
-                  <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+                  <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
                     {item.cat}
                   </p>
 
@@ -253,7 +253,7 @@ function CatalogueContent() {
                   <button
                     onClick={() => handleSelect(item)}
                     disabled={loadingId !== null}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#E7B783] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#D080A0] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {loadingId === item.id ? (
                       <Loader2 size={16} className="animate-spin" />

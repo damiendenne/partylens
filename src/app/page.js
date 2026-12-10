@@ -60,7 +60,7 @@ export default function HomePage() {
       title: "1. Découverte de la plateforme",
       subtitle: "Page d'accueil & Exploration",
       desc: "Arrivez sur la page d'accueil de PartyLens, découvrez les fonctionnalités clés, consultez les tarifs transparents et testez le mode clair/sombre selon vos préférences, vous pouvez vous connecté ou vous inscrire simplement en choisissant votre forfait avec ou sans clé usb.",
-      icon: <Sparkles className="w-5 h-5 text-[#E7B783]" />,
+      icon: <Sparkles className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape1.png",
       badge: "Étape 1 : Découverte"
     },
@@ -69,7 +69,7 @@ export default function HomePage() {
       title: "2. Inscription & Choix du forfait",
       subtitle: "Création de compte sécurisée",
       desc: "Sélectionnez votre formule (Forfait Unique à 9.99€ ou Forfait Clé USB à 24.99€) puis créez votre compte organisateur en quelques secondes.",
-      icon: <UserPlus className="w-5 h-5 text-[#E7B783]" />,
+      icon: <UserPlus className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape2.png",
       badge: "Étape 2 : Inscription"
     },
@@ -78,7 +78,7 @@ export default function HomePage() {
       title: "3. Création de votre événement",
       subtitle: "Tableau de bord régie",
       desc: "Nommez votre soirée, indiquez la date, le lieu et configurez votre espace événementiel depuis votre tableau de bord régie dédié.",
-      icon: <Sliders className="w-5 h-5 text-[#E7B783]" />,
+      icon: <Sliders className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape3.png",
       badge: "Étape 3 : Configuration"
     },
@@ -87,7 +87,7 @@ export default function HomePage() {
       title: "4. Personnalisation des cadres & thèmes",
       subtitle: "Design unique pour vos photos",
       desc: "Choisissez parmi nos cadres de photobooth ou/et fond de diaporama aux couleurs de votre mariage ou anniversaire.",
-      icon: <LayoutGrid className="w-5 h-5 text-[#E7B783]" />,
+      icon: <LayoutGrid className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape4.png",
       badge: "Étape 4 : Personnalisation"
     },
@@ -96,7 +96,7 @@ export default function HomePage() {
       title: "5. Génération du QR Code & lien",
       subtitle: "Prêt à être imprimé",
       desc: "Téléchargez votre QR code unique et votre lien d'accès sécurisé à disposer sur les tables, les menus ou le bar de la salle.",
-      icon: <QrCode className="w-5 h-5 text-[#E7B783]" />,
+      icon: <QrCode className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape5.png",
       badge: "Étape 5 : Diffusion"
     },
@@ -105,7 +105,7 @@ export default function HomePage() {
       title: "6. Connexion instantanée des invités",
       subtitle: "Zéro application à télécharger",
       desc: "Vos invités flashent simplement le QR code avec l'appareil photo de leur smartphone pour entrer directement dans l'album de la soirée.",
-      icon: <Smartphone className="w-5 h-5 text-[#E7B783]" />,
+      icon: <Smartphone className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape6.png",
       badge: "Étape 6 : Connexion invités"
     },
@@ -114,7 +114,7 @@ export default function HomePage() {
       title: "7. Animation live de la soirée",
       subtitle: "Photos, Voix, Défis & Musique",
       desc: "Partagez des photos illimitées, laissez des messages vocaux sur le livre d'or retranscrit, relevez des défis et suggérez des titres au DJ en direct.",
-      icon: <Mic className="w-5 h-5 text-[#E7B783]" />,
+      icon: <Mic className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape7.png",
       badge: "Étape 7 : Soirée en direct"
     },
@@ -123,7 +123,7 @@ export default function HomePage() {
       title: "8. Récupération des souvenirs",
       subtitle: "Galerie HD & Clé USB souvenir",
       desc: "Diffusez le diaporama live sur vidéoprojecteur, téléchargez l'intégralité des fichiers en HD ou recevez votre clé USB à la maison si tu l'a acheté sur ton.",
-      icon: <Download className="w-5 h-5 text-[#E7B783]" />,
+      icon: <Download className="w-5 h-5 text-[#D080A0]" />,
       image: "/tuto-etape8.png",
       badge: "Étape 8 : Souvenirs finaux"
     }
@@ -132,8 +132,8 @@ export default function HomePage() {
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#E7B783] selection:text-white' 
-        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#E7B783] selection:text-white'
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+        : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
@@ -146,7 +146,7 @@ export default function HomePage() {
         }}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 
-            ? 'bg-white/10 text-[#E7B783] border-white/20 hover:bg-white/20' 
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -176,7 +176,7 @@ export default function HomePage() {
 
         {/* DOUBLE APPEL À L'ACTION (CTA) */}
         <div className="w-full max-w-2xl flex flex-col sm:flex-row gap-4 mb-8">
-          <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
             <Sparkles size={20} /> Créer un test gratuit
           </Link>
           <Link href="/register" className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
@@ -198,10 +198,10 @@ export default function HomePage() {
         {/* BADGE */}
         <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-20 shadow-sm ${
           darkMode 
-            ? 'bg-white/5 border border-white/10 text-[#E7B783]' 
+            ? 'bg-white/5 border border-white/10 text-[#D080A0]' 
             : 'bg-[#eaeaea] border border-slate-300 text-slate-700'
         }`}>
-          <Zap size={14} className="text-[#E7B783]" /> Plateforme interactive pour mariages, anniversaires & soirées
+          <Zap size={14} className="text-[#D080A0]" /> Plateforme interactive pour mariages, anniversaires & soirées
         </div>
 
         {/* SECTION TUTORIEL DÉTAILLÉ EN 8 ÉTAPES AVEC VISUELS */}
@@ -224,8 +224,8 @@ export default function HomePage() {
                 className={`p-2.5 rounded-xl text-left transition-all flex flex-col justify-between border ${
                   activeStep === index
                     ? darkMode
-                      ? 'bg-gradient-to-br from-[#D080A0] to-[#F0A0C0] border-[#E7B783] shadow-md shadow-orange-950/30'
-                      : 'bg-[#E7B783] border-[#E7B783] shadow-sm'
+                      ? 'bg-gradient-to-br from-[#D080A0] to-[#F0A0C0] border-[#D080A0] shadow-md shadow-orange-950/30'
+                      : 'bg-[#D080A0] border-[#D080A0] shadow-sm'
                     : darkMode
                       ? 'bg-[#170c2c]/40 border-white/10 hover:border-white/20'
                       : 'bg-[#eaeaea]/60 border-slate-300 hover:bg-[#eaeaea]'
@@ -234,7 +234,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${
                     activeStep === index 
-                      ? 'bg-[#E7B783] text-white' 
+                      ? 'bg-[#D080A0] text-white' 
                       : darkMode ? 'bg-white/10 text-slate-400' : 'bg-slate-300 text-slate-700'
                   }`}>
                     {item.step}
@@ -254,13 +254,13 @@ export default function HomePage() {
           }`}>
             {/* Colonne Texte */}
             <div className="md:col-span-6 space-y-4 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E7B783] text-[#E7B783] border border-[#E7B783]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D080A0] text-[#D080A0] border border-[#D080A0]">
                 <Sparkles size={12} /> {tutorialSteps[activeStep].badge}
               </div>
               <h3 className={`text-xl md:text-2xl font-black tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
                 {tutorialSteps[activeStep].title}
               </h3>
-              <p className={`text-xs font-bold uppercase tracking-wide ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
+              <p className={`text-xs font-bold uppercase tracking-wide ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
                 {tutorialSteps[activeStep].subtitle}
               </p>
               <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -294,7 +294,7 @@ export default function HomePage() {
                   <span className="w-2.5 h-2.5 rounded-full bg-[#D080A0]"></span>
                 </div>
                 <span className="text-[10px] text-slate-400 font-mono tracking-wider">partylens.fr</span>
-                <span className="text-[10px] text-[#E7B783] font-bold px-2 py-0.5 rounded bg-[#E7B783]">Étape {activeStep + 1}/8</span>
+                <span className="text-[10px] text-[#D080A0] font-bold px-2 py-0.5 rounded bg-[#D080A0]">Étape {activeStep + 1}/8</span>
               </div>
 
               {/* CONTENEUR DE L'IMAGE DU SITE */}
@@ -311,16 +311,16 @@ export default function HomePage() {
 
         {/* SECTION FONCTIONNALITÉS */}
         <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-24 text-left">
-          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#E7B783]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
-            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'}`}>
+          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#D080A0]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
+            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'}`}>
               <Camera size={20} />
             </div>
             <h3 className={`text-sm font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Photos & Photobooth</h3>
             <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Illimitées, avec cadres personnalisables intégrés pour smartphone ou tablette.</p>
           </div>
 
-          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#E7B783]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
-            <div className={`w-fit p-3 rounded-xl mb-4 flex items-center gap-2 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'}`}>
+          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#D080A0]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
+            <div className={`w-fit p-3 rounded-xl mb-4 flex items-center gap-2 ${darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'}`}>
               <MessageSquareText size={18} />
               <Mic size={18} />
             </div>
@@ -328,16 +328,16 @@ export default function HomePage() {
             <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Recueillez les messages vocaux de vos invités, automatiquement retranscrits et disponibles en ligne.</p>
           </div>
 
-          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#E7B783]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
-            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'}`}>
+          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#D080A0]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
+            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'}`}>
               <Music size={20} />
             </div>
             <h3 className={`text-sm font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Ambiance DJ</h3>
             <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Interface dédiée pour permettre à vos invités de suggérer leurs titres favoris.</p>
           </div>
 
-          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#E7B783]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
-            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-indigo-50 border border-indigo-100 text-indigo-700'}`}>
+          <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#D080A0]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
+            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-indigo-50 border border-indigo-100 text-indigo-700'}`}>
               <LayoutGrid size={20} />
             </div>
             <h3 className={`text-sm font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Diaporama Live</h3>
@@ -358,15 +358,15 @@ export default function HomePage() {
               className={`relative p-8 md:p-10 rounded-3xl flex flex-col transition-all duration-300 backdrop-blur-2xl ${
                 plan.isUsb 
                   ? darkMode 
-                    ? 'border-2 border-[#E7B783] bg-[#1b0d36] shadow-2xl shadow-orange-950/40' 
-                    : 'border-2 border-[#E7B783] bg-[#eaeaea] shadow-xl shadow-orange-500/10'
+                    ? 'border-2 border-[#D080A0] bg-[#1b0d36] shadow-2xl shadow-orange-950/40' 
+                    : 'border-2 border-[#D080A0] bg-[#eaeaea] shadow-xl shadow-orange-500/10'
                   : darkMode 
                     ? 'border border-white/10 bg-[#150a28]/80' 
                     : 'border border-slate-300/90 bg-[#eaeaea]/80 shadow-sm hover:shadow-md'
               }`}
             >
               {plan.isUsb && (
-                <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
+                <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
                   <Sparkles size={12} /> Le plus populaire
                 </div>
               )}
@@ -378,7 +378,7 @@ export default function HomePage() {
 
               <div className={`flex items-baseline gap-1.5 mb-8 pb-6 border-b ${darkMode ? 'border-white/10' : 'border-slate-300/70'}`}>
                 <span className={`text-5xl font-black tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>{plan.price.split('€')[0]}</span>
-                <span className="text-3xl font-black text-[#E7B783]">€</span>
+                <span className="text-3xl font-black text-[#D080A0]">€</span>
                 <span className={`text-[10px] font-bold uppercase tracking-wider ml-2 px-3 py-1 rounded-md border ${
                   darkMode ? 'bg-white/5 text-slate-400 border-white/10' : 'bg-[#dedede] text-slate-800 border-slate-300'
                 }`}>{plan.period}</span>
@@ -387,7 +387,7 @@ export default function HomePage() {
               <ul className="space-y-3.5 flex-1 mb-8">
                 {plan.features.map((feature, i) => (
                   <li key={i} className={`flex items-start gap-3 text-[11px] font-semibold tracking-wider leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                    <Check size={16} className="text-[#E7B783] shrink-0 mt-0.5" strokeWidth={3} />
+                    <Check size={16} className="text-[#D080A0] shrink-0 mt-0.5" strokeWidth={3} />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -395,7 +395,7 @@ export default function HomePage() {
 
               <Link href={plan.href} className={`w-full py-4 text-center rounded-xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 ${
                 plan.isUsb 
-                  ? 'bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white shadow-lg shadow-orange-500/25 hover:brightness-110 active:scale-[0.98]' 
+                  ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white shadow-lg shadow-orange-500/25 hover:brightness-110 active:scale-[0.98]' 
                   : darkMode 
                     ? 'bg-white/10 text-white border border-white/10 hover:bg-white hover:text-slate-950 active:scale-[0.98]' 
                     : 'bg-[#dedede] text-slate-900 border border-slate-300 hover:bg-slate-900 hover:text-white active:scale-[0.98]'
@@ -412,7 +412,7 @@ export default function HomePage() {
         }`}>
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-              darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]'
+              darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'
             }`}>
               <ShieldCheck size={24} />
             </div>
