@@ -91,3 +91,20 @@ export function parseCookies(request) {
 export function oauthConfig(provider) {
   return getConfig(provider);
 }
+
+export async function getAccessToken(uid, provider) {
+  const ref = integrationRef(uid, provider);
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error(`${provider} n'est pas connecté.`);
+  const data = snap.data();
+  if (data.expiresAt && data.expiresAt > Date.now() + 60_000) return decrypt(data.accessToken);
+  if (!data.refreshToken) throw new Error(`La connexion ${provider} a expiré. Reconnecte le compte.`);
+  const { clientId, clientSecret } = getClientCredentials(provider);
+  const config = oauthConfig(provider);
+  const body = new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: decrypt(data.refreshToken), grant_type: 'refresh_token' });
+  const response = await fetch(config.tokenEndpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body });
+  const tokens = await response.json();
+  if (!response.ok) throw new Error(tokens.error_description || `Impossible de renouveler ${provider}.`);
+  await ref.set({ accessToken: encrypt(tokens.access_token), expiresAt: Date.now() + Number(tokens.expires_in || 3600) * 1000, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  return tokens.access_token;
+}

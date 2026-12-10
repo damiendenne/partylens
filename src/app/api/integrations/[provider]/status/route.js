@@ -7,5 +7,5 @@ export async function GET(request, { params }) {
   const { provider } = await params;
   const snap = await integrationRef(user.uid, provider).get();
   const data = snap.exists ? snap.data() : null;
-  return Response.json({ connected: Boolean(data?.refreshToken || data?.accessToken), provider, connectedAt: data?.connectedAt || null });
+  return Response.json({ connected: Boolean(data?.refreshToken || data?.accessToken), provider, playlistId: data?.playlistId || null, playlistName: data?.playlistName || null, connectedAt: data?.connectedAt || null });
 }

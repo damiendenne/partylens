@@ -14,6 +14,8 @@ const providers = [
 export default function IntegrationsPage() {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState({});
+  const [playlists, setPlaylists] = useState({});
+  const [selected, setSelected] = useState({});
   const [busy, setBusy] = useState('');
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
@@ -24,6 +26,12 @@ export default function IntegrationsPage() {
       const response = await fetch(`/api/integrations/${id}/status`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       setStatus((current) => ({ ...current, [id]: data.connected }));
+      setSelected((current) => ({ ...current, [id]: data.playlistId || '' }));
+      if (data.connected) {
+        const playlistResponse = await fetch(`/api/integrations/${id}/playlists`, { headers: { Authorization: `Bearer ${token}` } });
+        const playlistData = await playlistResponse.json();
+        if (playlistResponse.ok) setPlaylists((current) => ({ ...current, [id]: playlistData.playlists || [] }));
+      }
     })));
   }, [user]);
 
@@ -40,6 +48,13 @@ export default function IntegrationsPage() {
       alert(error.message);
       setBusy('');
     }
+  };
+
+  const savePlaylist = async (provider, playlistId) => {
+    const playlist = (playlists[provider] || []).find((item) => item.id === playlistId);
+    const token = await user.getIdToken();
+    await fetch(`/api/integrations/${provider}/playlist`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ playlistId, playlistName: playlist?.name }) });
+    setSelected((current) => ({ ...current, [provider]: playlistId }));
   };
 
   const disconnect = async (provider) => {
@@ -62,7 +77,7 @@ export default function IntegrationsPage() {
             return <section key={id} className="rounded-3xl border border-white/10 bg-[#211525] p-6 shadow-xl">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                 <div><h2 className="text-lg font-black">{label}</h2><p className="mt-1 text-sm text-slate-400">{description}</p></div>
-                {connected ? <div className="flex items-center gap-3 text-sm font-bold text-[#F0A0C0]"><CheckCircle2 size={18} /> Connecté <button onClick={() => disconnect(id)} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/10"><Unplug size={14} /></button></div> : <button disabled={busy === id} onClick={() => connect(id)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D080A0] px-5 py-3 text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{busy === id && <Loader2 className="animate-spin" size={15} />} Connecter {label}</button>}
+                {connected ? <div className="flex flex-col items-start gap-3 text-sm font-bold text-[#F0A0C0]"><div className="flex items-center gap-3"><CheckCircle2 size={18} /> Connecté <button onClick={() => disconnect(id)} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/10"><Unplug size={14} /></button></div><select value={selected[id] || ''} onChange={(event) => savePlaylist(id, event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#100914] px-3 py-2 text-xs text-white"><option value="">Choisir la playlist de l’événement</option>{(playlists[id] || []).map((playlist) => <option key={playlist.id} value={playlist.id}>{playlist.name}</option>)}</select></div> : <button disabled={busy === id} onClick={() => connect(id)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D080A0] px-5 py-3 text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{busy === id && <Loader2 className="animate-spin" size={15} />} Connecter {label}</button>}
               </div>
             </section>;
           })}
