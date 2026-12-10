@@ -14,7 +14,7 @@ export default function AdBanner({ format = 'leaderboard', href = '/register?dem
 
   return (
     <Link href={href} className={`group relative isolate overflow-hidden rounded-3xl border border-[#E7B783] bg-[#160b27] text-white shadow-2xl shadow-orange-950/40 ${sizes[format] || sizes.leaderboard}`}>
-      <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#C66B98] blur-3xl transition-transform duration-500 group-hover:scale-125" />
+      <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#D080A0] blur-3xl transition-transform duration-500 group-hover:scale-125" />
       <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#E7B783] blur-3xl" />
       <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
         <div className="flex items-center justify-between gap-4">
@@ -27,7 +27,7 @@ export default function AdBanner({ format = 'leaderboard', href = '/register?dem
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 md:text-base">Photobooth, galerie photo live et livre d’or numérique. Tout fonctionne par QR code, sans application à télécharger.</p>
         </div>
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] px-5 py-3 text-sm font-black shadow-lg shadow-orange-500/25 transition group-hover:brightness-110"><Camera size={18} /> Créer mon événement <ArrowRight size={18} /></span>
+          <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D080A0] to-[#F0A0C0] px-5 py-3 text-sm font-black shadow-lg shadow-orange-500/25 transition group-hover:brightness-110"><Camera size={18} /> Créer mon événement <ArrowRight size={18} /></span>
           <span className="text-xs font-semibold text-white/60">Essai gratuit · PartyLens.fr</span>
         </div>
       </div>

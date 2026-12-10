@@ -388,8 +388,8 @@ function AdminContent() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#C66B98] via-amber-500/10 to-[#F9B4D2] rounded-full blur-[140px]"></div>
-            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#C66B98] to-[#E7B783] rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
+            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#E7B783] rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -426,7 +426,7 @@ function AdminContent() {
                 {!(userData?.role === 'organisateur' && userData?.isStandalone === false) && (
                   <button
                     onClick={handleStartCreate}
-                    className={`${validSubscription ? 'bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.4)]' : 'bg-[#C66B98]'} text-white px-10 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border border-[#E7B783] cursor-pointer hover:scale-105 transition-all`}
+                    className={`${validSubscription ? 'bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] shadow-[0_0_20px_rgba(249,115,22,0.4)]' : 'bg-[#D080A0]'} text-white px-10 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border border-[#E7B783] cursor-pointer hover:scale-105 transition-all`}
                   >
                     {validSubscription ? '+ CRÉER SOIRÉE' : '⚠️ S\'ABONNER'}
                   </button>
@@ -458,7 +458,7 @@ function AdminContent() {
 
                     <button
                       onClick={handleUpdateDjCode}
-                      className="bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md"
+                      className="bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md"
                     >
                       OK
                     </button>
@@ -519,7 +519,7 @@ function AdminContent() {
                     {(userData?.role === 'dj' || userData?.isStandalone !== false) ? (
                       <Link
                         href={`/admin/${event.id}/dashboard`}
-                        className="px-4 py-3 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:from-[#C66B98] hover:to-[#E7B783] transition-all"
+                        className="px-4 py-3 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:from-[#D080A0] hover:to-[#E7B783] transition-all"
                       >
                         RÉGIE
                       </Link>
@@ -542,7 +542,7 @@ function AdminContent() {
 
                     <Link
                       href={`/admin/${event.id}/galerie`}
-                      className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#C66B98] transition-all"
+                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <ImageIcon size={12} /> GALERIE
                     </Link>
@@ -557,7 +557,7 @@ function AdminContent() {
                     {/* Bouton FOND DIAPO relié au catalogue de cadres avec transmission de l'eventId */}
                     <Link
                       href={`/admin/catalogue-cadres?eventId=${event.id}`}
-                      className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#C66B98] transition-all"
+                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Palette size={12} /> FOND DIAPO
                     </Link>
@@ -565,7 +565,7 @@ function AdminContent() {
                     {/* Bouton DIAPORAMA relié à la vue live / diaporama de l'événement */}
                     <Link
                       href={`/admin/${event.id}/live`}
-                      className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#C66B98] transition-all"
+                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Presentation size={12} /> DIAPORAMA
                     </Link>
@@ -573,7 +573,7 @@ function AdminContent() {
                     {/* Bouton PHOTOBOOTH mis à jour */}
                     <Link
                       href={`/photobooth/${event.id}`}
-                      className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#C66B98] transition-all"
+                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Camera size={12} /> PHOTOBOOTH
                     </Link>
@@ -581,7 +581,7 @@ function AdminContent() {
                     {event.status === 'terminé' && userData?.role !== 'dj' && (
                       <Link
                         href={`/admin/${event.id}/galerie`}
-                        className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all"
+                        className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all"
                       >
                         <Download size={12} /> TÉLÉCHARGER
                       </Link>
@@ -590,7 +590,7 @@ function AdminContent() {
                     {userData?.role === 'dj' && (
                       <button
                         onClick={() => handleHideEvent(event.id)}
-                        className="px-4 py-3 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] rounded-xl font-black uppercase text-[9px] border border-[#C66B98] cursor-pointer flex items-center gap-1.5 transition-all"
+                        className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] border border-[#D080A0] cursor-pointer flex items-center gap-1.5 transition-all"
                       >
                         <EyeOff size={12} /> MASQUER
                       </button>
@@ -664,7 +664,7 @@ function AdminContent() {
                 {formData.includeUsb && <CheckCircle2 size={14} className="text-white" />}
               </div>
             </div>
-            <button onClick={handleCheckBeforeCreate} className="w-full p-8 rounded-[30px] bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] font-black uppercase text-white cursor-pointer mt-8 border-none shadow-[0_0_25px_rgba(249,115,22,0.5)] transition-all hover:scale-[1.02]">
+            <button onClick={handleCheckBeforeCreate} className="w-full p-8 rounded-[30px] bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] font-black uppercase text-white cursor-pointer mt-8 border-none shadow-[0_0_25px_rgba(249,115,22,0.5)] transition-all hover:scale-[1.02]">
               LANCER LA SOIRÉE
             </button>
           </div>
@@ -686,7 +686,7 @@ function AdminContent() {
               </div>
               <input type="tel" placeholder="TÉLÉPHONE" className={`w-full p-5 rounded-2xl font-bold text-xs outline-none border ${inputBg}`} value={shippingData.phone} onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })} />
             </div>
-            <button onClick={() => setStep(4)} disabled={!shippingData.name || !shippingData.address} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#C66B98] to-[#E7B783] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">Continuer vers le paiement</button>
+            <button onClick={() => setStep(4)} disabled={!shippingData.name || !shippingData.address} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#E7B783] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">Continuer vers le paiement</button>
           </div>
         )}
 
@@ -695,7 +695,7 @@ function AdminContent() {
             <AlertTriangle size={60} className="text-[#E7B783] mx-auto mb-6" />
             <h2 className="text-3xl font-black italic uppercase mb-4 text-[#E7B783]">Paiement de la clé USB</h2>
             <p className={`font-bold mb-8 ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>Cette clé USB souvenir sera facturée 15,00 €.</p>
-            <button onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#C66B98] to-[#E7B783] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">
+            <button onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#E7B783] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(249,115,22,0.4)]">
               {loading ? <Loader2 className="animate-spin" size={18} /> : <><CreditCard size={18} /> Payer 15,00 € et Lancer</>}
             </button>
             <button onClick={() => setStep(1)} className={`w-full p-6 mt-4 font-black uppercase text-xs cursor-pointer bg-transparent border-none ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>Annuler</button>
@@ -709,7 +709,7 @@ function AdminContent() {
               <div className="bg-white p-8 rounded-[45px] inline-block mb-12 shadow-[0_0_30px_rgba(255,255,255,0.2)]">
                 {typeof window !== "undefined" && <QRCodeSVG value={`${window.location.origin}/event/${activeEventId}`} size={220} />}
               </div>
-              <Link href={`/admin/${activeEventId}/dashboard`} className="w-full py-6 flex items-center justify-center bg-gradient-to-r from-[#C66B98] to-[#E7B783] rounded-[30px] text-[11px] font-black uppercase tracking-[0.3em] no-underline text-white shadow-[0_0_25px_rgba(249,115,22,0.4)]">ACCÉDER RÉGIE →</Link>
+              <Link href={`/admin/${activeEventId}/dashboard`} className="w-full py-6 flex items-center justify-center bg-gradient-to-r from-[#D080A0] to-[#E7B783] rounded-[30px] text-[11px] font-black uppercase tracking-[0.3em] no-underline text-white shadow-[0_0_25px_rgba(249,115,22,0.4)]">ACCÉDER RÉGIE →</Link>
             </div>
             <button onClick={() => setStep(0)} className={`mt-12 border-none bg-transparent cursor-pointer font-black uppercase text-[10px] italic ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>Retour à l'accueil</button>
           </div>

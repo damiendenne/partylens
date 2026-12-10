@@ -123,7 +123,7 @@ export default function LoginPage() {
       darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
       {/* Halos de lumière décoratifs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#C66B98] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#D080A0] blur-[130px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#E7B783] blur-[130px] rounded-full pointer-events-none" />
 
       {/* BOUTON TOGGLE MODE EN HAUT À DROITE */}
@@ -150,7 +150,7 @@ export default function LoginPage() {
       }`}>
         <div className="text-center mb-8">
           <Logo className="mx-auto mb-4" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
-          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#C66B98] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">
             {isRegister ? "Inscription" : "Connexion"}
           </h1>
           <p className={`text-[10px] font-black uppercase tracking-widest mt-1 ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
@@ -166,7 +166,7 @@ export default function LoginPage() {
               onClick={() => setRole("organisateur")}
               className={`flex-1 py-4 px-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer active:scale-95 ${
                 role === "organisateur"
-                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
+                  ? "bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
                   : darkMode 
                     ? "bg-white/5 text-white/50 border-white/10 hover:border-white/20 hover:text-white"
                     : "bg-[#eaeaea] text-slate-600 border-slate-300 hover:bg-[#dedede] hover:text-slate-900"
@@ -180,7 +180,7 @@ export default function LoginPage() {
               onClick={() => setRole("dj")}
               className={`flex-1 py-4 px-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer active:scale-95 ${
                 role === "dj"
-                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
+                  ? "bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white border-[#E7B783] shadow-lg"
                   : darkMode 
                     ? "bg-white/5 text-white/50 border-white/10 hover:border-white/20 hover:text-white"
                     : "bg-[#eaeaea] text-slate-600 border-slate-300 hover:bg-[#dedede] hover:text-slate-900"
@@ -351,7 +351,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 mt-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] hover:from-[#C66B98] hover:to-[#E7B783] rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-[#E7B783] disabled:opacity-50"
+            className="w-full py-4 mt-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] hover:from-[#D080A0] hover:to-[#E7B783] rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-[#E7B783] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />

@@ -9,16 +9,16 @@
   --surface-light: #FFFAFB;
   --card-light: #FFFFFF;
   --border-light: #E9C5D6;
-  --accent: #C66B98;
-  --accent-light: #F9B4D2;
-  --accent-dark: #8D4568;
+  --accent: #D080A0;
+  --accent-light: #F0A0C0;
+  --accent-dark: #A04070;
   --gold: #E7B783;
   --gold-light: #F7D8B8;
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(198, 107, 152, 0.34);
-  --neon-pink: #C66B98;
+  --neon-pink: #D080A0;
   --neon-purple: #6E3D59;
-  --neon-blue: #C66B98;
+  --neon-blue: #D080A0;
 }
 
 @theme {
@@ -33,7 +33,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Harmonisation PartyLens : rose #E31269, prune sombre et gris clair. */
+/* Harmonisation PartyLens : rose #D080A0, prune sombre et gris clair. */
 [data-theme="light"] body { background-color: var(--bg-light); color: #241421; }
 [data-theme="light"] .bg-blobs { background: radial-gradient(circle at 50% 50%, #F2F4F7 0%, #FFFFFF 100%); }
 [data-theme="light"] .blob { opacity: .14; }
@@ -83,14 +83,14 @@ html[data-theme="dark"] main [class*="text-amber-"],
 html[data-theme="dark"] main [class*="text-purple-"],
 html[data-theme="dark"] main [class*="text-blue-"],
 html[data-theme="dark"] main [class*="text-green-"],
-html[data-theme="dark"] main [class*="text-emerald-"] { color: #F9B4D2 !important; }
+html[data-theme="dark"] main [class*="text-emerald-"] { color: #F0A0C0 !important; }
 html[data-theme="dark"] main [class*="border-orange-"],
 html[data-theme="dark"] main [class*="border-amber-"],
 html[data-theme="dark"] main [class*="border-purple-"],
 html[data-theme="dark"] main [class*="border-blue-"],
 html[data-theme="dark"] main [class*="border-green-"],
 html[data-theme="dark"] main [class*="border-emerald-"] { border-color: #6E3D59 !important; }
-html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #8D4568 0%, #C66B98 100%) !important; }
+html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A04070 0%, #D080A0 100%) !important; }
 
 html[data-theme="light"] body { background-color: #F6F1F4 !important; color: #301927 !important; }
 html[data-theme="light"] main { background-color: #F6F1F4 !important; color: #301927 !important; }
@@ -99,14 +99,14 @@ html[data-theme="light"] main [class*="text-amber-"],
 html[data-theme="light"] main [class*="text-purple-"],
 html[data-theme="light"] main [class*="text-blue-"],
 html[data-theme="light"] main [class*="text-green-"],
-html[data-theme="light"] main [class*="text-emerald-"] { color: #8D4568 !important; }
+html[data-theme="light"] main [class*="text-emerald-"] { color: #A04070 !important; }
 html[data-theme="light"] main [class*="border-orange-"],
 html[data-theme="light"] main [class*="border-amber-"],
 html[data-theme="light"] main [class*="border-purple-"],
 html[data-theme="light"] main [class*="border-blue-"],
 html[data-theme="light"] main [class*="border-green-"],
 html[data-theme="light"] main [class*="border-emerald-"] { border-color: #E9C5D6 !important; }
-html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A9537E 0%, #C66B98 100%) !important; }
+html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A9537E 0%, #D080A0 100%) !important; }
 html[data-theme="dark"] .bg-blobs { background: #100914 !important; }
 html[data-theme="dark"] .bg-blobs .blob { opacity: .16 !important; }
 html[data-theme="light"] .bg-blobs { background: #F6F1F4 !important; }
@@ -131,7 +131,7 @@ html[data-theme="dark"] main [class*="bg-amber-"] { background-color: rgba(231,1
 html[data-theme="light"] main [class*="bg-orange-"],
 html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(231,183,131,.2) !important; }
 html[data-theme="dark"] main [class*="from-orange-"],
-html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #C66B98 !important; }
+html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #D080A0 !important; }
 html[data-theme="dark"] main [class*="to-orange-"],
 html[data-theme="dark"] main [class*="to-amber-"] { --tw-gradient-to: #E7B783 !important; }
 html[data-theme="light"] main [class*="from-orange-"],
@@ -149,8 +149,8 @@ main[class*="bg-[#f4f4f6]"] [class*="bg-white"], main[class*="bg-[#eaeaea]"] [cl
 
 /* Boutons PartyLens : rose pour l'action, prune pour les surfaces, or pour
    les détails premium — jamais de bleu/vert/orange isolé. */
-main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"], main button[class*="bg-green-"], main button[class*="bg-emerald-"], main button[class*="bg-red-"] { background-color: #C66B98 !important; border-color: #C66B98 !important; color: #FFF !important; }
-main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"], main a[class*="bg-green-"], main a[class*="bg-emerald-"], main a[class*="bg-red-"] { background-color: #C66B98 !important; border-color: #C66B98 !important; color: #FFF !important; }
+main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"], main button[class*="bg-green-"], main button[class*="bg-emerald-"], main button[class*="bg-red-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
+main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"], main a[class*="bg-green-"], main a[class*="bg-emerald-"], main a[class*="bg-red-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
 main button[class*="bg-white"], main a[class*="bg-white"] { background-color: #211525 !important; border-color: #6E3D59 !important; color: #FFF3F8 !important; }
 html[data-theme="light"] main button[class*="bg-white"], html[data-theme="light"] main a[class*="bg-white"] { background-color: #FFFAFB !important; border-color: #E9C5D6 !important; color: #301927 !important; }
 
@@ -164,15 +164,15 @@ html[data-theme="dark"] main [class*="text-white"] { color: #FFFFFF !important; 
 html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
 html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
 html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
-html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
-html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #E31269 0%, #FF4F98 100%) !important; }
+html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #D080A0 0%, #F0A0C0 100%) !important; }
+html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #D080A0 0%, #F0A0C0 100%) !important; }
 
 html[data-theme="dark"] [class*="bg-red-"],
 html[data-theme="dark"] [class*="bg-green-"],
-html[data-theme="dark"] [class*="bg-emerald-"] { background-color: #E31269 !important; }
+html[data-theme="dark"] [class*="bg-emerald-"] { background-color: #D080A0 !important; }
 html[data-theme="light"] [class*="bg-red-"],
 html[data-theme="light"] [class*="bg-green-"],
-html[data-theme="light"] [class*="bg-emerald-"] { background-color: #E31269 !important; }
+html[data-theme="light"] [class*="bg-emerald-"] { background-color: #D080A0 !important; }
 
 /* Décor de fond conforme aux maquettes : sobre en sombre, pastilles rose pâle en clair. */
 html[data-theme="dark"] .bg-blobs { background: #0B0912 !important; }
@@ -189,10 +189,10 @@ html[data-theme="light"] main {
     radial-gradient(circle at 92% 12%, rgba(238,217,240,.58) 0 185px, transparent 186px) !important;
 }
 html[data-theme="dark"] main [class*="text-orange-"],
-html[data-theme="dark"] main [class*="text-amber-"] { color: #FF4F98 !important; }
+html[data-theme="dark"] main [class*="text-amber-"] { color: #F0A0C0 !important; }
 html[data-theme="light"] main [class*="text-orange-"],
-html[data-theme="light"] main [class*="text-amber-"] { color: #E31269 !important; }
-input[type="checkbox"], input[type="radio"] { accent-color: #E31269 !important; }
+html[data-theme="light"] main [class*="text-amber-"] { color: #D080A0 !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: #D080A0 !important; }
 html[data-theme="dark"] main a[class*="bg-emerald-"],
 html[data-theme="light"] main a[class*="bg-emerald-"] { color: #FFFFFF !important; }
 

@@ -141,11 +141,11 @@ function CatalogueContent() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
           </>
         ) : (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -187,7 +187,7 @@ function CatalogueContent() {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tight">
-            CATALOGUE <span className="bg-gradient-to-r from-[#C66B98] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">CADRES</span>
+            CATALOGUE <span className="bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">CADRES</span>
           </h1>
 
           <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
@@ -203,7 +203,7 @@ function CatalogueContent() {
               onClick={() => setFilter(category.id)}
               className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
                 filter === category.id
-                  ? "bg-gradient-to-r from-[#C66B98] to-[#E7B783] border-[#E7B783] text-white shadow-lg scale-105"
+                  ? "bg-gradient-to-r from-[#D080A0] to-[#E7B783] border-[#E7B783] text-white shadow-lg scale-105"
                   : darkMode
                     ? "bg-white/10 border-white/15 text-white/70 hover:bg-white/20 hover:text-white backdrop-blur-md"
                     : "bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede]"
@@ -253,7 +253,7 @@ function CatalogueContent() {
                   <button
                     onClick={() => handleSelect(item)}
                     disabled={loadingId !== null}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#E7B783] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#E7B783] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {loadingId === item.id ? (
                       <Loader2 size={16} className="animate-spin" />

@@ -165,8 +165,8 @@ export default function ProfilPage() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#C66B98] via-amber-500/10 to-[#F9B4D2] rounded-full blur-[140px]"></div>
-            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#C66B98] to-[#E7B783] rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
+            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#E7B783] rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -242,7 +242,7 @@ export default function ProfilPage() {
                 <button 
                   type="submit" 
                   disabled={saving} 
-                  className="w-full mt-8 py-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
+                  className="w-full mt-8 py-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
                 >
                   {saving ? <Loader2 className="animate-spin" size={18} /> : <><Save size={18} /> ENREGISTRER LES MODIFICATIONS</>}
                 </button>
@@ -283,17 +283,17 @@ export default function ProfilPage() {
             </div>
 
             {/* ZONE DANGER : SUPPRESSION COMPTE */}
-            <div className="p-8 rounded-[45px] border border-[#C66B98] bg-[#C66B98] backdrop-blur-3xl flex flex-col items-start shadow-lg">
-              <div className="w-12 h-12 bg-[#C66B98] rounded-2xl flex items-center justify-center mb-4 border border-[#C66B98] text-[#C66B98]">
+            <div className="p-8 rounded-[45px] border border-[#D080A0] bg-[#D080A0] backdrop-blur-3xl flex flex-col items-start shadow-lg">
+              <div className="w-12 h-12 bg-[#D080A0] rounded-2xl flex items-center justify-center mb-4 border border-[#D080A0] text-[#D080A0]">
                 <ShieldAlert size={20} />
               </div>
-              <h2 className="text-[12px] font-black uppercase text-[#C66B98] tracking-widest mb-2">Zone Danger</h2>
+              <h2 className="text-[12px] font-black uppercase text-[#D080A0] tracking-widest mb-2">Zone Danger</h2>
               <p className={`text-[10px] font-bold mb-6 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>
                 La suppression de votre compte est définitive. Toutes vos données, soirées et photos seront effacées instantanément.
               </p>
               <button 
                 onClick={() => setShowDeleteModal(true)}
-                className="w-full py-4 bg-transparent border border-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all cursor-pointer"
+                className="w-full py-4 bg-transparent border border-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all cursor-pointer"
               >
                 SUPPRIMER MON COMPTE
               </button>
@@ -306,7 +306,7 @@ export default function ProfilPage() {
       {/* MODALE DE CONFIRMATION DE SUPPRESSION */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
-          <div className={`w-full max-w-md p-8 sm:p-10 rounded-[45px] border border-[#C66B98] relative shadow-2xl ${
+          <div className={`w-full max-w-md p-8 sm:p-10 rounded-[45px] border border-[#D080A0] relative shadow-2xl ${
             darkMode ? 'bg-[#1a0831] text-white' : 'bg-white text-slate-900'
           }`}>
             
@@ -315,19 +315,19 @@ export default function ProfilPage() {
             </button>
             
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-[#C66B98] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#C66B98] text-[#C66B98]">
+              <div className="w-16 h-16 bg-[#D080A0] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#D080A0] text-[#D080A0]">
                 <AlertTriangle size={24} />
               </div>
               <h3 className={`text-2xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>Suppression Définitive</h3>
               <p className={`text-[11px] font-bold mt-3 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-slate-600'}`}>
-                Cette action est irréversible. Pour confirmer, veuillez taper le mot <strong className="text-[#C66B98]">SUPPRIMER</strong> ci-dessous.
+                Cette action est irréversible. Pour confirmer, veuillez taper le mot <strong className="text-[#D080A0]">SUPPRIMER</strong> ci-dessous.
               </p>
             </div>
 
             <input 
               type="text" 
               placeholder="Tapez SUPPRIMER" 
-              className={`w-full p-4 mb-6 rounded-2xl border border-[#C66B98] font-black uppercase text-center outline-none focus:border-[#C66B98] transition-colors ${
+              className={`w-full p-4 mb-6 rounded-2xl border border-[#D080A0] font-black uppercase text-center outline-none focus:border-[#D080A0] transition-colors ${
                 darkMode ? 'bg-black/50 text-white' : 'bg-slate-100 text-slate-900'
               }`}
               value={deleteConfirmText}
@@ -337,7 +337,7 @@ export default function ProfilPage() {
             <button 
               onClick={handleDeleteAccount}
               disabled={deleteConfirmText !== "SUPPRIMER" || deleting}
-              className="w-full py-5 bg-[#C66B98] text-white rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all border-none cursor-pointer flex items-center justify-center gap-2 hover:bg-[#C66B98] disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
+              className="w-full py-5 bg-[#D080A0] text-white rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all border-none cursor-pointer flex items-center justify-center gap-2 hover:bg-[#D080A0] disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
             >
               {deleting ? <Loader2 className="animate-spin" size={16} /> : "CONFIRMER LA SUPPRESSION"}
             </button>

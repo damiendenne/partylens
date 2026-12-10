@@ -69,9 +69,9 @@ export default function AvisPage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -107,7 +107,7 @@ export default function AvisPage() {
           }`}>
             {status === "success" ? (
               <div className="text-center py-12 space-y-4">
-                <CheckCircle size={56} className="text-[#C66B98] mx-auto animate-bounce drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
+                <CheckCircle size={56} className="text-[#D080A0] mx-auto animate-bounce drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
                 <h3 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>Merci pour votre retour !</h3>
                 <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Votre message est désormais visible par la communauté.</p>
               </div>
@@ -179,7 +179,7 @@ export default function AvisPage() {
                 <button 
                   type="submit" 
                   disabled={status === "loading"}
-                  className="w-full bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {status === "loading" ? (
                     <>

@@ -158,9 +158,9 @@ export default function HomePage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -176,13 +176,13 @@ export default function HomePage() {
 
         {/* DOUBLE APPEL À L'ACTION (CTA) */}
         <div className="w-full max-w-2xl flex flex-col sm:flex-row gap-4 mb-8">
-          <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
             <Sparkles size={20} /> Créer un test gratuit
           </Link>
           <Link href="/register" className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
             darkMode
-              ? 'bg-[#C66B98] text-[#C66B98] border border-[#C66B98] hover:bg-[#C66B98]'
-              : 'bg-[#C66B98] text-[#C66B98] border border-[#C66B98] hover:bg-[#C66B98]'
+              ? 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
+              : 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
           }`}>
             Inscription <ArrowRight size={20} />
           </Link>
@@ -224,7 +224,7 @@ export default function HomePage() {
                 className={`p-2.5 rounded-xl text-left transition-all flex flex-col justify-between border ${
                   activeStep === index
                     ? darkMode
-                      ? 'bg-gradient-to-br from-[#C66B98] to-[#F9B4D2] border-[#E7B783] shadow-md shadow-orange-950/30'
+                      ? 'bg-gradient-to-br from-[#D080A0] to-[#F0A0C0] border-[#E7B783] shadow-md shadow-orange-950/30'
                       : 'bg-[#E7B783] border-[#E7B783] shadow-sm'
                     : darkMode
                       ? 'bg-[#170c2c]/40 border-white/10 hover:border-white/20'
@@ -289,9 +289,9 @@ export default function HomePage() {
               {/* Simulation d'une fenêtre de navigateur */}
               <div className="absolute top-0 inset-x-0 h-8 bg-black/20 backdrop-blur-md px-4 flex items-center justify-between border-b border-white/5 z-10">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C66B98]"></span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D080A0]"></span>
                   <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C66B98]"></span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D080A0]"></span>
                 </div>
                 <span className="text-[10px] text-slate-400 font-mono tracking-wider">partylens.fr</span>
                 <span className="text-[10px] text-[#E7B783] font-bold px-2 py-0.5 rounded bg-[#E7B783]">Étape {activeStep + 1}/8</span>
@@ -329,7 +329,7 @@ export default function HomePage() {
           </div>
 
           <div className={`p-6 rounded-2xl transition-all shadow-sm ${darkMode ? 'bg-[#170c2c]/60 border border-white/10 hover:border-[#E7B783]' : 'bg-[#eaeaea]/70 border border-slate-300/80 hover:shadow-md'}`}>
-            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#C66B98] border border-[#C66B98] text-[#C66B98]'}`}>
+            <div className={`w-fit p-3 rounded-xl mb-4 ${darkMode ? 'bg-[#E7B783] border border-[#E7B783] text-[#E7B783]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'}`}>
               <Music size={20} />
             </div>
             <h3 className={`text-sm font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Ambiance DJ</h3>
@@ -366,7 +366,7 @@ export default function HomePage() {
               }`}
             >
               {plan.isUsb && (
-                <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
+                <div className="absolute -top-3.5 right-8 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white text-[10px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
                   <Sparkles size={12} /> Le plus populaire
                 </div>
               )}
@@ -395,7 +395,7 @@ export default function HomePage() {
 
               <Link href={plan.href} className={`w-full py-4 text-center rounded-xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 ${
                 plan.isUsb 
-                  ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white shadow-lg shadow-orange-500/25 hover:brightness-110 active:scale-[0.98]' 
+                  ? 'bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white shadow-lg shadow-orange-500/25 hover:brightness-110 active:scale-[0.98]' 
                   : darkMode 
                     ? 'bg-white/10 text-white border border-white/10 hover:bg-white hover:text-slate-950 active:scale-[0.98]' 
                     : 'bg-[#dedede] text-slate-900 border border-slate-300 hover:bg-slate-900 hover:text-white active:scale-[0.98]'

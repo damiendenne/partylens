@@ -138,9 +138,9 @@ export default function DJDashboard() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -172,7 +172,7 @@ export default function DJDashboard() {
                   CODE DJ : {eventData?.djCode || '---'}
                 </span>
                 {isFinished && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#C66B98] text-[#C66B98] px-3 py-1 rounded-md border border-[#C66B98]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#D080A0] text-[#D080A0] px-3 py-1 rounded-md border border-[#D080A0]">
                     SOIRÉE CLÔTURÉE
                   </span>
                 )}
@@ -194,7 +194,7 @@ export default function DJDashboard() {
             {!isFinished && (
               <button 
                 onClick={handleEndEvent} 
-                className="flex items-center justify-center gap-2 bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-[#C66B98] cursor-pointer"
+                className="flex items-center justify-center gap-2 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-[#D080A0] cursor-pointer"
               >
                 <Power size={15} /> FIN DE SOIRÉE
               </button>
@@ -233,7 +233,7 @@ export default function DJDashboard() {
               <Link 
                 href={`/admin/${eventId}/live`} 
                 target="_blank" 
-                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20"
+                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#E7B783] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20"
               >
                 DIAPORAMA <ExternalLink size={15} />
               </Link>
@@ -270,7 +270,7 @@ export default function DJDashboard() {
                       <button 
                         onClick={() => handleDeleteRequest(req.id)} 
                         className={`p-2 rounded-xl transition-all border-none cursor-pointer ${
-                          darkMode ? 'text-slate-400 hover:text-[#C66B98] hover:bg-[#C66B98] bg-transparent' : 'text-slate-500 hover:text-[#C66B98] hover:bg-[#C66B98] bg-transparent'
+                          darkMode ? 'text-slate-400 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent' : 'text-slate-500 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent'
                         }`}
                         title="Supprimer la demande"
                       >

@@ -94,9 +94,9 @@ export default function LiveWall({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
         ) : (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
         )}
       </div>
 
@@ -131,9 +131,9 @@ export default function LiveWall({ params }) {
           />
         ) : (
           darkMode ? (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
           ) : (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
           )
         )}
       </div>

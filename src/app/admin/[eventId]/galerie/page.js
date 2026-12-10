@@ -193,9 +193,9 @@ export default function GaleriePage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -235,7 +235,7 @@ export default function GaleriePage() {
             <button 
               onClick={downloadAllMedia} 
               disabled={isDownloadingAll || mediaItems.length === 0}
-              className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isDownloadingAll ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />} 
               {isDownloadingAll ? "CRÉATION DU ZIP..." : "TOUT TÉLÉCHARGER (.ZIP)"}
@@ -285,7 +285,7 @@ export default function GaleriePage() {
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                     <button 
                       onClick={() => downloadSingleMedia(item.url, index, item.isVideo)}
-                      className="p-3 bg-gradient-to-r from-[#C66B98] to-[#E7B783] rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
+                      className="p-3 bg-gradient-to-r from-[#D080A0] to-[#E7B783] rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
                       title="Télécharger ce souvenir"
                     >
                       <Download size={16} />

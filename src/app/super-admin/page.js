@@ -529,10 +529,10 @@ export default function SuperAdmin() {
               <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#E7B783] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
                 <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
               </svg>
-              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-amber-400/30 to-[#F9B4D2] rounded-full blur-[130px]"></div>
+              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-amber-400/30 to-[#F0A0C0] rounded-full blur-[130px]"></div>
             </>
           ) : (
-            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
           )}
         </div>
 
@@ -541,7 +541,7 @@ export default function SuperAdmin() {
         }`}>
           <div className="text-center mb-8">
             <h1 className={`text-4xl font-black italic uppercase tracking-tighter mb-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              CONSOLE <span className="bg-gradient-to-r from-[#C66B98] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
+              CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
             </h1>
             <p className={`text-xs uppercase tracking-widest font-bold ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>Accès restreint administrateur</p>
           </div>
@@ -576,13 +576,13 @@ export default function SuperAdmin() {
             </div>
 
             {loginError && (
-              <p className="text-[#C66B98] text-[10px] font-black uppercase tracking-wider text-center">{loginError}</p>
+              <p className="text-[#D080A0] text-[10px] font-black uppercase tracking-wider text-center">{loginError}</p>
             )}
 
             <button
               type="submit"
               disabled={submittingLogin}
-              className="w-full mt-4 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] cursor-pointer"
+              className="w-full mt-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] cursor-pointer"
             >
               {submittingLogin ? <Loader2 className="animate-spin" size={16} /> : <>Se connecter <ArrowRight size={16} /></>}
             </button>
@@ -614,17 +614,17 @@ export default function SuperAdmin() {
             <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#E7B783] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
               <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
             </svg>
-            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-amber-400/30 to-[#F9B4D2] rounded-full blur-[130px]"></div>
+            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-amber-400/30 to-[#F0A0C0] rounded-full blur-[130px]"></div>
           </>
         ) : (
-          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#C66B98] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto">
         <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
           <h1 className={`text-5xl md:text-6xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            CONSOLE <span className="bg-gradient-to-r from-[#C66B98] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
+            CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-orange-400 to-[#E7B783] bg-clip-text text-transparent">BOSS</span>
           </h1>
 
           <nav className={`flex flex-wrap gap-2 p-1.5 rounded-full border backdrop-blur-xl shadow-lg ${
@@ -647,7 +647,7 @@ export default function SuperAdmin() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-full text-[10px] font-black uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] border border-[#E7B783]'
+                    ? 'bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] border border-[#E7B783]'
                     : darkMode 
                       ? 'text-gray-300 hover:text-white hover:bg-white/10' 
                       : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200'
@@ -675,7 +675,7 @@ export default function SuperAdmin() {
               }`}>
                 <button 
                   onClick={() => deleteFeedback(f.id)}
-                  className={`absolute top-6 right-6 transition-colors cursor-pointer ${darkMode ? 'text-gray-400 hover:text-[#C66B98]' : 'text-slate-400 hover:text-[#C66B98]'}`}
+                  className={`absolute top-6 right-6 transition-colors cursor-pointer ${darkMode ? 'text-gray-400 hover:text-[#D080A0]' : 'text-slate-400 hover:text-[#D080A0]'}`}
                 >
                   <Trash2 size={18} />
                 </button>
@@ -704,7 +704,7 @@ export default function SuperAdmin() {
                   href={`mailto:${f.email}?subject=Votre avis sur PartyLens`}
                   className={`mt-6 block text-center py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all no-underline shadow-md ${
                     darkMode 
-                      ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border border-white/25' 
+                      ? 'bg-white/15 hover:bg-white text-white hover:text-[#D080A0] border border-white/25' 
                       : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300'
                   }`}
                 >
@@ -733,7 +733,7 @@ export default function SuperAdmin() {
             ]).values()].sort((a, b) => (b.date?.seconds || 0) - (a.date?.seconds || 0)).map((item) => (
               <div key={item.email} className={`flex items-center justify-between gap-4 p-5 rounded-2xl border ${darkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'}`}>
                 <div><Mail size={16} className="inline mr-3 text-[#E7B783]" /><span className="font-bold">{item.email}</span></div>
-                <div className="flex items-center gap-3"><span className="text-[10px] uppercase font-black opacity-60">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-[#E7B783] text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-[#C66B98] text-white text-[10px] font-black uppercase">Promo</button></div>
+                <div className="flex items-center gap-3"><span className="text-[10px] uppercase font-black opacity-60">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-[#E7B783] text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-[#D080A0] text-white text-[10px] font-black uppercase">Promo</button></div>
               </div>
             ))}
           </div>
@@ -744,7 +744,7 @@ export default function SuperAdmin() {
             <Mail size={48} className="mx-auto mb-4 text-[#E7B783]" />
             <h2 className="text-2xl font-black uppercase mb-2">Boîte mail PartyLens</h2>
             <p className="opacity-70 mb-6">Ouvre ta messagerie Zimbra OVH pour consulter tous tes e-mails et les réponses clients.</p>
-            <a href="https://zimbra1.mail.ovh.net/modern/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl px-8 py-4 bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] text-white font-black uppercase text-xs no-underline">Ouvrir contact@partylens.fr</a>
+            <a href="https://zimbra1.mail.ovh.net/modern/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl px-8 py-4 bg-gradient-to-r from-[#D080A0] to-[#F0A0C0] text-white font-black uppercase text-xs no-underline">Ouvrir contact@partylens.fr</a>
           </div>
         )}
 
@@ -763,7 +763,7 @@ export default function SuperAdmin() {
                 </label>
                 <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.active} onChange={(e) => setProductForm({ ...productForm, active: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Visible dans la boutique</label>
                 <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.customizable} onChange={(e) => setProductForm({ ...productForm, customizable: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Article personnalisable</label>
-                <button disabled={productSaving} className="w-full rounded-xl bg-gradient-to-r from-[#C66B98] to-[#F9B4D2] p-3 text-xs font-black uppercase text-white">{productSaving ? 'Enregistrement...' : 'Ajouter l’article'}</button>
+                <button disabled={productSaving} className="w-full rounded-xl bg-gradient-to-r from-[#D080A0] to-[#F0A0C0] p-3 text-xs font-black uppercase text-white">{productSaving ? 'Enregistrement...' : 'Ajouter l’article'}</button>
               </div>
             </form>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -772,7 +772,7 @@ export default function SuperAdmin() {
                 <div key={product.id} className={`rounded-3xl border p-5 ${darkMode ? 'bg-[#170c2c]/80 border-white/20' : 'bg-white border-slate-300'}`}>
                   {(product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : []).length > 0 && <div className="mb-4 grid grid-cols-2 gap-2">{(product.imageUrls?.length ? product.imageUrls : [product.imageUrl]).map((url) => <img key={url} src={url} alt="" className="h-24 w-full rounded-xl object-cover" />)}</div>}
                   <div className="flex items-start justify-between gap-3"><div><h3 className="font-black uppercase">{product.name}</h3><p className="mt-1 text-xs opacity-70">{product.description}</p>{product.customizable && <span className="mt-2 inline-block rounded-full bg-[#E7B783] px-2 py-1 text-[9px] font-black uppercase text-[#E7B783]">Personnalisable</span>}</div><strong className="text-[#E7B783]">{Number(product.price).toFixed(2)} €</strong></div>
-                  <div className="mt-4 flex items-center justify-between"><button type="button" onClick={() => toggleProduct(product)} className="rounded-lg border border-[#E7B783] px-3 py-2 text-[10px] font-black uppercase text-[#E7B783]">{product.active ? 'Masquer' : 'Publier'}</button><button type="button" onClick={() => deleteProduct(product)} className="rounded-lg border border-[#C66B98] px-3 py-2 text-[10px] font-black uppercase text-[#C66B98]">Supprimer</button></div>
+                  <div className="mt-4 flex items-center justify-between"><button type="button" onClick={() => toggleProduct(product)} className="rounded-lg border border-[#E7B783] px-3 py-2 text-[10px] font-black uppercase text-[#E7B783]">{product.active ? 'Masquer' : 'Publier'}</button><button type="button" onClick={() => deleteProduct(product)} className="rounded-lg border border-[#D080A0] px-3 py-2 text-[10px] font-black uppercase text-[#D080A0]">Supprimer</button></div>
                 </div>
               ))}
             </div>
@@ -839,7 +839,7 @@ export default function SuperAdmin() {
                         disabled={downloadingId === e.id}
                         className={`px-5 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border flex items-center gap-2 shadow-md cursor-pointer ${
                           darkMode 
-                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border-white/25' 
+                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#D080A0] border-white/25' 
                             : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border-slate-300'
                         }`}
                       >
@@ -849,7 +849,7 @@ export default function SuperAdmin() {
 
                       <button
                         onClick={() => purgeEvent(e.id)}
-                        className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
+                        className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#D080A0] flex items-center gap-2 cursor-pointer"
                         title="Supprimer la soirée"
                       >
                         <Trash2 size={14} />
@@ -912,9 +912,9 @@ export default function SuperAdmin() {
                           darkMode ? 'bg-black/40 border-white/20 text-white focus:border-[#E7B783]' : 'bg-white border-slate-300 text-slate-900 focus:border-[#E7B783] shadow-sm'
                         }`}
                       >
-                        <option value="en attente" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>En attente</option>
-                        <option value="en préparation" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>En préparation</option>
-                        <option value="envoyé" className={darkMode ? "bg-[#C66B98]" : "bg-white"}>Envoyé</option>
+                        <option value="en attente" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>En attente</option>
+                        <option value="en préparation" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>En préparation</option>
+                        <option value="envoyé" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>Envoyé</option>
                       </select>
                       <input
                         type="text"
@@ -933,7 +933,7 @@ export default function SuperAdmin() {
                         disabled={downloadingId === e.id}
                         className={`px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border flex items-center gap-2 shadow-md cursor-pointer ${
                           darkMode 
-                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#C66B98] border-white/25' 
+                            ? 'bg-white/15 hover:bg-white text-white hover:text-[#D080A0] border-white/25' 
                             : 'bg-slate-200 hover:bg-slate-900 text-slate-800 hover:text-white border-slate-300'
                         }`}
                       >
@@ -942,7 +942,7 @@ export default function SuperAdmin() {
                       </button>
                       <button
                         onClick={() => purgeEvent(e.id)}
-                        className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
+                        className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#D080A0] flex items-center gap-2 cursor-pointer"
                         title="Supprimer la soirée"
                       >
                         <Trash2 size={14} />
@@ -978,7 +978,7 @@ export default function SuperAdmin() {
 
                     <button
                       onClick={() => deleteUser(u.id)}
-                      className="bg-[#C66B98] hover:bg-[#C66B98] text-[#C66B98] hover:text-white p-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#C66B98] flex items-center gap-2 cursor-pointer"
+                      className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white p-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#D080A0] flex items-center gap-2 cursor-pointer"
                       title="Supprimer le client"
                     >
                       <Trash2 size={16} />
@@ -1001,7 +1001,7 @@ export default function SuperAdmin() {
       </div>
 
       {notify.show && (
-        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#F9B4D2] text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] z-50 animate-bounce">
+        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#E7B783] z-50 animate-bounce">
           {notify.msg}
         </div>
       )}

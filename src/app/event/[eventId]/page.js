@@ -336,9 +336,9 @@ export default function GuestPage({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -407,7 +407,7 @@ export default function GuestPage({ params }) {
           <div className="flex flex-col gap-3">
             {optionEnabled('photobooth') && <Link
               href={`/photobooth/${eventId}`}
-              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase tracking-wider text-xs no-underline flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all"
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold uppercase tracking-wider text-xs no-underline flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all"
             >
               <Sparkles size={16} /> Photobooth Live
             </Link>}
@@ -487,7 +487,7 @@ export default function GuestPage({ params }) {
                 key="publish-media-btn"
                 type="submit" 
                 disabled={loading} 
-                className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
+                className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
               >
                 {loading ? (
                   <span key="loading-state" className="flex items-center justify-center gap-2">
@@ -548,7 +548,7 @@ export default function GuestPage({ params }) {
                   key="btn-start"
                   type="button"
                   onClick={startRecording}
-                  className="flex items-center gap-2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#E7B783] hover:brightness-105 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
                 >
                   <Mic size={15} /> Enregistrer la voix
                 </button>
@@ -559,7 +559,7 @@ export default function GuestPage({ params }) {
                   key="btn-stop"
                   type="button"
                   onClick={stopRecording}
-                  className="flex items-center gap-2 bg-[#C66B98] hover:bg-[#C66B98] animate-pulse text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-[#D080A0] hover:bg-[#D080A0] animate-pulse text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
                 >
                   <Square size={15} /> Arrêter l'enregistrement
                 </button>
@@ -571,7 +571,7 @@ export default function GuestPage({ params }) {
                   <button
                     type="button"
                     onClick={clearAudio}
-                    className="text-[10px] uppercase tracking-wider text-[#C66B98] hover:underline font-bold cursor-pointer"
+                    className="text-[10px] uppercase tracking-wider text-[#D080A0] hover:underline font-bold cursor-pointer"
                   >
                     Effacer et recommencer l'audio
                   </button>
@@ -582,7 +582,7 @@ export default function GuestPage({ params }) {
             <button 
               type="submit" 
               disabled={loading || !guestName.trim() || (!guestMsg.trim() && !audioBlob)} 
-              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi en cours..." : "Envoyer et signer le livre d'or"}
             </button>
@@ -624,7 +624,7 @@ export default function GuestPage({ params }) {
             <button 
               type="submit" 
               disabled={loading || !artist.trim() || !song.trim()} 
-              className="w-full py-4 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi..." : "Envoyer au DJ"}
             </button>

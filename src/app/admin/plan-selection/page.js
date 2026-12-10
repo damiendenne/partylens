@@ -94,8 +94,8 @@ export default function PlanSelection() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#C66B98] via-amber-500/10 to-[#F9B4D2] rounded-full blur-[140px]"></div>
-            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#C66B98] to-[#E7B783] rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
+            <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#E7B783] rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -117,7 +117,7 @@ export default function PlanSelection() {
       <div className="w-full max-w-6xl relative z-10 my-auto">
         {/* Header */}
         <div className="text-center mb-12 sm:mb-16 uppercase italic">
-          <h1 className="text-4xl md:text-6xl font-black italic tracking-tight mb-3 bg-gradient-to-r from-[#C66B98] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-6xl font-black italic tracking-tight mb-3 bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#E7B783] bg-clip-text text-transparent">
             FORFAIT UNIQUE OU ACCÈS PRO
           </h1>
           <p className={`font-black text-[10px] tracking-[0.4em] ${darkMode ? 'text-[#E7B783]' : 'text-[#E7B783]'}`}>
@@ -191,7 +191,7 @@ export default function PlanSelection() {
 
           {/* FORFAIT PRO */}
           <div className={`p-8 sm:p-10 rounded-[45px] flex flex-col justify-between relative transition-all duration-300 ${cardBg}`}>
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white text-[9px] font-black px-5 py-1 rounded-full uppercase tracking-widest shadow-lg border border-[#E7B783]">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white text-[9px] font-black px-5 py-1 rounded-full uppercase tracking-widest shadow-lg border border-[#E7B783]">
               TOUT INCLUS + LIVRAISON
             </div>
 
@@ -237,7 +237,7 @@ export default function PlanSelection() {
 
               <button
                 onClick={() => openConfirmModal("pro", "FORFAIT CLÉ USB", 24.99, "Événement")}
-                className="w-full py-4 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] hover:from-[#C66B98] hover:to-[#E7B783] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#E7B783] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] hover:from-[#D080A0] hover:to-[#E7B783] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#E7B783] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
               >
                 SOUSCRIRE FORFAIT CLÉ USB
                 <ArrowRight size={16} />
@@ -282,7 +282,7 @@ export default function PlanSelection() {
             <button
               onClick={handleConfirmSubscription}
               disabled={loading}
-              className="w-full py-4 bg-gradient-to-r from-[#C66B98] via-amber-500 to-[#E7B783] hover:from-[#C66B98] hover:to-[#E7B783] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg border border-[#E7B783] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#E7B783] hover:from-[#D080A0] hover:to-[#E7B783] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg border border-[#E7B783] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="animate-spin" size={18} />

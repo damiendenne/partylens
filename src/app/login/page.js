@@ -155,7 +155,7 @@ function LoginContent({ darkMode }) {
             onClick={() => setRole('organisateur')} 
             className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-xs tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer border ${
               role === 'organisateur' 
-                ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
+                ? 'bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
                 : darkMode 
                   ? 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10' 
                   : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#d4d4d4]'
@@ -168,7 +168,7 @@ function LoginContent({ darkMode }) {
             onClick={() => setRole('dj')} 
             className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-xs tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer border ${
               role === 'dj' 
-                ? 'bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
+                ? 'bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white border-[#E7B783] shadow-md' 
                 : darkMode 
                   ? 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10' 
                   : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#d4d4d4]'
@@ -327,7 +327,7 @@ function LoginContent({ darkMode }) {
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-3.5 bg-gradient-to-r from-[#C66B98] to-[#E7B783] rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
+          className="w-full py-3.5 bg-gradient-to-r from-[#D080A0] to-[#E7B783] rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
         >
           {loading ? <Loader2 className="animate-spin text-white" size={18} /> : (isRegister ? "Créer mon compte" : "Se connecter")}
         </button>
@@ -374,9 +374,9 @@ export default function LoginPage() {
       {/* BACKGROUND EFFECTS IDENTIQUES ACCUEIL */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 

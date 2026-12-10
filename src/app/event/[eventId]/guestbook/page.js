@@ -124,9 +124,9 @@ export default function GuestbookView({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -251,7 +251,7 @@ export default function GuestbookView({ params }) {
                             </div>
                             <button 
                               onClick={() => downloadSingleAudio(m.audioUrl, `Vocal_${m.author || 'Invite'}_${index + 1}.webm`)}
-                              className="flex items-center gap-1.5 bg-gradient-to-r from-[#C66B98] to-[#E7B783] hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-[#E7B783]"
+                              className="flex items-center gap-1.5 bg-gradient-to-r from-[#D080A0] to-[#E7B783] hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-[#E7B783]"
                             >
                               <DownloadCloud size={14} /> Télécharger
                             </button>

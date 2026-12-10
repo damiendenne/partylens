@@ -117,9 +117,9 @@ export default function FinalGallery({ params }) {
         {/* BACKGROUND EFFECTS */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {darkMode ? (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
           ) : (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
           )}
         </div>
 
@@ -143,7 +143,7 @@ export default function FinalGallery({ params }) {
               placeholder="Mot de passe..." 
               className={`w-full p-4 rounded-xl border text-center text-xs font-medium outline-none transition-all ${
                 error 
-                  ? 'border-[#C66B98] text-[#C66B98]' 
+                  ? 'border-[#D080A0] text-[#D080A0]' 
                   : darkMode 
                     ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#E7B783]' 
                     : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#E7B783]'
@@ -152,13 +152,13 @@ export default function FinalGallery({ params }) {
               onChange={(e) => setPasswordInput(e.target.value)}
             />
             {error && (
-              <p className="text-[#C66B98] text-[10px] font-bold uppercase tracking-wider">
+              <p className="text-[#D080A0] text-[10px] font-bold uppercase tracking-wider">
                 Mot de passe incorrect
               </p>
             )}
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               Accéder <ArrowRight size={16} />
             </button>
@@ -193,9 +193,9 @@ export default function FinalGallery({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#C66B98] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -293,7 +293,7 @@ export default function FinalGallery({ params }) {
             <div className="mt-4 flex items-center gap-4">
               <button
                 onClick={() => downloadImage(selectedPhoto.photo.url, selectedPhoto.index)}
-                className="py-3 px-6 bg-gradient-to-r from-[#C66B98] to-[#E7B783] text-white rounded-xl font-bold text-xs shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center gap-2"
+                className="py-3 px-6 bg-gradient-to-r from-[#D080A0] to-[#E7B783] text-white rounded-xl font-bold text-xs shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center gap-2"
               >
                 <Download size={16} />
                 Télécharger la photo
