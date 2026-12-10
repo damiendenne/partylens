@@ -20,7 +20,9 @@ export default function LiveWall({ params }) {
   const [showControls, setShowControls] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
   const [countdownVideoOpen, setCountdownVideoOpen] = useState(false);
+  const [celebrationVideoOpen, setCelebrationVideoOpen] = useState(false);
   const countdownVideoRef = useRef(null);
+  const celebrationVideoRef = useRef(null);
   // Gestion du mode jour/nuit avec localStorage
   useEffect(() => {
     const savedMode = localStorage.getItem('partylens_dark_mode');
@@ -38,6 +40,11 @@ export default function LiveWall({ params }) {
   const launchCountdownVideo = () => {
     setCountdownVideoOpen(true);
     window.setTimeout(() => countdownVideoRef.current?.play().catch(() => {}), 50);
+  };
+
+  const launchCelebrationVideo = () => {
+    setCelebrationVideoOpen(true);
+    window.setTimeout(() => celebrationVideoRef.current?.play().catch(() => {}), 50);
   };
 
   useEffect(() => {
@@ -167,6 +174,9 @@ export default function LiveWall({ params }) {
         <button onClick={launchCountdownVideo} className="flex items-center gap-2 rounded-2xl border border-[#F0A0C0] bg-[#D080A0] px-4 py-3 text-xs font-black text-white shadow-lg transition hover:brightness-110" title="Lancer le compte à rebours">
           <PartyPopper size={16} /> RÉVEILLON
         </button>
+        <button onClick={launchCelebrationVideo} className="flex items-center gap-2 rounded-2xl border border-[#F0A0C0] bg-[#5b243f] px-4 py-3 text-xs font-black text-white shadow-lg transition hover:brightness-110" title="Lancer la vidéo de minuit">
+          <PartyPopper size={16} /> VIDÉO MINUIT
+        </button>
         <button 
           onClick={toggleDarkMode}
           className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all shadow-lg border backdrop-blur-xl ${
@@ -194,6 +204,11 @@ export default function LiveWall({ params }) {
       {countdownVideoOpen && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4">
         <video ref={countdownVideoRef} src="/media/new-year-countdown.mp4" className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl" playsInline onEnded={() => setCountdownVideoOpen(false)} />
         <button onClick={() => setCountdownVideoOpen(false)} className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/50 p-3 text-white hover:bg-black/80" title="Fermer"><X size={22} /></button>
+      </div>}
+
+      {celebrationVideoOpen && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4">
+        <video ref={celebrationVideoRef} src="/media/new-year-celebration.mp4" className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl" playsInline onEnded={() => setCelebrationVideoOpen(false)} />
+        <button onClick={() => setCelebrationVideoOpen(false)} className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/50 p-3 text-white hover:bg-black/80" title="Fermer"><X size={22} /></button>
       </div>}
 
       {/* LOGO PARTYLENS EN HAUT À GAUCHE */}
