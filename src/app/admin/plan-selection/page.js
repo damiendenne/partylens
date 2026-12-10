@@ -8,6 +8,7 @@ import { Check, Plus, Minus, Loader2, X, ArrowRight, ShieldCheck, Sun, Moon, Mic
 
 export default function PlanSelection() {
   const router = useRouter();
+  const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [darkMode, setDarkMode] = useState(true);
@@ -38,7 +39,13 @@ export default function PlanSelection() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) setUser(currentUser);
+      if (currentUser) {
+        if (currentUser.email?.toLowerCase() === FREE_OWNER_EMAIL) {
+          router.replace('/admin');
+          return;
+        }
+        setUser(currentUser);
+      }
       else router.push("/login");
     });
     return () => unsub();

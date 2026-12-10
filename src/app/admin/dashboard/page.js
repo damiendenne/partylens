@@ -10,6 +10,7 @@ import { Logo } from "@/components/logo";
 
 export default function LoginPage() {
   const router = useRouter();
+  const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [role, setRole] = useState("organisateur");
@@ -97,14 +98,16 @@ export default function LoginPage() {
           createdAt: new Date(),
         });
 
-        window.location.href = isStandalone ? "/admin/plan-selection" : "/admin";
+        window.location.href = email.trim().toLowerCase() === FREE_OWNER_EMAIL ? "/admin" : (isStandalone ? "/admin/plan-selection" : "/admin");
       } else {
         const res = await signInWithEmailAndPassword(auth, email, password);
         const userDoc = await getDoc(doc(db, "users", res.user.uid));
 
         if (userDoc.exists()) {
           const data = userDoc.data();
-          if (data.isStandalone && !data.plan) {
+          if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
+            window.location.href = '/admin';
+          } else if (data.isStandalone && !data.plan) {
             window.location.href = "/admin/plan-selection";
           } else {
             window.location.href = "/admin";

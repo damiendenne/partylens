@@ -43,6 +43,7 @@ import { Logo } from '@/components/logo';
 
 function AdminContent() {
   const router = useRouter();
+  const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
 
   const [darkMode, setDarkMode] = useState(true);
   const [user, setUser] = useState(null);
@@ -164,6 +165,7 @@ function AdminContent() {
   };
 
   const isPlanValid = () => {
+    if (user?.email?.toLowerCase() === FREE_OWNER_EMAIL) return true;
     if (!userData?.plan) return false;
     
     if (userData.plan === "DEMO") {

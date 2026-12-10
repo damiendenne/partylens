@@ -13,6 +13,7 @@ function LoginContent({ darkMode }) {
   const searchParams = useSearchParams();
   const isDemo = searchParams.get('demo') === 'true';
   const redirectAfterAuth = searchParams.get('redirect');
+  const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
 
   const [isRegister, setIsRegister] = useState(false); 
   const [loading, setLoading] = useState(false);
@@ -101,6 +102,8 @@ function LoginContent({ darkMode }) {
           window.location.href = redirectAfterAuth;
         } else if (role === 'dj') {
           window.location.href = '/admin';
+        } else if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
+          window.location.href = '/admin';
         } else {
           if (isDemo) {
             window.location.href = '/admin';
@@ -119,7 +122,9 @@ function LoginContent({ darkMode }) {
           } else if (data.role === 'dj') {
             window.location.href = '/admin';
           } else {
-            if (data.isStandalone && !data.plan) {
+            if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
+              window.location.href = '/admin';
+            } else if (data.isStandalone && !data.plan) {
               window.location.href = '/admin/plan-selection';
             } else {
               window.location.href = '/admin';
