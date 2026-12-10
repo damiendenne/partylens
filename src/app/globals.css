@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg-dark: #0B0912;
-  --surface-dark: #15101D;
+  --bg-dark: #100914;
+  --surface-dark: #1D1020;
   --card-dark: #211525;
-  --border-dark: #3A263A;
-  --bg-light: #F2F4F7;
-  --surface-light: #FFFFFF;
+  --border-dark: #6E3D59;
+  --bg-light: #F6F1F4;
+  --surface-light: #FFFAFB;
   --card-light: #FFFFFF;
-  --border-light: #E9D7E1;
-  --accent: #E31269;
-  --accent-light: #FF4F98;
-  --accent-dark: #B90D55;
+  --border-light: #E9C5D6;
+  --accent: #C66B98;
+  --accent-light: #F9B4D2;
+  --accent-dark: #8D4568;
   --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(227, 18, 105, 0.22);
-  --neon-pink: #E31269;
-  --neon-purple: #713A70;
-  --neon-blue: #22D3EE;
+  --glass-border: rgba(198, 107, 152, 0.34);
+  --neon-pink: #C66B98;
+  --neon-purple: #6E3D59;
+  --neon-blue: #C66B98;
+}
+
+@theme {
+  --font-title: var(--font-title);
+  --color-accent-pink: #F4A5BB;
 }
 
 body {
@@ -67,6 +72,47 @@ html[data-theme="light"] main [class*="bg-[#f4f4f6]"],
 html[data-theme="light"] main [class*="bg-[#eaeaea]"],
 html[data-theme="light"] main [class*="bg-[#dedede]"] { background-color: #F2F4F7 !important; }
 html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !important; }
+
+/* Charte finale du nouveau logo : vieux rose, rose poudré, prune et crème. */
+html[data-theme="dark"] body { background-color: #100914 !important; color: #FFF3F8 !important; }
+html[data-theme="dark"] main { background-color: #100914 !important; color: #FFF3F8 !important; }
+html[data-theme="dark"] main [class*="text-orange-"],
+html[data-theme="dark"] main [class*="text-amber-"],
+html[data-theme="dark"] main [class*="text-purple-"],
+html[data-theme="dark"] main [class*="text-blue-"],
+html[data-theme="dark"] main [class*="text-green-"],
+html[data-theme="dark"] main [class*="text-emerald-"] { color: #F9B4D2 !important; }
+html[data-theme="dark"] main [class*="border-orange-"],
+html[data-theme="dark"] main [class*="border-amber-"],
+html[data-theme="dark"] main [class*="border-purple-"],
+html[data-theme="dark"] main [class*="border-blue-"],
+html[data-theme="dark"] main [class*="border-green-"],
+html[data-theme="dark"] main [class*="border-emerald-"] { border-color: #6E3D59 !important; }
+html[data-theme="dark"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #8D4568 0%, #C66B98 100%) !important; }
+
+html[data-theme="light"] body { background-color: #F6F1F4 !important; color: #301927 !important; }
+html[data-theme="light"] main { background-color: #F6F1F4 !important; color: #301927 !important; }
+html[data-theme="light"] main [class*="text-orange-"],
+html[data-theme="light"] main [class*="text-amber-"],
+html[data-theme="light"] main [class*="text-purple-"],
+html[data-theme="light"] main [class*="text-blue-"],
+html[data-theme="light"] main [class*="text-green-"],
+html[data-theme="light"] main [class*="text-emerald-"] { color: #8D4568 !important; }
+html[data-theme="light"] main [class*="border-orange-"],
+html[data-theme="light"] main [class*="border-amber-"],
+html[data-theme="light"] main [class*="border-purple-"],
+html[data-theme="light"] main [class*="border-blue-"],
+html[data-theme="light"] main [class*="border-green-"],
+html[data-theme="light"] main [class*="border-emerald-"] { border-color: #E9C5D6 !important; }
+html[data-theme="light"] main [class*="bg-gradient"] { background-image: linear-gradient(135deg, #A9537E 0%, #C66B98 100%) !important; }
+html[data-theme="dark"] .bg-blobs { background: #100914 !important; }
+html[data-theme="dark"] .bg-blobs .blob { opacity: .16 !important; }
+html[data-theme="light"] .bg-blobs { background: #F6F1F4 !important; }
+html[data-theme="light"] .bg-blobs .blob-pink { background: #E9B4C9 !important; }
+html[data-theme="light"] .bg-blobs .blob-purple { background: #E7D1DC !important; }
+html[data-theme="light"] .bg-blobs .blob-blue { background: #F0D8E3 !important; }
+html[data-theme="light"] main { background-image: radial-gradient(circle at 8% 88%, rgba(233,196,213,.62) 0 175px, transparent 176px), radial-gradient(circle at 92% 12%, rgba(235,211,222,.7) 0 185px, transparent 186px) !important; }
+html[data-theme="dark"] main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(198,107,152,.12) 0%, transparent 72%) !important; opacity: .18 !important; }
 
 /* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
    remplacer les surfaces PartyLens. */
