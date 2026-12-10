@@ -18,7 +18,12 @@ export default function GuestPage({ params }) {
   const [song, setSong] = useState("");
   const [artist, setArtist] = useState("");
   const [guestMsg, setGuestMsg] = useState(""); 
-  const [guestName, setGuestName] = useState(""); 
+  const [guestName, setGuestName] = useState("");
+  const [karaokeFirstName, setKaraokeFirstName] = useState("");
+  const [karaokeLastName, setKaraokeLastName] = useState("");
+  const [karaokeTitle, setKaraokeTitle] = useState("");
+  const [karaokeArtist, setKaraokeArtist] = useState("");
+  const [karaokeNote, setKaraokeNote] = useState("");
   
   // États pour l'enregistrement vocal (Mémo audio)
   const [recording, setRecording] = useState(false);
@@ -261,6 +266,22 @@ export default function GuestPage({ params }) {
     } catch (err) { 
       console.error("Erreur musique :", err); 
     }
+    setLoading(false);
+  };
+
+  const handleKaraokeRequest = async (e) => {
+    e.preventDefault();
+    if (!karaokeFirstName.trim() || !karaokeLastName.trim() || !karaokeTitle.trim() || !karaokeArtist.trim()) return;
+    setLoading(true);
+    try {
+      await addDoc(collection(db, "events", eventId, "karaokeRequests"), {
+        firstName: karaokeFirstName.trim(), lastName: karaokeLastName.trim(),
+        title: karaokeTitle.trim(), artist: karaokeArtist.trim(), note: karaokeNote.trim(),
+        createdAt: serverTimestamp()
+      });
+      showNotification("🎤 Demande karaoké envoyée !");
+      setKaraokeFirstName(""); setKaraokeLastName(""); setKaraokeTitle(""); setKaraokeArtist(""); setKaraokeNote("");
+    } catch (err) { console.error("Erreur karaoké :", err); }
     setLoading(false);
   };
 
@@ -628,6 +649,20 @@ export default function GuestPage({ params }) {
             >
               {loading ? "Envoi..." : "Envoyer au DJ"}
             </button>
+          </form>
+        </section>}
+
+        {optionEnabled('karaokeRequests') && <section className={`rounded-3xl p-8 backdrop-blur-xl shadow-xl transition-all duration-300 ${darkMode ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'}`}>
+          <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}><Mic size={20} className="text-[#D080A0]" /> Demande karaoké</h2>
+          <form onSubmit={handleKaraokeRequest} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <input value={karaokeFirstName} onChange={(e) => setKaraokeFirstName(e.target.value)} placeholder="Prénom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+              <input value={karaokeLastName} onChange={(e) => setKaraokeLastName(e.target.value)} placeholder="Nom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            </div>
+            <input value={karaokeTitle} onChange={(e) => setKaraokeTitle(e.target.value)} placeholder="Titre de la chanson" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <input value={karaokeArtist} onChange={(e) => setKaraokeArtist(e.target.value)} placeholder="Chanteur / artiste" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <textarea value={karaokeNote} onChange={(e) => setKaraokeNote(e.target.value)} placeholder="Autre précision (facultatif)" rows={3} className={`w-full border p-3.5 rounded-xl outline-none text-xs resize-none ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <button type="submit" disabled={loading || !karaokeFirstName.trim() || !karaokeLastName.trim() || !karaokeTitle.trim() || !karaokeArtist.trim()} className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 transition-all cursor-pointer disabled:opacity-40">{loading ? "Envoi..." : "Envoyer la demande karaoké"}</button>
           </form>
         </section>}
       </div>

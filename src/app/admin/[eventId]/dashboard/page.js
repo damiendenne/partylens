@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
 import { doc, onSnapshot, getDoc, collection, query, orderBy, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
-import { Music, Image as ImageIcon, ArrowLeft, Loader2, ExternalLink, Trash2, Layout, Lock, Power, Star, Sun, Moon } from 'lucide-react';
+import { Music, Image as ImageIcon, ArrowLeft, Loader2, ExternalLink, Trash2, Layout, Lock, Power, Star, Sun, Moon, Mic2 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 
@@ -17,7 +17,9 @@ export default function DJDashboard() {
   const [eventData, setEventData] = useState(null);
   const [userData, setUserData] = useState(null);
   const [requests, setRequests] = useState([]);
+  const [karaokeRequests, setKaraokeRequests] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [activeTab, setActiveTab] = useState('music');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true;
     const saved = localStorage.getItem('partylens_dark_mode');
@@ -35,6 +37,7 @@ export default function DJDashboard() {
     if (!eventId) return;
 
     let unsubMusic = () => {};
+    let unsubKaraoke = () => {};
     let unsubPhotos = () => {};
 
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
@@ -70,6 +73,9 @@ export default function DJDashboard() {
         const qMusic = query(collection(db, "events", eventId, "musicRequests"), orderBy("createdAt", "desc"));
         unsubMusic = onSnapshot(qMusic, (snap) => setRequests(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
 
+        const qKaraoke = query(collection(db, "events", eventId, "karaokeRequests"), orderBy("createdAt", "desc"));
+        unsubKaraoke = onSnapshot(qKaraoke, (snap) => setKaraokeRequests(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
+
         const qPhotos = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
         unsubPhotos = onSnapshot(qPhotos, (snap) => setPhotos(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
 
@@ -83,6 +89,7 @@ export default function DJDashboard() {
     return () => {
       unsubAuth();
       unsubMusic();
+      unsubKaraoke();
       unsubPhotos();
     };
   }, [eventId, router]);
@@ -97,6 +104,10 @@ export default function DJDashboard() {
 
   const handleDeleteRequest = async (id) => {
     try { await deleteDoc(doc(db, "events", eventId, "musicRequests", id)); } catch (e) { console.error(e); }
+  };
+
+  const handleDeleteKaraokeRequest = async (id) => {
+    try { await deleteDoc(doc(db, "events", eventId, "karaokeRequests", id)); } catch (e) { console.error(e); }
   };
 
   const formatTime = (firebaseDate) => {
@@ -242,10 +253,22 @@ export default function DJDashboard() {
         </header>
 
         {/* CONTENU PRINCIPAL */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="mb-6 flex w-full flex-wrap gap-2">
+          {[
+            ['music', `DEMANDES MUSICALES (${requests.length})`],
+            ['karaoke', `DEMANDES KARAOKÉ (${karaokeRequests.length})`],
+            ['photos', `GALERIE PHOTOS (${photos.length})`]
+          ].map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setActiveTab(key)} className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-[10px] font-black uppercase tracking-wider transition-all ${activeTab === key ? 'border-[#D080A0] bg-[#D080A0] text-white shadow-lg shadow-[#D080A0]/20' : darkMode ? 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-[#D080A0]' : 'border-slate-300 bg-white text-slate-700 hover:border-[#D080A0]'}`}>
+              {key === 'music' ? <Music size={15} /> : key === 'karaoke' ? <Mic2 size={15} /> : <ImageIcon size={15} />} {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="w-full">
           
           {/* SECTION DEMANDES MUSICALES */}
-          <div className="lg:col-span-5">
+          {activeTab === 'music' && <div className="max-w-3xl">
             <div className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl ${
               darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'
             }`}>
@@ -281,10 +304,17 @@ export default function DJDashboard() {
                 </div>
               )}
             </div>
-          </div>
+          </div>}
+
+          {activeTab === 'karaoke' && <div className="max-w-3xl">
+            <div className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl ${darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'}`}>
+              <h2 className={`mb-6 flex items-center gap-2.5 text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}><Mic2 size={18} className="text-[#D080A0]" /> DEMANDES KARAOKÉ ({karaokeRequests.length})</h2>
+              {karaokeRequests.length === 0 ? <div className={`text-center py-12 rounded-2xl border ${darkMode ? 'bg-white/[0.02] border-white/5 text-slate-400' : 'bg-[#f4f4f6] border-slate-300/60 text-slate-600'}`}><p className="text-xs font-semibold">Aucune demande reçue</p></div> : <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">{karaokeRequests.map(req => <div key={req.id} className={`flex items-start justify-between gap-4 p-4 border rounded-2xl ${darkMode ? 'bg-white/[0.02] border-white/5 text-slate-200' : 'bg-[#f4f4f6] border-slate-300/60 text-slate-800'}`}><div><p className="font-bold text-xs tracking-wider">{req.title}</p><p className="mt-1 text-[11px] text-[#D080A0]">{req.artist}</p><p className="mt-2 text-[10px] opacity-70">Demandé par : {req.firstName} {req.lastName}</p>{req.note && <p className="mt-2 text-[10px] opacity-70">{req.note}</p>}<span className="mt-2 block text-[10px] opacity-60">{formatTime(req.createdAt)}</span></div><button onClick={() => handleDeleteKaraokeRequest(req.id)} className="cursor-pointer rounded-xl border-none bg-transparent p-2 text-slate-400 hover:text-[#D080A0]" title="Supprimer la demande"><Trash2 size={16} /></button></div>)}</div>}
+            </div>
+          </div>}
 
           {/* SECTION GALERIE PHOTOS */}
-          <div className="lg:col-span-7">
+          {activeTab === 'photos' && <div className="max-w-5xl">
             <div className={`rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-xl ${
               darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'
             }`}>
@@ -317,7 +347,7 @@ export default function DJDashboard() {
                 </div>
               )}
             </div>
-          </div>
+          </div>}
 
         </div>
       </div>

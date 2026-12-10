@@ -212,7 +212,8 @@ function AdminContent() {
         gallery: true,
         guestbook: true,
         mediaUpload: true,
-        musicRequests: true
+        musicRequests: true,
+        karaokeRequests: false
       }
     };
   };
@@ -605,7 +606,8 @@ function AdminContent() {
                         ['gallery', 'Galerie'],
                         ['guestbook', "Livre d’or"],
                         ['mediaUpload', 'Ajout médias'],
-                        ['musicRequests', 'Demandes DJ']
+                        ['musicRequests', 'Demandes DJ'],
+                        ['karaokeRequests', 'Demandes karaoké']
                       ].map(([key, label]) => {
                         const checked = event.guestOptions?.[key] !== false;
                         return (
