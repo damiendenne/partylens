@@ -20,6 +20,8 @@ export default function DJDashboard() {
   const [karaokeRequests, setKaraokeRequests] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [addingRequest, setAddingRequest] = useState('');
+  const [currentVideoId, setCurrentVideoId] = useState('');
+  const [currentVideoTitle, setCurrentVideoTitle] = useState('');
   const [activeTab, setActiveTab] = useState('music');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -118,6 +120,10 @@ export default function DJDashboard() {
       const response = await fetch('/api/integrations/add-request', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId, requestId: request.id, provider }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Ajout impossible.');
+      if (provider === 'youtube' && data.externalId) {
+        setCurrentVideoId(data.externalId);
+        setCurrentVideoTitle(request.song || 'Demande musicale');
+      }
     } catch (error) { alert(error.message); }
     setAddingRequest('');
   };
@@ -278,6 +284,16 @@ export default function DJDashboard() {
         </div>
 
         <div className="w-full">
+
+          {activeTab === 'music' && currentVideoId && <section className={`mb-6 rounded-3xl p-6 backdrop-blur-xl shadow-xl ${darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'}`}>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div><h2 className={`text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>LECTEUR YOUTUBE</h2><p className="mt-1 text-[11px] opacity-70">{currentVideoTitle}</p></div>
+              <button onClick={() => setCurrentVideoId('')} className={`rounded-xl border px-3 py-2 text-[10px] font-bold ${darkMode ? 'border-white/10 text-slate-300' : 'border-slate-300 text-slate-700'}`}>Fermer</button>
+            </div>
+            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
+              <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${encodeURIComponent(currentVideoId)}?autoplay=1&rel=0`} title={currentVideoTitle} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+            </div>
+          </section>}
           
           {/* SECTION DEMANDES MUSICALES */}
           {activeTab === 'music' && <div className="max-w-3xl">

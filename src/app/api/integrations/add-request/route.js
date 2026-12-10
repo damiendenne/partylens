@@ -38,5 +38,5 @@ export async function POST(request) {
     if (!add.ok) throw new Error('Spotify n’a pas accepté l’ajout à la playlist.');
   }
   await requestRef.update({ status: 'ajoutée', addedTo: provider, externalId, addedAt: admin.firestore.FieldValue.serverTimestamp() });
-  return Response.json({ ok: true, provider });
+  return Response.json({ ok: true, provider, externalId });
 }
