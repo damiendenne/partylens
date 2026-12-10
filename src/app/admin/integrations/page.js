@@ -43,7 +43,7 @@ export default function IntegrationsPage() {
       const response = await fetch(`/api/integrations/${provider}/start`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Connexion indisponible');
-      window.location.href = data.url;
+      window.open(data.url, '_self');
     } catch (error) {
       alert(error.message);
       setBusy('');
