@@ -163,7 +163,7 @@ export default function LiveWall({ params }) {
       </div>
 
       {/* BOUTONS DE CONTRÔLE (MODE ET PLEIN ÉCRAN) EN HAUT À DROITE */}
-      <div className={`fixed top-8 right-8 z-50 flex items-center gap-3 transition-opacity duration-500 ${showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      <div className="fixed top-8 right-8 z-50 flex items-center gap-3">
         <button onClick={launchCelebrationVideo} className="flex items-center gap-2 rounded-2xl border border-[#F0A0C0] bg-[#5b243f] px-4 py-3 text-xs font-black text-white shadow-lg transition hover:brightness-110" title="Lancer la vidéo de minuit">
           <PartyPopper size={16} /> VIDÉO DE MINUIT
         </button>
