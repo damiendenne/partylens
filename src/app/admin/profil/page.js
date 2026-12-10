@@ -202,6 +202,9 @@ export default function ProfilPage() {
           <h1 className={`text-4xl md:text-5xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             MON <span className="text-[#D080A0]">COMPTE</span>
           </h1>
+          <Link href="/admin/integrations" className={`ml-auto rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
+            Connexions musique
+          </Link>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

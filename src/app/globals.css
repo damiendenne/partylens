@@ -22,7 +22,7 @@
 }
 
 @theme {
-  --font-title: var(--font-title);
+  --font-title: "Cookie", "Brush Script MT", "Segoe Script", cursive;
   --color-accent-pink: #F4A5BB;
 }
 
