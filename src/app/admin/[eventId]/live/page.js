@@ -48,13 +48,15 @@ export default function LiveWall({ params }) {
       if (newPhotos.length > 0) setCurrentIndex(0);
     });
 
-    const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    const handleFsChange = () => setIsFullscreen(!!(document.fullscreenElement || document.webkitFullscreenElement));
     document.addEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
 
     return () => {
       unsubEvent();
       unsubPhotos();
       document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
     };
   }, [eventId]);
 
@@ -81,9 +83,25 @@ export default function LiveWall({ params }) {
     };
   }, []);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) mainRef.current.requestFullscreen();
-    else document.exitFullscreen();
+  const toggleFullscreen = async () => {
+    const element = mainRef.current;
+    const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+
+    try {
+      if (!fullscreenElement) {
+        if (!element) return;
+        if (element.requestFullscreen) await element.requestFullscreen();
+        else if (element.webkitRequestFullscreen) element.webkitRequestFullscreen();
+        else alert('Le plein écran n’est pas disponible dans ce navigateur.');
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (error) {
+      console.error('Erreur plein écran :', error);
+      alert('Le plein écran a été refusé par le navigateur. Cliquez à nouveau sur le bouton.');
+    }
   };
 
   // ÉCRAN D'ATTENTE DE PHOTOS
