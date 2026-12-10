@@ -12,6 +12,8 @@
   --accent: #C66B98;
   --accent-light: #F9B4D2;
   --accent-dark: #8D4568;
+  --gold: #E7B783;
+  --gold-light: #F7D8B8;
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(198, 107, 152, 0.34);
   --neon-pink: #C66B98;
@@ -113,6 +115,29 @@ html[data-theme="light"] .bg-blobs .blob-purple { background: #E7D1DC !important
 html[data-theme="light"] .bg-blobs .blob-blue { background: #F0D8E3 !important; }
 html[data-theme="light"] main { background-image: radial-gradient(circle at 8% 88%, rgba(233,196,213,.62) 0 175px, transparent 176px), radial-gradient(circle at 92% 12%, rgba(235,211,222,.7) 0 185px, transparent 186px) !important; }
 html[data-theme="dark"] main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(198,107,152,.12) 0%, transparent 72%) !important; opacity: .18 !important; }
+
+/* Accent doré présent sur les flyers et cartes de visite. Le rose reste réservé
+   aux actions principales ; l'or souligne les éléments premium. */
+html[data-theme="dark"] main [class*="text-orange-"],
+html[data-theme="dark"] main [class*="text-amber-"] { color: #F7D8B8 !important; }
+html[data-theme="light"] main [class*="text-orange-"],
+html[data-theme="light"] main [class*="text-amber-"] { color: #9B684D !important; }
+html[data-theme="dark"] main [class*="border-orange-"],
+html[data-theme="dark"] main [class*="border-amber-"] { border-color: #B98563 !important; }
+html[data-theme="light"] main [class*="border-orange-"],
+html[data-theme="light"] main [class*="border-amber-"] { border-color: #E4C2A8 !important; }
+html[data-theme="dark"] main [class*="bg-orange-"],
+html[data-theme="dark"] main [class*="bg-amber-"] { background-color: rgba(231,183,131,.2) !important; }
+html[data-theme="light"] main [class*="bg-orange-"],
+html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(231,183,131,.2) !important; }
+html[data-theme="dark"] main [class*="from-orange-"],
+html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #C66B98 !important; }
+html[data-theme="dark"] main [class*="to-orange-"],
+html[data-theme="dark"] main [class*="to-amber-"] { --tw-gradient-to: #E7B783 !important; }
+html[data-theme="light"] main [class*="from-orange-"],
+html[data-theme="light"] main [class*="from-amber-"] { --tw-gradient-from: #A9537E !important; }
+html[data-theme="light"] main [class*="to-orange-"],
+html[data-theme="light"] main [class*="to-amber-"] { --tw-gradient-to: #D99C78 !important; }
 
 /* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
    remplacer les surfaces PartyLens. */
