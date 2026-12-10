@@ -138,9 +138,9 @@ export default function DJDashboard() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -233,7 +233,7 @@ export default function DJDashboard() {
               <Link 
                 href={`/admin/${eventId}/live`} 
                 target="_blank" 
-                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-orange-500/20"
+                className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:brightness-105 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#D080A0]/20"
               >
                 DIAPORAMA <ExternalLink size={15} />
               </Link>

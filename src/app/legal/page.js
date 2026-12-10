@@ -34,9 +34,9 @@ export default function LegalPage() {
       {/* BACKGROUND EFFECTS ADADPTÉS CLAIR / SOMBRE */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[140px]"></div>
         ) : (
-          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -63,7 +63,7 @@ export default function LegalPage() {
         {/* TITRE PRINCIPAL */}
         <div className="text-center mb-10">
           <h1 className={`text-3xl md:text-5xl font-black italic uppercase tracking-tight mb-3 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            DOCUMENTS <span className="bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(249,115,22,0.4)]">LÉGAUX</span>
+            DOCUMENTS <span className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(208,128,160,0.4)]">LÉGAUX</span>
           </h1>
           <p className={`text-[10px] font-black uppercase tracking-[0.3em] ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
             Transparence, Sécurité et Confiance
@@ -76,7 +76,7 @@ export default function LegalPage() {
             onClick={() => setActiveTab('cgu')}
             className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
               activeTab === 'cgu' 
-                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(249,115,22,0.4)] scale-105' 
+                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(208,128,160,0.4)] scale-105' 
                 : darkMode 
                   ? 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white backdrop-blur-md' 
                   : 'bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede] hover:text-slate-900 backdrop-blur-md'
@@ -89,7 +89,7 @@ export default function LegalPage() {
             onClick={() => setActiveTab('cgv')}
             className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
               activeTab === 'cgv' 
-                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(249,115,22,0.4)] scale-105' 
+                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(208,128,160,0.4)] scale-105' 
                 : darkMode 
                   ? 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white backdrop-blur-md' 
                   : 'bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede] hover:text-slate-900 backdrop-blur-md'
@@ -102,7 +102,7 @@ export default function LegalPage() {
             onClick={() => setActiveTab('mentions')}
             className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-black uppercase text-[11px] tracking-wider transition-all border cursor-pointer ${
               activeTab === 'mentions' 
-                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(249,115,22,0.4)] scale-105' 
+                ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] border-[#D080A0] text-white shadow-[0_0_25px_rgba(208,128,160,0.4)] scale-105' 
                 : darkMode 
                   ? 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white backdrop-blur-md' 
                   : 'bg-[#eaeaea] border-slate-300 text-slate-700 hover:bg-[#dedede] hover:text-slate-900 backdrop-blur-md'

@@ -42,7 +42,7 @@ export async function POST(request) {
       subject: '📸 Votre souvenir photo PartyLens !',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #140427; color: #ffffff; padding: 40px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
-          <h2 style="color: #f97316; text-transform: uppercase; font-style: italic; text-align: center; margin-bottom: 10px; font-size: 24px;">
+          <h2 style="color: #D080A0; text-transform: uppercase; font-style: italic; text-align: center; margin-bottom: 10px; font-size: 24px;">
             Souvenir de l'événement !
           </h2>
           <p style="text-align: center; color: #cbd5e1; font-size: 14px; margin-bottom: 30px; line-height: 1.5;">
@@ -51,7 +51,7 @@ export async function POST(request) {
           <div style="text-align: center; margin-bottom: 30px;">
             <img src="${photoUrl}" alt="Photo Souvenir PartyLens" style="max-width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15);" />
           </div>
-          <p style="text-align: center; color: #f59e0b; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">
+          <p style="text-align: center; color: #F0A0C0; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">
             Propulsé par PartyLens
           </p>
         </div>

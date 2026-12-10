@@ -117,9 +117,9 @@ export default function FinalGallery({ params }) {
         {/* BACKGROUND EFFECTS */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {darkMode ? (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
           ) : (
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
           )}
         </div>
 
@@ -158,7 +158,7 @@ export default function FinalGallery({ params }) {
             )}
             <button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white p-4 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               Accéder <ArrowRight size={16} />
             </button>
@@ -193,9 +193,9 @@ export default function FinalGallery({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 

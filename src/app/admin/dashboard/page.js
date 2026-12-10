@@ -150,7 +150,7 @@ export default function LoginPage() {
       }`}>
         <div className="text-center mb-8">
           <Logo className="mx-auto mb-4" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
-          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">
             {isRegister ? "Inscription" : "Connexion"}
           </h1>
           <p className={`text-[10px] font-black uppercase tracking-widest mt-1 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
@@ -351,7 +351,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 mt-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-[#D080A0] disabled:opacity-50"
+            className="w-full py-4 mt-6 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] rounded-2xl font-black uppercase text-xs tracking-widest text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg border border-[#D080A0] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />

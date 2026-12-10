@@ -107,7 +107,7 @@ export default function GuestbookView({ params }) {
     <div className={`min-h-screen flex flex-col items-center justify-center font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
-      <Loader2 className="animate-spin text-[#D080A0] mb-4 drop-shadow-[0_0_15px_rgba(249,115,22,0.6)]" size={40} />
+      <Loader2 className="animate-spin text-[#D080A0] mb-4 drop-shadow-[0_0_15px_rgba(208,128,160,0.6)]" size={40} />
       <p className="tracking-[0.5em] uppercase text-[11px] font-black text-[#D080A0] italic">Ouverture du Grimoire...</p>
     </div>
   );
@@ -124,9 +124,9 @@ export default function GuestbookView({ params }) {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -256,7 +256,7 @@ export default function GuestbookView({ params }) {
                               <DownloadCloud size={14} /> Télécharger
                             </button>
                           </div>
-                          <audio src={m.audioUrl} controls className="w-full h-8 accent-orange-500" />
+                          <audio src={m.audioUrl} controls className="w-full h-8 accent-[#D080A0]" />
                         </div>
                       )}
                       <p className="author-sig">— {m.author || "Anonyme"}</p>
@@ -351,7 +351,7 @@ export default function GuestbookView({ params }) {
         .gold-separator { width: 80px; height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); margin: 15px auto; }
         
         .parchment-container { width: 100%; height: 100%; padding: 25px; display: flex; align-items: center; justify-content: center; }
-        .gold-frame { width: 100%; height: 100%; border: 2px solid rgba(184, 134, 11, 0.6); background: rgba(255, 252, 245, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 20px; box-shadow: inset 0 0 25px rgba(138,77,15,0.1); border-radius: 6px; }
+        .gold-frame { width: 100%; height: 100%; border: 2px solid rgba(184, 134, 11, 0.6); background: rgba(255, 252, 245, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 20px; box-shadow: inset 0 0 25px rgba(160,64,112,0.1); border-radius: 6px; }
         
         .folio-id { position: absolute; top: 15px; right: 20px; font-style: italic; color: #8f6c0a; font-weight: bold; font-size: 12px; opacity: 0.9; }
         .ink-message { color: #1a0f05; font-family: 'Georgia', serif; font-size: 1.2rem; text-align: center; font-style: italic; line-height: 1.5; font-weight: 600; text-shadow: 0 1px 1px rgba(255,255,255,0.9); }

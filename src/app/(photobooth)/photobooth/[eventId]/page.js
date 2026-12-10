@@ -682,11 +682,11 @@ export default function PhotoboothPage({ params }) {
         <div className={`absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md animate-in zoom-in duration-300 ${
           darkMode ? 'bg-[#0f071e]/90' : 'bg-[#f4f4f6]/90'
         }`}>
-          <div className="bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] p-1 rounded-[36px] shadow-[0_0_50px_rgba(249,115,22,0.4)]">
+          <div className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] p-1 rounded-[36px] shadow-[0_0_50px_rgba(208,128,160,0.4)]">
             <div className={`border p-10 rounded-[34px] text-center ${
               darkMode ? 'bg-[#170c2c]/95 border-white/10 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
             }`}>
-              <h2 className="text-4xl font-black italic uppercase tracking-tight mb-2 bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent">
+              <h2 className="text-4xl font-black italic uppercase tracking-tight mb-2 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">
                 ✨ C&apos;est dans la boîte !
               </h2>
               <p className={`text-xs font-black uppercase tracking-widest ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Préparation des options...</p>
@@ -713,7 +713,7 @@ export default function PhotoboothPage({ params }) {
               <button
                 type="button"
                 onClick={() => setStep('email-input')}
-                className="bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all cursor-pointer border border-[#D080A0] active:scale-95"
+                className="bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-[0_0_20px_rgba(208,128,160,0.4)] transition-all cursor-pointer border border-[#D080A0] active:scale-95"
               >
                 Oui
               </button>
@@ -764,7 +764,7 @@ export default function PhotoboothPage({ params }) {
               <button
                 type="submit"
                 disabled={isSendingEmail}
-                className="w-full bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#D080A0] active:scale-95 disabled:opacity-50"
+                className="w-full bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-[0_0_20px_rgba(208,128,160,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#D080A0] active:scale-95 disabled:opacity-50"
               >
                 {isSendingEmail ? "Envoi en cours..." : <>Valider l&apos;envoi <ArrowRight size={16} /></>}
               </button>
@@ -838,7 +838,7 @@ export default function PhotoboothPage({ params }) {
                   }}
                   className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 transition-transform cursor-pointer ${
                     selectedFrameNumber === 0
-                      ? "scale-110 border-[#D080A0] bg-white/10 text-[#D080A0] shadow-[0_0_15px_rgba(249,115,22,0.6)]"
+                      ? "scale-110 border-[#D080A0] bg-white/10 text-[#D080A0] shadow-[0_0_15px_rgba(208,128,160,0.6)]"
                       : darkMode ? "border-white/30 bg-white/5 text-white hover:border-white/60" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
                   }`}
                   aria-label="Aucun cadre"
@@ -856,7 +856,7 @@ export default function PhotoboothPage({ params }) {
                     }}
                     className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 transition-transform cursor-pointer ${
                       selectedFrameNumber === frame.number
-                        ? "scale-110 border-[#D080A0] shadow-[0_0_15px_rgba(249,115,22,0.6)]"
+                        ? "scale-110 border-[#D080A0] shadow-[0_0_15px_rgba(208,128,160,0.6)]"
                         : darkMode ? "border-white/30 hover:border-white/60" : "border-slate-300 hover:border-slate-500"
                     }`}
                   >
@@ -874,7 +874,7 @@ export default function PhotoboothPage({ params }) {
       )}
 
       {countdown !== null && (
-        <div className="absolute inset-0 flex items-center justify-center z-40 text-[200px] font-black italic bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent animate-pulse drop-shadow-[0_0_50px_rgba(249,115,22,0.8)]">
+        <div className="absolute inset-0 flex items-center justify-center z-40 text-[200px] font-black italic bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent animate-pulse drop-shadow-[0_0_50px_rgba(208,128,160,0.8)]">
           {countdown}
         </div>
       )}
@@ -912,7 +912,7 @@ export default function PhotoboothPage({ params }) {
             type="button"
             onClick={startChallengeProcess}
             disabled={isUploading || !isOnline}
-            className="flex flex-col items-center justify-center w-16 h-16 bg-gradient-to-tr from-[#D080A0] via-orange-500 to-[#D080A0] rounded-full border-2 border-[#D080A0] hover:scale-105 shadow-[0_0_25px_rgba(245,158,11,0.6)] transition-all cursor-pointer text-white"
+            className="flex flex-col items-center justify-center w-16 h-16 bg-gradient-to-tr from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-full border-2 border-[#D080A0] hover:scale-105 shadow-[0_0_25px_rgba(208,128,160,0.6)] transition-all cursor-pointer text-white"
             aria-label="Lancer un défi aléatoire"
           >
             <Shuffle size={20} className="stroke-[2.5]" />
@@ -923,7 +923,7 @@ export default function PhotoboothPage({ params }) {
             type="button"
             onClick={startPhotoProcess}
             disabled={isUploading || !isOnline}
-            className="w-20 h-20 bg-white rounded-full border-4 border-[#D080A0] hover:scale-105 shadow-[0_0_35px_rgba(249,115,22,0.8)] transition-transform cursor-pointer"
+            className="w-20 h-20 bg-white rounded-full border-4 border-[#D080A0] hover:scale-105 shadow-[0_0_35px_rgba(208,128,160,0.8)] transition-transform cursor-pointer"
             aria-label="Prendre une photo"
           />
 

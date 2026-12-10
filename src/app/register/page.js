@@ -114,7 +114,7 @@ function RegisterContent({ darkMode }) {
           onClick={() => setRole('organisateur')} 
           className={`flex-1 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer ${
             role === 'organisateur' 
-              ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white border-[#D080A0] shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
+              ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white border-[#D080A0] shadow-[0_0_20px_rgba(208,128,160,0.3)] scale-[1.02]' 
               : darkMode 
                 ? 'bg-white/5 text-gray-300 border-white/10 hover:border-white/30 hover:text-white' 
                 : 'bg-[#dedede] text-slate-700 border-slate-300 hover:border-slate-400 hover:text-slate-900'
@@ -128,7 +128,7 @@ function RegisterContent({ darkMode }) {
           onClick={() => setRole('dj')} 
           className={`flex-1 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest border transition-all flex flex-col items-center gap-2 cursor-pointer ${
             role === 'dj' 
-              ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white border-[#D080A0] shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-[1.02]' 
+              ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white border-[#D080A0] shadow-[0_0_20px_rgba(208,128,160,0.3)] scale-[1.02]' 
               : darkMode 
                 ? 'bg-white/5 text-gray-300 border-white/10 hover:border-white/30 hover:text-white' 
                 : 'bg-[#dedede] text-slate-700 border-slate-300 hover:border-slate-400 hover:text-slate-900'
@@ -263,7 +263,7 @@ function RegisterContent({ darkMode }) {
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-5 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] rounded-2xl font-black uppercase text-xs tracking-[0.25em] shadow-[0_0_25px_rgba(249,115,22,0.4)] border border-[#D080A0] text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 mt-6 disabled:opacity-50"
+          className="w-full py-5 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] rounded-2xl font-black uppercase text-xs tracking-[0.25em] shadow-[0_0_25px_rgba(208,128,160,0.4)] border border-[#D080A0] text-white cursor-pointer active:scale-95 transition-all flex justify-center items-center gap-2 mt-6 disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="animate-spin" size={20} />
@@ -322,7 +322,7 @@ export default function RegisterPage() {
             <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-[#D080A0] blur-[130px] rounded-full pointer-events-none" />
           </>
         ) : (
-          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -340,7 +340,7 @@ export default function RegisterPage() {
           transition: all 0.3s;
         }
         .input-style:focus {
-          border-color: #f97316 !important;
+          border-color: #D080A0 !important;
           box-shadow: 0 0 15px rgba(249, 115, 22, 0.3);
         }
       `}</style>

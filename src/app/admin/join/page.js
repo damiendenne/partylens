@@ -101,7 +101,7 @@ export default function JoinRegie() {
           <Music className="text-[#D080A0]" size={40} />
         </div>
 
-        <h2 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent mb-2">
+        <h2 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent mb-2">
           Rejoindre une Régie
         </h2>
         <p className={`text-[10px] uppercase tracking-widest font-black mb-8 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
@@ -127,7 +127,7 @@ export default function JoinRegie() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <LoaderCircle className="animate-spin" size={20} />

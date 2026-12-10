@@ -141,11 +141,11 @@ function CatalogueContent() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[140px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[140px]"></div>
           </>
         ) : (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[120px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
           </>
         )}
       </div>
@@ -187,7 +187,7 @@ function CatalogueContent() {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tight">
-            CATALOGUE <span className="bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent">CADRES</span>
+            CATALOGUE <span className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">CADRES</span>
           </h1>
 
           <p className={`mt-2 text-[11px] font-black uppercase tracking-[0.25em] ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
@@ -222,7 +222,7 @@ function CatalogueContent() {
                 key={item.id}
                 className={`overflow-hidden rounded-[36px] border backdrop-blur-2xl shadow-xl transition-all hover:scale-[1.01] ${
                   darkMode 
-                    ? 'border-white/15 bg-white/[0.07] hover:border-white/30 hover:shadow-[0_20px_60px_rgba(249,115,22,0.2)]' 
+                    ? 'border-white/15 bg-white/[0.07] hover:border-white/30 hover:shadow-[0_20px_60px_rgba(208,128,160,0.2)]' 
                     : 'border-slate-300/80 bg-white/70 hover:border-slate-400 shadow-slate-200'
                 }`}
               >
@@ -253,7 +253,7 @@ function CatalogueContent() {
                   <button
                     onClick={() => handleSelect(item)}
                     disabled={loadingId !== null}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#D080A0] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-md border border-[#D080A0] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {loadingId === item.id ? (
                       <Loader2 size={16} className="animate-spin" />

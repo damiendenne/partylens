@@ -529,10 +529,10 @@ export default function SuperAdmin() {
               <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#D080A0] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
                 <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
               </svg>
-              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-amber-400/30 to-[#F0A0C0] rounded-full blur-[130px]"></div>
+              <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[130px]"></div>
             </>
           ) : (
-            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+            <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
           )}
         </div>
 
@@ -541,7 +541,7 @@ export default function SuperAdmin() {
         }`}>
           <div className="text-center mb-8">
             <h1 className={`text-4xl font-black italic uppercase tracking-tighter mb-2 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-orange-400 to-[#D080A0] bg-clip-text text-transparent">BOSS</span>
+              CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">BOSS</span>
             </h1>
             <p className={`text-xs uppercase tracking-widest font-bold ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Accès restreint administrateur</p>
           </div>
@@ -582,7 +582,7 @@ export default function SuperAdmin() {
             <button
               type="submit"
               disabled={submittingLogin}
-              className="w-full mt-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#D080A0] cursor-pointer"
+              className="w-full mt-4 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(208,128,160,0.6)] border border-[#D080A0] cursor-pointer"
             >
               {submittingLogin ? <Loader2 className="animate-spin" size={16} /> : <>Se connecter <ArrowRight size={16} /></>}
             </button>
@@ -614,17 +614,17 @@ export default function SuperAdmin() {
             <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#D080A0] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
               <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
             </svg>
-            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-amber-400/30 to-[#F0A0C0] rounded-full blur-[130px]"></div>
+            <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[130px]"></div>
           </>
         ) : (
-          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-orange-100/30 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto">
         <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
           <h1 className={`text-5xl md:text-6xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-orange-400 to-[#D080A0] bg-clip-text text-transparent">BOSS</span>
+            CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">BOSS</span>
           </h1>
 
           <nav className={`flex flex-wrap gap-2 p-1.5 rounded-full border backdrop-blur-xl shadow-lg ${
@@ -647,7 +647,7 @@ export default function SuperAdmin() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-full text-[10px] font-black uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] border border-[#D080A0]'
+                    ? 'bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] text-white shadow-[0_0_20px_rgba(208,128,160,0.5)] border border-[#D080A0]'
                     : darkMode 
                       ? 'text-gray-300 hover:text-white hover:bg-white/10' 
                       : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200'
@@ -682,7 +682,7 @@ export default function SuperAdmin() {
 
                 <div className="flex items-center gap-1 mb-6">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} fill={i < f.rating ? "#fbbf24" : "none"} className={i < f.rating ? "text-[#D080A0]" : "text-gray-400"} />
+                    <Star key={i} size={14} fill={i < f.rating ? "#F0A0C0" : "none"} className={i < f.rating ? "text-[#D080A0]" : "text-gray-400"} />
                   ))}
                 </div>
 
@@ -761,8 +761,8 @@ export default function SuperAdmin() {
                   <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => setProductImageFiles(Array.from(e.target.files || []))} />
                   {productImageFiles.length > 0 && <span className="mt-2 block text-[#D080A0]">{productImageFiles.length} image(s) sélectionnée(s)</span>}
                 </label>
-                <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.active} onChange={(e) => setProductForm({ ...productForm, active: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Visible dans la boutique</label>
-                <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.customizable} onChange={(e) => setProductForm({ ...productForm, customizable: e.target.checked })} className="h-4 w-4 accent-orange-500" /> Article personnalisable</label>
+                <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.active} onChange={(e) => setProductForm({ ...productForm, active: e.target.checked })} className="h-4 w-4 accent-[#D080A0]" /> Visible dans la boutique</label>
+                <label className="flex items-center gap-2 text-xs font-bold uppercase"><input type="checkbox" checked={productForm.customizable} onChange={(e) => setProductForm({ ...productForm, customizable: e.target.checked })} className="h-4 w-4 accent-[#D080A0]" /> Article personnalisable</label>
                 <button disabled={productSaving} className="w-full rounded-xl bg-gradient-to-r from-[#D080A0] to-[#F0A0C0] p-3 text-xs font-black uppercase text-white">{productSaving ? 'Enregistrement...' : 'Ajouter l’article'}</button>
               </div>
             </form>
@@ -874,7 +874,7 @@ export default function SuperAdmin() {
                   key={e.id}
                   className={`border p-8 rounded-[40px] flex flex-wrap justify-between items-center gap-8 transition-all backdrop-blur-xl ${
                     darkMode 
-                      ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#D080A0] hover:shadow-[0_0_30px_rgba(249,115,22,0.45)]' 
+                      ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#D080A0] hover:shadow-[0_0_30px_rgba(208,128,160,0.45)]' 
                       : 'bg-white/90 border-slate-300 text-slate-900 hover:border-[#D080A0] shadow-slate-300/40'
                   }`}
                 >
@@ -1001,7 +1001,7 @@ export default function SuperAdmin() {
       </div>
 
       {notify.show && (
-        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#F0A0C0] text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(249,115,22,0.6)] border border-[#D080A0] z-50 animate-bounce">
+        <div className="fixed bottom-6 right-6 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] text-white font-black uppercase tracking-wider text-xs px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(208,128,160,0.6)] border border-[#D080A0] z-50 animate-bounce">
           {notify.msg}
         </div>
       )}

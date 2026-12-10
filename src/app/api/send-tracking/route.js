@@ -21,10 +21,10 @@ export async function POST(req) {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #140427; color: #ffffff; padding: 40px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
           <div style="text-align: center; margin-bottom: 24px;">
-            <h1 style="color: #f97316; font-style: italic; font-weight: 900; margin: 0; font-size: 28px; letter-spacing: -1px; text-transform: uppercase;">
+            <h1 style="color: #D080A0; font-style: italic; font-weight: 900; margin: 0; font-size: 28px; letter-spacing: -1px; text-transform: uppercase;">
               PARTYLENS
             </h1>
-            <p style="color: #f59e0b; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; margin-top: 4px;">
+            <p style="color: #F0A0C0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; margin-top: 4px;">
               Expédition de vos souvenirs
             </p>
           </div>
@@ -37,7 +37,7 @@ export async function POST(req) {
             <p style="margin: 0 0 6px 0; color: #94a3b8; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
               Numéro de suivi La Poste / Transporteur
             </p>
-            <p style="margin: 0; font-size: 22px; font-weight: 900; color: #f97316; letter-spacing: 2px;">
+            <p style="margin: 0; font-size: 22px; font-weight: 900; color: #D080A0; letter-spacing: 2px;">
               ${trackingNumber}
             </p>
           </div>

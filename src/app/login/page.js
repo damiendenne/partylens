@@ -327,7 +327,7 @@ function LoginContent({ darkMode }) {
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-3.5 bg-gradient-to-r from-[#D080A0] to-[#D080A0] rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-orange-500/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
+          className="w-full py-3.5 bg-gradient-to-r from-[#D080A0] to-[#D080A0] rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 text-white cursor-pointer hover:brightness-105 active:scale-[0.98] transition-all flex justify-center items-center mt-6"
         >
           {loading ? <Loader2 className="animate-spin text-white" size={18} /> : (isRegister ? "Créer mon compte" : "Se connecter")}
         </button>
@@ -374,9 +374,9 @@ export default function LoginPage() {
       {/* BACKGROUND EFFECTS IDENTIQUES ACCUEIL */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -396,7 +396,7 @@ export default function LoginPage() {
           border-width: 1px;
         }
         .input-style:focus { 
-          border-color: #f97316 !important; 
+          border-color: #D080A0 !important; 
           box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2); 
         }
       `}</style>

@@ -125,9 +125,9 @@ html[data-theme="dark"] main [class*="border-amber-"] { border-color: #A06078 !i
 html[data-theme="light"] main [class*="border-orange-"],
 html[data-theme="light"] main [class*="border-amber-"] { border-color: #E4C2A8 !important; }
 html[data-theme="dark"] main [class*="bg-orange-"],
-html[data-theme="dark"] main [class*="bg-amber-"] { background-color: rgba(231,183,131,.2) !important; }
+html[data-theme="dark"] main [class*="bg-amber-"] { background-color: rgba(208,128,160,.2) !important; }
 html[data-theme="light"] main [class*="bg-orange-"],
-html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(231,183,131,.2) !important; }
+html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(208,128,160,.2) !important; }
 html[data-theme="dark"] main [class*="from-orange-"],
 html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #D080A0 !important; }
 html[data-theme="dark"] main [class*="to-orange-"],

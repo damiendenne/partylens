@@ -142,7 +142,7 @@ export async function POST(req) {
           subject: '🎉 Confirmation de votre commande PartyLens !',
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #140427; color: #ffffff; padding: 40px; border-radius: 24px;">
-              <h1 style="color: #f97316; font-style: italic; text-align: center;">PARTYLENS</h1>
+              <h1 style="color: #D080A0; font-style: italic; text-align: center;">PARTYLENS</h1>
               <p style="text-align: center; color: #cbd5e1;">Paiement confirmé ! Votre commande pour <strong>${eventName || 'votre soirée'}</strong> a bien été validée.</p>
             </div>
           `

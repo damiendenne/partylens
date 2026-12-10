@@ -94,7 +94,7 @@ export default function PlanSelection() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[140px]"></div>
             <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#D080A0] rounded-full blur-[120px]"></div>
           </>
         )}
@@ -117,7 +117,7 @@ export default function PlanSelection() {
       <div className="w-full max-w-6xl relative z-10 my-auto">
         {/* Header */}
         <div className="text-center mb-12 sm:mb-16 uppercase italic">
-          <h1 className="text-4xl md:text-6xl font-black italic tracking-tight mb-3 bg-gradient-to-r from-[#D080A0] via-amber-300 to-[#D080A0] bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-6xl font-black italic tracking-tight mb-3 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">
             FORFAIT UNIQUE OU ACCÈS PRO
           </h1>
           <p className={`font-black text-[10px] tracking-[0.4em] ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
@@ -237,7 +237,7 @@ export default function PlanSelection() {
 
               <button
                 onClick={() => openConfirmModal("pro", "FORFAIT CLÉ USB", 24.99, "Événement")}
-                className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
               >
                 SOUSCRIRE FORFAIT CLÉ USB
                 <ArrowRight size={16} />
@@ -274,7 +274,7 @@ export default function PlanSelection() {
                 type="checkbox"
                 checked={acceptedTerms}
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-0.5 accent-orange-500 rounded cursor-pointer"
+                className="mt-0.5 accent-[#D080A0] rounded cursor-pointer"
               />
               J&apos;accepte les conditions générales de vente de PartyLens.
             </label>
@@ -282,7 +282,7 @@ export default function PlanSelection() {
             <button
               onClick={handleConfirmSubscription}
               disabled={loading}
-              className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] hover:from-[#D080A0] hover:to-[#D080A0] text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="animate-spin" size={18} />

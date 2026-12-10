@@ -165,7 +165,7 @@ export default function ProfilPage() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
           <>
-            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-amber-500/10 to-[#F0A0C0] rounded-full blur-[140px]"></div>
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[140px]"></div>
             <div className="absolute bottom-10 right-10 w-[500px] h-[300px] bg-gradient-to-tr from-[#D080A0] to-[#D080A0] rounded-full blur-[120px]"></div>
           </>
         )}
@@ -242,7 +242,7 @@ export default function ProfilPage() {
                 <button 
                   type="submit" 
                   disabled={saving} 
-                  className="w-full mt-8 py-6 bg-gradient-to-r from-[#D080A0] via-amber-500 to-[#D080A0] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
+                  className="w-full mt-8 py-6 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
                 >
                   {saving ? <Loader2 className="animate-spin" size={18} /> : <><Save size={18} /> ENREGISTRER LES MODIFICATIONS</>}
                 </button>
@@ -373,7 +373,7 @@ export default function ProfilPage() {
           color: white;
         }
         .dark-input:focus {
-          border-color: #f97316;
+          border-color: #D080A0;
           box-shadow: 0 0 15px rgba(249, 115, 22, 0.2);
         }
         .light-input {
@@ -382,7 +382,7 @@ export default function ProfilPage() {
           color: #0f172a;
         }
         .light-input:focus {
-          border-color: #f97316;
+          border-color: #D080A0;
           box-shadow: 0 0 15px rgba(249, 115, 22, 0.2);
         }
       `}</style>

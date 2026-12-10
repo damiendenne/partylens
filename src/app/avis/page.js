@@ -69,9 +69,9 @@ export default function AvisPage() {
       {/* BACKGROUND EFFECTS */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-600/10 to-transparent rounded-full blur-[120px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[120px]"></div>
         ) : (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-orange-100/20 to-transparent rounded-full blur-[100px]"></div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-[#D080A0] via-[#D080A0] to-transparent rounded-full blur-[100px]"></div>
         )}
       </div>
 
@@ -125,8 +125,8 @@ export default function AvisPage() {
                         key={s} 
                         size={28} 
                         onClick={() => setRating(s)} 
-                        fill={s <= rating ? "#f97316" : "none"} 
-                        className={`cursor-pointer transition-all hover:scale-110 ${s <= rating ? "text-[#D080A0] drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" : darkMode ? "text-white/30" : "text-slate-300"}`} 
+                        fill={s <= rating ? "#D080A0" : "none"} 
+                        className={`cursor-pointer transition-all hover:scale-110 ${s <= rating ? "text-[#D080A0] drop-shadow-[0_0_8px_rgba(208,128,160,0.6)]" : darkMode ? "text-white/30" : "text-slate-300"}`} 
                       />
                     ))}
                   </div>
@@ -179,7 +179,7 @@ export default function AvisPage() {
                 <button 
                   type="submit" 
                   disabled={status === "loading"}
-                  className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-orange-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {status === "loading" ? (
                     <>
