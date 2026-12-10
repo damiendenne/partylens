@@ -22,6 +22,7 @@ export default function DJDashboard() {
   const [addingRequest, setAddingRequest] = useState('');
   const [currentVideoId, setCurrentVideoId] = useState('');
   const [currentVideoTitle, setCurrentVideoTitle] = useState('');
+  const [youtubePlaylistId, setYoutubePlaylistId] = useState('');
   const [activeTab, setActiveTab] = useState('music');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -72,6 +73,12 @@ export default function DJDashboard() {
           return;
         }
         setEventData(event);
+        const idToken = await user.getIdToken();
+        const playlistResponse = await fetch(`/api/integrations/event-playlist?eventId=${encodeURIComponent(eventId)}&provider=youtube`, { headers: { Authorization: `Bearer ${idToken}` } });
+        if (playlistResponse.ok) {
+          const playlistData = await playlistResponse.json();
+          setYoutubePlaylistId(playlistData.playlistId || '');
+        }
 
         const qMusic = query(collection(db, "events", eventId, "musicRequests"), orderBy("createdAt", "desc"));
         unsubMusic = onSnapshot(qMusic, (snap) => setRequests(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
@@ -302,6 +309,7 @@ export default function DJDashboard() {
             }`}>
               <h2 className={`mb-6 flex items-center gap-2.5 text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
                 <Music size={18} className="text-[#D080A0]" /> DEMANDES MUSICALES ({requests.length})
+                {youtubePlaylistId && <a href={`https://music.youtube.com/playlist?list=${encodeURIComponent(youtubePlaylistId)}`} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white hover:brightness-110">OUVRIR YOUTUBE MUSIC <ExternalLink size={12} /></a>}
               </h2>
               
               {requests.length === 0 ? (
