@@ -30,7 +30,7 @@ export function getClientCredentials(provider) {
   const clientId = process.env[`${prefix}_CLIENT_ID`];
   const clientSecret = process.env[`${prefix}_CLIENT_SECRET`];
   if (!clientId || !clientSecret) throw new Error(`Connexion ${provider} non configurée.`);
-  return { clientId, clientSecret };
+  return { clientId: clientId.trim(), clientSecret: clientSecret.trim() };
 }
 
 function signingKey() {
