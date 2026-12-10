@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
-import { doc, onSnapshot, getDoc, collection, query, orderBy, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, getDoc, collection, query, orderBy, where, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Music, Image as ImageIcon, ArrowLeft, Loader2, ExternalLink, Trash2, Layout, Lock, Power, Star, Sun, Moon, Mic2 } from 'lucide-react';
 import Link from 'next/link';
@@ -19,6 +19,7 @@ export default function DJDashboard() {
   const [requests, setRequests] = useState([]);
   const [karaokeRequests, setKaraokeRequests] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [photoReports, setPhotoReports] = useState([]);
   const [addingRequest, setAddingRequest] = useState('');
   const [youtubePlaylistId, setYoutubePlaylistId] = useState('');
   const [activeTab, setActiveTab] = useState('music');
@@ -41,6 +42,7 @@ export default function DJDashboard() {
     let unsubMusic = () => {};
     let unsubKaraoke = () => {};
     let unsubPhotos = () => {};
+    let unsubReports = () => {};
 
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (!user) { 
@@ -86,6 +88,8 @@ export default function DJDashboard() {
 
         const qPhotos = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
         unsubPhotos = onSnapshot(qPhotos, (snap) => setPhotos(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
+        const qReports = query(collection(db, "photoReports"), where("eventId", "==", eventId));
+        unsubReports = onSnapshot(qReports, (snap) => setPhotoReports(snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))));
 
         setLoading(false);
       } catch (e) {
@@ -99,6 +103,7 @@ export default function DJDashboard() {
       unsubMusic();
       unsubKaraoke();
       unsubPhotos();
+      unsubReports();
     };
   }, [eventId, router]);
 
@@ -125,6 +130,10 @@ export default function DJDashboard() {
   const handleDeletePhoto = async (id) => {
     if (!confirm("Supprimer cette photo ?")) return;
     try { await deleteDoc(doc(db, "events", eventId, "photos", id)); } catch (e) { console.error(e); }
+  };
+
+  const handleResolvePhotoReport = async (id) => {
+    try { await updateDoc(doc(db, "photoReports", id), { status: "traité", resolvedAt: serverTimestamp() }); } catch (e) { console.error(e); }
   };
 
   const handleAddRequest = async (request, provider) => {
@@ -390,6 +399,10 @@ export default function DJDashboard() {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {photos.filter((photo) => photo.moderationStatus === 'blocked').map(photo => <div key={photo.id} className="flex items-center gap-3 rounded-xl border border-[#D080A0]/30 p-2"><img src={photo.url} className="h-20 w-20 rounded-lg object-cover" alt="Photo à vérifier" /><div className="flex gap-2"><button onClick={() => handleApprovePhoto(photo.id)} className="rounded-lg bg-[#D080A0] px-3 py-2 text-[10px] font-black text-white">AUTORISER</button><button onClick={() => handleDeletePhoto(photo.id)} className="rounded-lg border border-red-400/40 px-3 py-2 text-[10px] font-black text-red-400">SUPPRIMER</button></div></div>)}
                 </div>
+              </div>}
+              {photoReports.filter((report) => report.status === 'nouveau').length > 0 && <div className={`mt-8 rounded-2xl border p-4 ${darkMode ? 'border-red-300/30 bg-red-300/10' : 'border-red-300/40 bg-red-50'}`}>
+                <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-red-300">Signalements à traiter ({photoReports.filter((report) => report.status === 'nouveau').length})</h3>
+                <div className="space-y-3">{photoReports.filter((report) => report.status === 'nouveau').map((report) => <div key={report.id} className="flex items-center gap-3 rounded-xl border border-red-300/20 p-2"><img src={report.photoUrl} className="h-16 w-16 rounded-lg object-cover" alt="Photo signalée" /><div className="flex flex-1 items-center justify-between gap-3"><p className="text-[11px] font-bold">Contenu signalé par un invité</p><button onClick={() => handleResolvePhotoReport(report.id)} className="rounded-lg border border-red-300/40 px-3 py-2 text-[10px] font-black text-red-300">MARQUER TRAITÉ</button></div></div>)}</div>
               </div>}
             </div>
           </div>}

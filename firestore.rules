@@ -75,6 +75,16 @@ service cloud.firestore {
       allow create: if true;
       allow update, delete: if isAdmin();
     }
+    match /photoReports/{reportId} {
+      allow create: if request.resource.data.keys().hasOnly(['eventId', 'photoId', 'photoUrl', 'reason', 'status', 'createdAt'])
+        && shortText(request.resource.data.eventId, 120)
+        && shortText(request.resource.data.photoId, 200)
+        && shortText(request.resource.data.photoUrl, 2000)
+        && shortText(request.resource.data.reason, 500)
+        && request.resource.data.status == 'nouveau';
+      allow read: if isAdmin() || ownsEvent(resource.data.eventId);
+      allow update, delete: if isAdmin() || ownsEvent(resource.data.eventId);
+    }
     match /messages/{messageId} {
       allow create: if true;
       allow read, update, delete: if isAdmin();

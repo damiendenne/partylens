@@ -1,12 +1,12 @@
 "use client";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import "./lyjy-ad.css";
 import LyjyAd from "@/components/LyjyAd";
 import clsx from 'classnames';
 import {cookie} from '@/config/fonts';
+import CookieConsent from '@/components/CookieConsent';
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
@@ -103,7 +103,7 @@ export default function RootLayout({ children }) {
           </>
         )}
 
-        <GoogleAnalytics gaId="G-F8PMJ8TNJF" />
+        <CookieConsent />
       </body>
     </html>
   );

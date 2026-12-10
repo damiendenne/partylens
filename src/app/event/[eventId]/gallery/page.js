@@ -3,8 +3,8 @@
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
-import { doc, onSnapshot, collection, query, orderBy } from 'firebase/firestore';
-import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon } from 'lucide-react';
+import { doc, onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
+import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
 export default function FinalGallery({ params }) {
@@ -19,6 +19,24 @@ export default function FinalGallery({ params }) {
   const [error, setError] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+
+  const reportPhoto = async () => {
+    if (!selectedPhoto || !window.confirm("Signaler cette photo comme contenu inapproprié ?")) return;
+    try {
+      await addDoc(collection(db, "photoReports"), {
+        eventId,
+        photoId: selectedPhoto.photo.id,
+        photoUrl: selectedPhoto.photo.url,
+        reason: "Contenu inapproprié",
+        status: "nouveau",
+        createdAt: serverTimestamp()
+      });
+      alert("Merci. Le signalement a été transmis à l’organisateur.");
+    } catch (error) {
+      console.error("Erreur de signalement photo :", error);
+      alert("Le signalement n’a pas pu être envoyé.");
+    }
+  };
 
   useEffect(() => {
     if (!eventId) return;
@@ -297,6 +315,9 @@ export default function FinalGallery({ params }) {
               >
                 <Download size={16} />
                 Télécharger la photo
+              </button>
+              <button onClick={reportPhoto} className="flex items-center gap-2 rounded-xl border border-red-300/40 px-4 py-3 text-xs font-bold text-red-200 transition-colors hover:bg-red-400/15">
+                <Flag size={16} /> Signaler
               </button>
             </div>
           </div>
