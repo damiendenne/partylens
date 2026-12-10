@@ -120,7 +120,7 @@ export default function ContactPage() {
           {/* INFORMATIONS DE CONTACT */}
           <div className="space-y-6">
             <div className={`p-6 rounded-2xl transition-all shadow-sm border ${
-              darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
+              darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
             }`}>
               <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Une question ? Un besoin ?</p>
               <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -130,10 +130,10 @@ export default function ContactPage() {
 
             <div className="space-y-4">
               <div className={`p-6 rounded-2xl transition-all shadow-sm border flex items-center gap-4 ${
-                darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
+                darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'
+                  darkMode ? 'bg-[#D080A0]/15 border border-[#D080A0]/50 text-[#F0A0C0]' : 'bg-[#F7D8E5] border border-[#D080A0]/50 text-[#A9537E]'
                 }`}>
                   <Mail size={18} />
                 </div>
@@ -144,10 +144,10 @@ export default function ContactPage() {
               </div>
 
               <div className={`p-6 rounded-2xl transition-all shadow-sm border flex items-center gap-4 ${
-                darkMode ? 'bg-white/[0.02] border-white/5' : 'bg-[#eaeaea] border-slate-300/60'
+                darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  darkMode ? 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]' : 'bg-[#D080A0] border border-[#D080A0] text-[#D080A0]'
+                  darkMode ? 'bg-[#D080A0]/15 border border-[#D080A0]/50 text-[#F0A0C0]' : 'bg-[#F7D8E5] border border-[#D080A0]/50 text-[#A9537E]'
                 }`}>
                   <Phone size={18} />
                 </div>
@@ -162,8 +162,8 @@ export default function ContactPage() {
           {/* FORMULAIRE DE CONTACT */}
           <div className={`w-full rounded-3xl p-8 md:p-10 backdrop-blur-xl shadow-xl ${
             darkMode 
-              ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' 
-              : 'bg-[#eaeaea]/80 border border-slate-300/80 shadow-slate-300/30'
+              ? 'bg-[#170c2c]/90 border border-[#6E3D59] shadow-2xl' 
+              : 'bg-[#FFFAFB]/95 border border-[#E9C5D6] shadow-[#D080A0]/20'
           }`}>
             {success ? (
               <div className="text-center py-12 space-y-4">
