@@ -23,8 +23,9 @@ export default function RootLayout({ children }) {
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="googlebot" content="index, follow" />
         <meta name="theme-color" content="#030005" />
-        <link rel="icon" href="/icon.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/icon.png" />
+        <link rel="icon" href="/icon.png?v=2" type="image/png" />
+        <link rel="shortcut icon" href="/icon.png?v=2" type="image/png" />
+        <link rel="apple-touch-icon" href="/icon.png?v=2" />
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var m=document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'dark';var apply=function(v){document.documentElement.dataset.theme=v;document.documentElement.style.colorScheme=v==='light'?'light':'dark';localStorage.setItem('partylens_dark_mode',JSON.stringify(v==='dark'));document.cookie='partylens_theme='+v+'; path=/; max-age=31536000; SameSite=Lax';};apply(t);document.addEventListener('click',function(e){var b=e.target.closest('[aria-label="Changer le mode d\\'affichage"]');if(!b)return;apply(document.documentElement.dataset.theme==='light'?'dark':'light');},true)}catch(e){document.documentElement.dataset.theme='dark';}})()` }} />
         <meta httpEquiv="content-language" content="fr-FR" />
         <meta property="og:title" content="PartyLens — Animation photo interactive" />
