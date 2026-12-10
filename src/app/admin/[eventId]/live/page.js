@@ -50,7 +50,24 @@ export default function LiveWall({ params }) {
     oscillator.stop(context.currentTime + delay + duration + 0.03);
   };
 
+  const playDrum = (strong = false, delay = 0) => {
+    const context = audioContextRef.current;
+    if (!context || context.state === 'suspended') return;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(strong ? 150 : 115, context.currentTime + delay);
+    oscillator.frequency.exponentialRampToValueAtTime(42, context.currentTime + delay + 0.22);
+    gain.gain.setValueAtTime(0.0001, context.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(strong ? 0.7 : 0.48, context.currentTime + delay + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + delay + 0.28);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(context.currentTime + delay);
+    oscillator.stop(context.currentTime + delay + 0.3);
+  };
+
   const playCelebrationSound = () => {
+    [0, 0.18, 0.36, 0.54, 0.72].forEach((delay, index) => playDrum(index === 4, delay));
     [523, 659, 784, 1047, 1319].forEach((frequency, index) => playTone(frequency, 0.55, index * 0.11, 'triangle', 0.12));
     playTone(1047, 1.1, 0.6, 'sawtooth', 0.05);
   };
@@ -89,7 +106,8 @@ export default function LiveWall({ params }) {
         setCountdownSeconds(seconds);
         if (lastBeepRef.current !== seconds) {
           lastBeepRef.current = seconds;
-          playTone(seconds === 1 ? 880 : 520, 0.2, 0, 'square', 0.1);
+          playDrum(seconds === 1);
+          if (seconds <= 3) playTone(seconds === 1 ? 880 : 660, 0.18, 0.04, 'square', 0.08);
         }
       }
     };
@@ -343,6 +361,7 @@ function NewYearOverlay({ phase, seconds, audioUnlocked, onUnlock }) {
         <>
           <div className="pointer-events-none absolute inset-0">
             {confetti.map((item) => <span key={item} className="new-year-confetti" style={{ left: `${(item * 37) % 100}%`, animationDelay: `${(item % 12) * 0.08}s`, backgroundColor: ['#F0A0C0', '#D080A0', '#F6D6B8', '#FFFFFF'][item % 4] }} />)}
+            {[0, 1, 2, 3, 4].map((item) => <span key={`firework-${item}`} className="new-year-firework" style={{ left: `${18 + item * 17}%`, top: `${18 + (item % 2) * 18}%`, animationDelay: `${item * 0.35}s` }} />)}
           </div>
           <div className="relative z-10 px-6 text-center animate-new-year-pop">
             <p className="mb-4 text-2xl font-black uppercase tracking-[.3em] text-[#F6D6B8]">Minuit est arrivé</p>
@@ -353,7 +372,10 @@ function NewYearOverlay({ phase, seconds, audioUnlocked, onUnlock }) {
       )}
       <style jsx>{`
         .new-year-confetti { position:absolute; top:-8%; width:12px; height:26px; border-radius:3px; animation: new-year-fall 3.8s linear infinite; transform:rotate(25deg); }
+        .new-year-firework { position:absolute; width:8px; height:8px; border-radius:999px; background:#F6D6B8; box-shadow:0 0 18px 8px rgba(246,214,184,.8); animation:new-year-firework 1.8s ease-out infinite; }
+        .new-year-firework::before { content:""; position:absolute; inset:-45px; background:radial-gradient(circle, #F0A0C0 0 3px, transparent 4px), radial-gradient(circle, #F6D6B8 0 3px, transparent 4px); background-size:24px 24px, 30px 30px; background-position:0 0, 12px 12px; border-radius:50%; }
         @keyframes new-year-fall { to { top:110%; transform:translateX(80px) rotate(680deg); } }
+        @keyframes new-year-firework { 0%,100% { opacity:0; transform:scale(.2); } 25% { opacity:1; transform:scale(1); } 70% { opacity:1; transform:scale(1.7); } }
         @keyframes new-year-pop { 0% { opacity:0; transform:scale(.7); } 70% { transform:scale(1.05); } 100% { opacity:1; transform:scale(1); } }
         .animate-new-year-pop { animation:new-year-pop .8s cubic-bezier(.2,.8,.2,1) both; }
       `}</style>
