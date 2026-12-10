@@ -15,6 +15,12 @@ service cloud.firestore {
         request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.collaborators
       );
     }
+    function eventExists(eventId) {
+      return exists(/databases/$(database)/documents/events/$(eventId));
+    }
+    function shortText(value, max) {
+      return value is string && value.size() <= max;
+    }
 
     match /users/{userId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
@@ -32,8 +38,35 @@ service cloud.firestore {
       allow update, delete: if ownsEvent(eventId) || isAdmin();
       match /{subcollection}/{itemId} {
         allow read: if true;
-        allow create: if exists(/databases/$(database)/documents/events/$(eventId))
-          && subcollection in ['photos', 'videos', 'guestbook', 'audioGuestbook', 'musicRequests', 'karaokeRequests'];
+        allow create: if eventExists(eventId) && (
+          (subcollection == 'photos'
+            && request.resource.data.keys().hasOnly(['url', 'createdAt', 'frameNumber', 'type', 'moderationStatus'])
+            && shortText(request.resource.data.url, 2000)
+            && (!('moderationStatus' in request.resource.data) || request.resource.data.moderationStatus in ['approved', 'blocked'])) ||
+          (subcollection == 'videos'
+            && request.resource.data.keys().hasOnly(['url', 'createdAt'])
+            && shortText(request.resource.data.url, 2000)) ||
+          (subcollection == 'guestbook'
+            && request.resource.data.keys().hasOnly(['author', 'message', 'audioUrl', 'createdAt'])
+            && shortText(request.resource.data.author, 120)
+            && shortText(request.resource.data.message, 3000)
+            && (!('audioUrl' in request.resource.data) || shortText(request.resource.data.audioUrl, 2000))) ||
+          (subcollection == 'audioGuestbook'
+            && request.resource.data.keys().hasOnly(['author', 'url', 'message', 'createdAt'])
+            && shortText(request.resource.data.author, 120)
+            && shortText(request.resource.data.url, 2000)
+            && shortText(request.resource.data.message, 3000)) ||
+          (subcollection == 'musicRequests'
+            && request.resource.data.keys().hasOnly(['song', 'createdAt'])
+            && shortText(request.resource.data.song, 240)) ||
+          (subcollection == 'karaokeRequests'
+            && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'title', 'artist', 'note', 'createdAt'])
+            && shortText(request.resource.data.firstName, 80)
+            && shortText(request.resource.data.lastName, 80)
+            && shortText(request.resource.data.title, 240)
+            && shortText(request.resource.data.artist, 160)
+            && shortText(request.resource.data.note, 1000))
+        );
         allow update, delete: if ownsEvent(eventId) || isAdmin();
       }
     }

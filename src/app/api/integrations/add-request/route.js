@@ -1,8 +1,11 @@
 import { requireUser, unauthorized } from '@/lib/apiAuth';
 import { admin, adminDb } from '@/lib/firebaseAdmin';
 import { getAccessToken, integrationRef } from '@/lib/oauthIntegrations';
+import { rateLimit } from '@/lib/rateLimit';
 
 export async function POST(request) {
+  const limited = rateLimit(request, 'add-request', 30);
+  if (limited) return limited;
   const user = await requireUser(request);
   if (!user) return unauthorized();
   const { eventId, requestId, provider } = await request.json();

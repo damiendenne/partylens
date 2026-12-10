@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/rateLimit';
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const ALLOWED_HOSTS = /(^|\.)firebasestorage\.app$|(^|\.)firebasestorage\.googleapis\.com$|(^|\.)storage\.googleapis\.com$|(^|\.)appspot\.com$/i;
@@ -9,6 +10,8 @@ function isBlocked(likelihood) {
 
 export async function POST(request) {
   try {
+    const limited = rateLimit(request, 'moderate-image', 30);
+    if (limited) return limited;
     const apiKey = process.env.GOOGLE_VISION_API_KEY;
     if (!apiKey) {
       return NextResponse.json({ error: 'La modération automatique n’est pas configurée.' }, { status: 503 });

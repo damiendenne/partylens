@@ -1,12 +1,41 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read: if true;
-      allow write: if request.resource != null
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'damiendenne.nicolastual@outlook.fr' ||
+        request.auth.token.email == 'contact@partylens.fr'
+      );
+    }
+    function validMedia() {
+      return request.resource != null
         && request.resource.size > 0
         && request.resource.size < 20 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|gif)|video/(mp4|webm|quicktime)|audio/(mpeg|mp4|webm|wav|ogg)');
     }
+
+    // Les invités peuvent déposer des médias uniquement dans le dossier d'un événement.
+    match /events/{eventId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if validMedia();
+    }
+
+    // Les catalogues et cadres sont modifiables uniquement par l'administrateur.
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && validMedia();
+    }
+    match /designs/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && validMedia();
+    }
+    match /photobooth-frames/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && validMedia();
+    }
+
+    // Aucun autre chemin Firebase Storage n'est autorisé.
+    match /{allPaths=**} { allow read, write: if false; }
   }
 }
