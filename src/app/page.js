@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
+import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, Mic, QrCode, Download, Smartphone, Disc, Image as ImageIcon, UserPlus, Sliders } from 'lucide-react';
 
@@ -166,11 +167,7 @@ export default function HomePage() {
       <div className="relative z-10 w-full max-w-5xl flex flex-col items-center">
         
         {/* LOGO */}
-        <img 
-          src="/logo-partylens.png" 
-          alt="PartyLens" 
-          className="w-[420px] max-w-[90vw] h-auto mb-6 drop-shadow-md" 
-        />
+        <Logo className="mb-14" classNameLogo="w-50" classNameText="text-8xl mt-24"/>
         
         {/* SLOGAN */}
         <p className={`text-lg md:text-xl mb-10 max-w-xl text-center font-semibold leading-relaxed ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>

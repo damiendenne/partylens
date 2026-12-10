@@ -5,6 +5,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import "./lyjy-ad.css";
 import LyjyAd from "@/components/LyjyAd";
+import clsx from 'classnames';
+import {cookie} from '@/config/fonts';
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
@@ -12,7 +14,7 @@ export default function RootLayout({ children }) {
   const isSuperAdmin = pathname.startsWith("/super-admin");
 
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" className={clsx('h-full antialiased', cookie.variable)}>
       <head>
         <title>PartyLens France — Animation photo interactive pour vos événements</title>
         <meta name="description" content="PartyLens transforme vos événements en expériences interactives avec photobooth, galerie photo, livre d’or et animations live." />

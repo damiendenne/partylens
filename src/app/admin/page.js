@@ -39,6 +39,7 @@ import {
   Presentation,
   Camera
 } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 function AdminContent() {
   const router = useRouter();
@@ -398,7 +399,7 @@ function AdminContent() {
         {step === 0 && (
           <div>
             <header className="flex flex-col md:flex-row justify-between items-center mb-20 gap-6">
-              <img src="/logo-partylens.png" alt="Logo" className="w-48 h-auto drop-shadow-[0_0_20px_rgba(249,115,22,0.4)]" />
+              <Logo classNameLogo="w-48" classNameText="mt-24"/>
 
               <div className="flex flex-wrap items-center justify-end gap-4">
                 <button
