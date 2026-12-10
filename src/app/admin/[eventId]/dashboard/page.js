@@ -20,8 +20,6 @@ export default function DJDashboard() {
   const [karaokeRequests, setKaraokeRequests] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [addingRequest, setAddingRequest] = useState('');
-  const [currentVideoId, setCurrentVideoId] = useState('');
-  const [currentVideoTitle, setCurrentVideoTitle] = useState('');
   const [youtubePlaylistId, setYoutubePlaylistId] = useState('');
   const [activeTab, setActiveTab] = useState('music');
   const [darkMode, setDarkMode] = useState(() => {
@@ -127,12 +125,13 @@ export default function DJDashboard() {
       const response = await fetch('/api/integrations/add-request', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId, requestId: request.id, provider }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Ajout impossible.');
-      if (provider === 'youtube' && data.externalId) {
-        setCurrentVideoId(data.externalId);
-        setCurrentVideoTitle(request.song || 'Demande musicale');
-      }
     } catch (error) { alert(error.message); }
     setAddingRequest('');
+  };
+
+  const handleRejectRequest = async (id) => {
+    if (!confirm('Refuser cette demande ? Elle sera supprimée et ne sera pas ajoutée à la playlist.')) return;
+    await handleDeleteRequest(id);
   };
 
   const formatTime = (firebaseDate) => {
@@ -292,15 +291,6 @@ export default function DJDashboard() {
 
         <div className="w-full">
 
-          {activeTab === 'music' && currentVideoId && <section className={`mb-6 rounded-3xl p-6 backdrop-blur-xl shadow-xl ${darkMode ? 'bg-[#170c2c]/80 border border-white/10' : 'bg-[#eaeaea]/80 border border-slate-300/80'}`}>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div><h2 className={`text-base font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>LECTEUR YOUTUBE</h2><p className="mt-1 text-[11px] opacity-70">{currentVideoTitle}</p></div>
-              <button onClick={() => setCurrentVideoId('')} className={`rounded-xl border px-3 py-2 text-[10px] font-bold ${darkMode ? 'border-white/10 text-slate-300' : 'border-slate-300 text-slate-700'}`}>Fermer</button>
-            </div>
-            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
-              <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${encodeURIComponent(currentVideoId)}?autoplay=1&rel=0`} title={currentVideoTitle} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-            </div>
-          </section>}
           
           {/* SECTION DEMANDES MUSICALES */}
           {activeTab === 'music' && <div className="max-w-3xl">
@@ -327,8 +317,8 @@ export default function DJDashboard() {
                         <span className={`text-[10px] font-semibold ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>{formatTime(req.createdAt)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button disabled={addingRequest === `${req.id}-youtube`} onClick={() => handleAddRequest(req, 'youtube')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-youtube` ? '...' : 'YouTube'}</button>
-                        <button disabled={addingRequest === `${req.id}-spotify`} onClick={() => handleAddRequest(req, 'spotify')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-spotify` ? '...' : 'Spotify'}</button>
+                        <button disabled={!youtubePlaylistId || addingRequest === `${req.id}-youtube`} onClick={() => handleAddRequest(req, 'youtube')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-youtube` ? '...' : 'ACCEPTER'}</button>
+                        <button onClick={() => handleRejectRequest(req.id)} className="rounded-xl border border-red-400/40 px-3 py-2 text-[9px] font-black text-red-300 hover:bg-red-400/10">REFUSER</button>
                         <button 
                         onClick={() => handleDeleteRequest(req.id)} 
                         className={`p-2 rounded-xl transition-all border-none cursor-pointer ${
