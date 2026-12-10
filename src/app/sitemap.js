@@ -1,6 +1,6 @@
 export default function sitemap() {
   const base = 'https://www.partylens.fr';
-  const paths = ['/', '/avis', '/contact', '/legal'];
+  const paths = ['/', '/avis', '/contact', '/legal', '/cgu', '/cgv', '/mentions-legales'];
   return paths.map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),

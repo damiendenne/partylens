@@ -5,9 +5,9 @@ import { ArrowLeft, FileText, Scale, ShieldCheck, Sun, Moon } from 'lucide-react
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 
-export default function LegalPage() {
+export default function LegalPage({ initialTab = 'cgu' }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('cgu'); // 'cgu', 'cgv', ou 'mentions'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'cgu', 'cgv', ou 'mentions'
   const [darkMode, setDarkMode] = useState(true);
 
   return (
