@@ -49,9 +49,12 @@ export async function sendContractMail(email, code, env = process.env, transport
       ...message, from: "PartyLens <contact@partylens.fr>",
     });
     if (result.data?.id && !result.error) return "resend";
-    console.error("Contrat : Resend a refusé l’envoi", result.error?.name, result.error?.statusCode, result.error?.message);
+    const detail = result.error?.message || result.error?.name || "réponse invalide";
+    console.error("Contrat : Resend a refusé l’envoi", result.error?.name, result.error?.statusCode, detail);
+    return `resend_error:${detail}`;
   } catch (error) {
     console.error("Contrat : erreur Resend", error.name, error.statusCode, error.message);
+    return `resend_error:${error.message || error.name || "service indisponible"}`;
   }
   return null;
 }
