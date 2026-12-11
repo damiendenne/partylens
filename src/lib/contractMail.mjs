@@ -86,3 +86,17 @@ export async function sendContractMail(email, code, env = process.env, transport
   }
   return null;
 }
+
+export async function sendTransactionalMail({ to, subject, html, attachments = [] }, env = process.env) {
+  const brevoKey = env.BREVO_API_KEY?.trim();
+  if (brevoKey) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": brevoKey, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "PartyLens", email: "contact@partylens.fr" }, to: [{ email: to }], subject, htmlContent: html, replyTo: { email: "contact@partylens.fr" }, attachment: attachments.map(file => ({ name: file.name, content: file.content })) }),
+    });
+    if (response.ok) return "brevo";
+    console.error("Confirmation paiement Brevo", response.status, await response.text());
+  }
+  return null;
+}

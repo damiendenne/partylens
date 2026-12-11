@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { adminDb, admin } from '@/lib/firebaseAdmin';
 import { Resend } from 'resend';
+import { buildRentalInvoicePdf, buildSignedRentalContractPdf, readPublicImageData } from '@/lib/photoboothDocuments.mjs';
+import { sendTransactionalMail } from '@/lib/contractMail.mjs';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -63,7 +65,24 @@ export async function POST(req) {
           transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', depositStatus: session.metadata?.depositPaymentMethod === 'cheque' ? 'cheque_pending' : 'held', depositPaymentMethod: session.metadata?.depositPaymentMethod || 'card', stripeSessionId: session.id, paymentIntentId: session.payment_intent || '', paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'reserved', label: `Réservé — ${session.metadata?.name || 'Client'}`, reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
         });
-        if (customerEmail) await resend.emails.send({ from: 'PartyLens <contact@partylens.fr>', to: [customerEmail], subject: `Réservation photobooth confirmée — ${date}`, html: `<p>Bonjour ${session.metadata?.name || ''},</p><p>Votre paiement est confirmé et votre location photobooth est réservée pour le <strong>${date}</strong>.</p><p>Livraison : ${session.metadata?.deliveryTime || '10:00'} · Retrait le lendemain : ${session.metadata?.pickupTime || '10:00'}.</p>` }).catch((emailError) => console.error('E-mail photobooth non envoyé :', emailError));
+        if (customerEmail) {
+          try {
+            const reservation = (await reservationRef.get()).data();
+            const [logo, owner] = await Promise.all([readPublicImageData("logo-partylens.png"), readPublicImageData("signature-damien.png")]);
+            const contractPdf = buildSignedRentalContractPdf(reservation, logo, owner);
+            const invoicePdf = buildRentalInvoicePdf(reservation, `PL-${reservationId.slice(0, 8).toUpperCase()}`, new Date(), logo);
+            const attachments = [
+              { name: `Contrat-PartyLens-${date}.pdf`, content: Buffer.from(contractPdf.output("arraybuffer")).toString("base64") },
+              { name: `Facture-PartyLens-${reservationId.slice(0, 8).toUpperCase()}.pdf`, content: Buffer.from(invoicePdf.output("arraybuffer")).toString("base64") },
+            ];
+            await sendTransactionalMail({
+              to: customerEmail,
+              subject: "Merci pour votre achat - PartyLens",
+              html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#271b2b"><div style="background:#271b2b;padding:28px;text-align:center"><img src="https://www.partylens.fr/logo-partylens.png" alt="PartyLens" style="max-width:190px;background:#fff;border-radius:12px;padding:8px"></div><div style="padding:30px"><h1 style="color:#922956">Merci pour votre achat !</h1><p>Bonjour ${reservation.name},</p><p>Votre paiement est confirmé et votre location photobooth PartyLens est réservée pour le <strong>${date.split("-").reverse().join("/")}</strong>.</p><p>Livraison prévue à <strong>${reservation.deliveryTime}</strong>, retrait le lendemain à <strong>${reservation.pickupTime}</strong>.</p><p>Vous trouverez en pièces jointes votre contrat de location signé et votre facture détaillée.</p><p>Conservez précieusement ces documents. Pour toute question : <a href="mailto:contact@partylens.fr">contact@partylens.fr</a>.</p><p style="margin-top:30px">À bientôt,<br><strong>Damien Denne - PartyLens France</strong></p></div></div>`,
+              attachments,
+            });
+          } catch (emailError) { console.error('E-mail confirmation photobooth non envoyé :', emailError); }
+        }
       } catch (error) {
         console.error('Erreur réservation photobooth après paiement :', error);
         return NextResponse.json({ error: 'Réservation photobooth non finalisée' }, { status: 500 });
