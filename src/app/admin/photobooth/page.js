@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot } from "firebase/firestore";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, LogOut, MapPin, Plus, Check, X, Loader2 } from "lucide-react";
 
 const OWNER_EMAIL = "damiendenne.nicolastual@outlook.fr";
@@ -103,23 +103,26 @@ export default function PhotoboothAdminPage() {
     event.preventDefault();
     if (!manualDate) return;
     try {
-      const existing = await getDoc(doc(db, "photoboothAvailability", manualDate));
-      if (existing.exists() && existing.data()?.reservationId) {
-        setMessage("Cette date contient déjà une réservation. Elle ne peut pas être bloquée manuellement.");
-        return;
-      }
-      await setDoc(doc(db, "photoboothAvailability", manualDate), { date: manualDate, status: "reserved", label: manualLabel || "Indisponible", manual: true }, { merge: true });
+      const token = await user.getIdToken();
+      const response = await fetch("/api/photobooth-availability", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ date: manualDate, label: manualLabel || "Indisponible" }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Le blocage a échoué.");
       setMessage("Date bloquée dans l’agenda."); setManualDate("");
     } catch (error) {
       console.error(error);
-      setMessage("Le blocage a échoué. Vérifie que tu es bien connecté avec l’adresse autorisée, puis recharge la page.");
+      setMessage(error.message || "Le blocage a échoué. Recharge la page et réessaie.");
     }
   };
 
   const removeManualBlock = async (item) => {
     if (!item.manual || !window.confirm(`Libérer le ${displayDate(item.date)} ?`)) return;
-    await deleteDoc(doc(db, "photoboothAvailability", item.id));
-    setMessage("Date libérée.");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("/api/photobooth-availability", { method: "DELETE", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ date: item.date }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "La date n’a pas pu être libérée.");
+      setMessage("Date libérée.");
+    } catch (error) { setMessage(error.message); }
   };
 
   if (loading) return <main className="min-h-screen bg-[#0f071e] text-white grid place-items-center"><Loader2 className="animate-spin text-[#f0a0c0]" /></main>;
