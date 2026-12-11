@@ -25,10 +25,6 @@ export async function POST(request) {
         await ref.delete();
         return fail("Envoi du code impossible. Réessaie dans quelques instants ou contacte contact@partylens.fr.", 424);
       }
-      if (provider.startsWith("resend_error:")) {
-        await ref.delete();
-        return fail(`Resend refuse l’envoi : ${provider.slice("resend_error:".length)}`, 424);
-      }
       return Response.json({ success: true, challengeId: ref.id });
     }
     const { challengeId, code, contractName, contractApproval, contractAccepted, contractSignature } = body;

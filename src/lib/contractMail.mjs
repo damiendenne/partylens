@@ -51,10 +51,21 @@ export async function sendContractMail(email, code, env = process.env, transport
     if (result.data?.id && !result.error) return "resend";
     const detail = result.error?.message || result.error?.name || "réponse invalide";
     console.error("Contrat : Resend a refusé l’envoi", result.error?.name, result.error?.statusCode, detail);
-    return `resend_error:${detail}`;
+    console.warn("Contrat : bascule vers SMTP OVH après refus Resend", detail);
   } catch (error) {
     console.error("Contrat : erreur Resend", error.name, error.statusCode, error.message);
-    return `resend_error:${error.message || error.name || "service indisponible"}`;
+    console.warn("Contrat : bascule vers SMTP OVH après erreur Resend");
+  }
+  const first = ovhAccount(env, transport);
+  if (!first) return null;
+  for (const config of OVH_SMTP_CONFIGS) {
+    try {
+      const account = ovhAccount(env, transport, config);
+      const result = await account.client.sendMail({ ...message, from: { name: "PartyLens", address: account.user } });
+      if (result.accepted?.length) return "ovh";
+    } catch (error) {
+      console.error("Contrat : échec SMTP OVH", config.host, config.port, error.code, error.responseCode);
+    }
   }
   return null;
 }
