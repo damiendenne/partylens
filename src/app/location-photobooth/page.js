@@ -41,7 +41,7 @@ export default function LocationPhotoboothPage() {
   const [authMode, setAuthMode] = useState("login");
   const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
   const [authLoading, setAuthLoading] = useState(false);
-  const setStep = (value) => setRawStep(value === 2 && !account ? 1.5 : value);
+  const setStep = (value) => setRawStep(value === 2 ? 1.5 : value);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
