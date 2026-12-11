@@ -19,7 +19,11 @@ export async function POST(request) {
   if (!isAdminUser(user)) return unauthorized();
 
   try {
-    const { reservationId, status } = await request.json();
+    const { reservationId, status, paymentStatus } = await request.json();
+    if (reservationId && ["paid", "unpaid"].includes(paymentStatus)) {
+      await adminDb.collection("photoboothReservations").doc(reservationId).update({ paymentStatus, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      return NextResponse.json({ success: true, paymentStatus });
+    }
     if (!reservationId || !["confirmed", "cancelled"].includes(status)) {
       return NextResponse.json({ error: "Action invalide." }, { status: 400 });
     }
