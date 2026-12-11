@@ -49,6 +49,28 @@ export async function POST(req) {
 
     console.log(`💰 Paiement reçu (Type: ${purchaseType}) pour l'utilisateur : ${userId}`);
 
+    if (purchaseType === 'photobooth_rental') {
+      try {
+        const reservationId = session.metadata?.reservationId;
+        const date = session.metadata?.date;
+        const reservationRef = adminDb.collection('photoboothReservations').doc(reservationId);
+        const availabilityRef = adminDb.collection('photoboothAvailability').doc(date);
+        await adminDb.runTransaction(async (transaction) => {
+          const reservationSnap = await transaction.get(reservationRef);
+          const availabilitySnap = await transaction.get(availabilityRef);
+          if (!reservationSnap.exists) throw new Error('Réservation photobooth introuvable.');
+          if (availabilitySnap.exists && availabilitySnap.data()?.reservationId !== reservationId) throw new Error('La date photobooth est déjà utilisée.');
+          transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', stripeSessionId: session.id, paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+          transaction.set(availabilityRef, { date, status: 'reserved', label: `Réservé — ${session.metadata?.name || 'Client'}`, reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        });
+        if (customerEmail) await resend.emails.send({ from: 'PartyLens <contact@partylens.fr>', to: [customerEmail], subject: `Réservation photobooth confirmée — ${date}`, html: `<p>Bonjour ${session.metadata?.name || ''},</p><p>Votre paiement est confirmé et votre location photobooth est réservée pour le <strong>${date}</strong>.</p><p>Livraison : ${session.metadata?.deliveryTime || '10:00'} · Retrait le lendemain : ${session.metadata?.pickupTime || '10:00'}.</p>` }).catch((emailError) => console.error('E-mail photobooth non envoyé :', emailError));
+      } catch (error) {
+        console.error('Erreur réservation photobooth après paiement :', error);
+        return NextResponse.json({ error: 'Réservation photobooth non finalisée' }, { status: 500 });
+      }
+      return NextResponse.json({ received: true });
+    }
+
     if (!userId) {
       return NextResponse.json({ error: "Pas d'ID utilisateur" }, { status: 400 });
     }
@@ -152,6 +174,18 @@ export async function POST(req) {
     } catch (error) {
       console.error("❌ Erreur Firebase lors du traitement Webhook :", error);
       return NextResponse.json({ error: "Erreur base de données" }, { status: 500 });
+    }
+  }
+
+  if (event.type === 'checkout.session.expired') {
+    const session = event.data.object;
+    if (session.metadata?.purchaseType === 'photobooth_rental') {
+      const reservationId = session.metadata?.reservationId;
+      const date = session.metadata?.date;
+      await adminDb.collection('photoboothReservations').doc(reservationId).delete().catch(() => {});
+      const availabilityRef = adminDb.collection('photoboothAvailability').doc(date);
+      const availability = await availabilityRef.get();
+      if (availability.exists && availability.data()?.reservationId === reservationId) await availabilityRef.delete();
     }
   }
 

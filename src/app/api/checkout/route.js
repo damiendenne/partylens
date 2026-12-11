@@ -12,9 +12,58 @@ export async function POST(req) {
   try {
     const limited = rateLimit(req, 'checkout', 8);
     if (limited) return limited;
+    const body = await req.json();
+
+    // La location photobooth est payable sans compte PartyLens.
+    if (body.purchaseType === 'photobooth_rental') {
+      const required = ['date', 'name', 'email', 'phone', 'address'];
+      if (required.some((key) => !String(body[key] || '').trim())) {
+        return NextResponse.json({ error: 'Informations de réservation incomplètes.' }, { status: 400 });
+      }
+      const date = String(body.date);
+      const routeMinutes = Number(body.routeMinutes);
+      const printsQuantity = Number(body.printsQuantity) || 0;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(routeMinutes) || routeMinutes < 0 || routeMinutes > 90) return NextResponse.json({ error: 'Cette adresse dépasse la zone habituelle de 1 h 30.' }, { status: 400 });
+      if (!/^\d{2}:\d{2}$/.test(body.deliveryTime || '') || body.deliveryTime !== body.pickupTime) return NextResponse.json({ error: 'Les horaires de livraison et de retrait doivent être identiques.' }, { status: 400 });
+      if (printsQuantity < 0 || printsQuantity % 100 !== 0) return NextResponse.json({ error: 'Les impressions doivent être choisies par tranches de 100.' }, { status: 400 });
+      const availabilityRef = adminDb.collection('photoboothAvailability').doc(date);
+      const holdRef = adminDb.collection('photoboothReservations').doc();
+      const siteOrigin = new URL(req.url).origin;
+      const deliveryFee = Math.max(15, Math.ceil(routeMinutes / 30) * 15);
+      const totalEuros = 159 + deliveryFee + (body.projector ? 50 : 0) + printsQuantity * 0.2;
+      const total = Math.round(totalEuros * 100);
+
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        line_items: [{ price_data: { currency: 'eur', product_data: { name: `Location photobooth — ${date}` }, unit_amount: total }, quantity: 1 }],
+        payment_method_types: ['card'],
+        allow_promotion_codes: true,
+        success_url: `${siteOrigin}/location-photobooth?payment=success&date=${encodeURIComponent(date)}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteOrigin}/location-photobooth?payment=cancelled`,
+        customer_email: String(body.email).trim().toLowerCase(),
+        metadata: {
+          purchaseType: 'photobooth_rental', reservationId: holdRef.id, date,
+          name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300),
+          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), total: String(totalEuros)
+        }
+      });
+
+      try {
+        await adminDb.runTransaction(async (transaction) => {
+          const existing = await transaction.get(availabilityRef);
+          if (existing.exists && ['reserved', 'pending'].includes(existing.data()?.status)) throw new Error('Cette date vient d’être prise. Choisis une autre date.');
+          transaction.set(availabilityRef, { date, status: 'pending', label: 'Paiement en attente', reservationId: holdRef.id, paymentSessionId: session.id });
+          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+        });
+      } catch (holdError) {
+        await stripe.checkout.sessions.expire(session.id).catch(() => {});
+        throw holdError;
+      }
+      return NextResponse.json({ url: session.url });
+    }
+
     const authUser = await requireUser(req);
     if (!authUser) return unauthorized();
-    const body = await req.json();
 
     if (body.purchaseType === 'product_order') {
       const cartItems = Array.isArray(body.cartItems) ? body.cartItems : [];
