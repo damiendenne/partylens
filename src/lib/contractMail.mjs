@@ -1,7 +1,13 @@
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
-function ovhAccount(env, transport) {
+const OVH_SMTP_CONFIGS = [
+  { host: "smtp.mail.ovh.net", port: 465, secure: true },
+  { host: "ssl0.ovh.net", port: 465, secure: true },
+  { host: "smtp.mail.ovh.net", port: 587, secure: false, requireTLS: true },
+];
+
+function ovhAccount(env, transport, config = OVH_SMTP_CONFIGS[0]) {
   // The mailbox credentials are shared by IMAP and SMTP on OVH. Prefer the
   // values used by the already-working mailbox connection; only fall back to
   // the legacy SMTP pair when the IMAP pair is absent.
@@ -10,7 +16,7 @@ function ovhAccount(env, transport) {
   const pass = (env.OVH_IMAP_PASSWORD || env.OVH_SMTP_PASSWORD)?.replace(/[\r\n]+$/, "");
   if (!user || !pass || !/^[^\s@]+@partylens\.fr$/i.test(user)) return null;
   const client = transport({
-    host: "smtp.mail.ovh.net", port: 465, secure: true,
+    ...config,
     auth: { user, pass }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12000,
     disableFileAccess: true, disableUrlAccess: true,
   });
@@ -18,13 +24,18 @@ function ovhAccount(env, transport) {
 }
 
 export async function verifyContractSmtp(env = process.env, transport = nodemailer.createTransport) {
-  try {
-    const account = ovhAccount(env, transport);
-    if (!account) return "missing";
-    return await account.client.verify() ? "ok" : "unavailable";
-  } catch (error) {
-    return error.code === "EAUTH" || error.responseCode === 535 ? "auth" : "unavailable";
+  let account = ovhAccount(env, transport);
+  if (!account) return "missing";
+  let authFailure = false;
+  for (const config of OVH_SMTP_CONFIGS) {
+    try {
+      account = ovhAccount(env, transport, config);
+      if (await account.client.verify()) return "ok";
+    } catch (error) {
+      if (error.code === "EAUTH" || error.responseCode === 535) authFailure = true;
+    }
   }
+  return authFailure ? "auth" : "unavailable";
 }
 
 export async function sendContractMail(email, code, env = process.env, transport = nodemailer.createTransport, Provider = Resend) {
@@ -43,14 +54,16 @@ export async function sendContractMail(email, code, env = process.env, transport
       console.warn("Contrat : service Resend indisponible", error.name);
     }
   }
-  try {
-    const account = ovhAccount(env, transport);
-    if (!account) return null;
-    const { client, user } = account;
-    const result = await client.sendMail({ ...message, from: { name: "PartyLens", address: user } });
-    return result.accepted?.length ? "ovh" : null;
-  } catch (error) {
-    console.error("Contrat : échec SMTP OVH", error.code, error.responseCode);
-    return null;
+  const first = ovhAccount(env, transport);
+  if (!first) return null;
+  for (const config of OVH_SMTP_CONFIGS) {
+    try {
+      const account = ovhAccount(env, transport, config);
+      const result = await account.client.sendMail({ ...message, from: { name: "PartyLens", address: account.user } });
+      if (result.accepted?.length) return "ovh";
+    } catch (error) {
+      console.error("Contrat : échec SMTP OVH", config.host, config.port, error.code, error.responseCode);
+    }
   }
+  return null;
 }
