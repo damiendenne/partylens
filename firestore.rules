@@ -111,5 +111,20 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
+
+    match /photoboothAvailability/{dateId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['date', 'status', 'label'])
+        && shortText(request.resource.data.date, 10)
+        && request.resource.data.status in ['reserved', 'pending']
+        && shortText(request.resource.data.label, 120);
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['date', 'status', 'label'])
+        && shortText(request.resource.data.date, 10)
+        && request.resource.data.status in ['reserved', 'pending']
+        && shortText(request.resource.data.label, 120);
+      allow delete: if isAdmin();
+    }
   }
 }
