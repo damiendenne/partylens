@@ -203,7 +203,7 @@ function DateDetails({ date, availability, reservations, user, onClose, onMessag
           <div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => updatePayment("paid")} className="rounded-xl bg-emerald-500/90 px-3 py-2 text-xs font-black">Marquer payée</button><button disabled={busy} onClick={() => updatePayment("unpaid")} className="rounded-xl border border-amber-300/40 px-3 py-2 text-xs font-black text-amber-100">Marquer non payée</button></div>
         </div>
         <div className="rounded-2xl border border-[#f0a0c0]/30 bg-[#f0a0c0]/10 p-4">
-          <p><strong className="text-white">Caution :</strong> 300 € · <span className={reservation.depositStatus === "refunded" ? "text-emerald-300" : "text-amber-200"}>{reservation.depositStatus === "refunded" ? "Remboursée" : reservation.depositStatus === "held" ? "À rembourser" : "En attente"}</span></p>
+          <p><strong className="text-white">Caution :</strong> 300 € · <span className={reservation.depositStatus === "refunded" ? "text-emerald-300" : "text-amber-200"}>{reservation.depositStatus === "refunded" ? "Remboursée" : reservation.depositStatus === "held" ? "À rembourser" : reservation.depositStatus === "cheque_pending" ? "Chèque à recevoir à la livraison" : "En attente"}</span></p>
           <p className="mt-2 text-xs leading-5 text-white/60">Remboursement sous 14 jours maximum si rien n’est à déclarer. En cas de casse, jusqu’à 1 mois maximum le temps de chiffrer la réparation.</p>
           {reservation.depositStatus === "held" && <button disabled={busy} onClick={refundDeposit} className="mt-3 rounded-xl bg-[#D080A0] px-3 py-2 text-xs font-black disabled:opacity-50">Rembourser la caution</button>}
         </div>

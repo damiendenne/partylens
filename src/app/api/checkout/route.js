@@ -23,6 +23,7 @@ export async function POST(req) {
       const date = String(body.date);
       const routeMinutes = Number(body.routeMinutes);
       const printsQuantity = Number(body.printsQuantity) || 0;
+      const depositPaymentMethod = ['card', 'cheque'].includes(body.depositPaymentMethod) ? body.depositPaymentMethod : 'card';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(routeMinutes) || routeMinutes < 0 || routeMinutes > 90) return NextResponse.json({ error: 'Cette adresse dépasse la zone habituelle de 1 h 30.' }, { status: 400 });
       if (!/^\d{2}:\d{2}$/.test(body.deliveryTime || '') || body.deliveryTime !== body.pickupTime) return NextResponse.json({ error: 'Les horaires de livraison et de retrait doivent être identiques.' }, { status: 400 });
       if (printsQuantity < 0 || printsQuantity % 100 !== 0) return NextResponse.json({ error: 'Les impressions doivent être choisies par tranches de 100.' }, { status: 400 });
@@ -32,7 +33,7 @@ export async function POST(req) {
       const deliveryFee = Math.max(15, Math.ceil(routeMinutes / 30) * 15);
       const depositAmount = 300;
       const rentalTotalEuros = 159 + deliveryFee + (body.projector ? 50 : 0) + printsQuantity * 0.2;
-      const totalEuros = rentalTotalEuros + depositAmount;
+      const totalEuros = rentalTotalEuros + (depositPaymentMethod === 'card' ? depositAmount : 0);
       const total = Math.round(totalEuros * 100);
 
       const session = await stripe.checkout.sessions.create({
@@ -46,7 +47,7 @@ export async function POST(req) {
         metadata: {
           purchaseType: 'photobooth_rental', reservationId: holdRef.id, date,
           name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300),
-          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), total: String(totalEuros)
+          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), depositPaymentMethod, total: String(totalEuros)
         }
       });
 
@@ -55,7 +56,7 @@ export async function POST(req) {
           const existing = await transaction.get(availabilityRef);
           if (existing.exists && ['reserved', 'pending'].includes(existing.data()?.status)) throw new Error('Cette date vient d’être prise. Choisis une autre date.');
           transaction.set(availabilityRef, { date, status: 'pending', label: 'Paiement en attente', reservationId: holdRef.id, paymentSessionId: session.id });
-          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositStatus: 'pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositPaymentMethod, depositStatus: depositPaymentMethod === 'card' ? 'pending' : 'cheque_pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp() });
         });
       } catch (holdError) {
         await stripe.checkout.sessions.expire(session.id).catch(() => {});
