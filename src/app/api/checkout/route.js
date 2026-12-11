@@ -30,7 +30,9 @@ export async function POST(req) {
       const holdRef = adminDb.collection('photoboothReservations').doc();
       const siteOrigin = new URL(req.url).origin;
       const deliveryFee = Math.max(15, Math.ceil(routeMinutes / 30) * 15);
-      const totalEuros = 159 + deliveryFee + (body.projector ? 50 : 0) + printsQuantity * 0.2;
+      const depositAmount = 300;
+      const rentalTotalEuros = 159 + deliveryFee + (body.projector ? 50 : 0) + printsQuantity * 0.2;
+      const totalEuros = rentalTotalEuros + depositAmount;
       const total = Math.round(totalEuros * 100);
 
       const session = await stripe.checkout.sessions.create({
@@ -44,7 +46,7 @@ export async function POST(req) {
         metadata: {
           purchaseType: 'photobooth_rental', reservationId: holdRef.id, date,
           name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300),
-          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), total: String(totalEuros)
+          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), total: String(totalEuros)
         }
       });
 
@@ -53,7 +55,7 @@ export async function POST(req) {
           const existing = await transaction.get(availabilityRef);
           if (existing.exists && ['reserved', 'pending'].includes(existing.data()?.status)) throw new Error('Cette date vient d’être prise. Choisis une autre date.');
           transaction.set(availabilityRef, { date, status: 'pending', label: 'Paiement en attente', reservationId: holdRef.id, paymentSessionId: session.id });
-          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositStatus: 'pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp() });
         });
       } catch (holdError) {
         await stripe.checkout.sessions.expire(session.id).catch(() => {});

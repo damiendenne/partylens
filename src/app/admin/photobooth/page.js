@@ -160,23 +160,55 @@ function DateDetails({ date, availability, reservations, user, onClose, onMessag
   const [busy, setBusy] = useState(false);
   const reservation = reservations.find((item) => ["pending", "confirmed"].includes(item.status));
 
-  const updatePayment = async (paymentStatus) => {
+  const postReservationAction = async (body, successMessage) => {
     if (!reservation) return;
     setBusy(true);
     try {
       const token = await user.getIdToken();
-      const response = await fetch("/api/photobooth-reservation/status", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reservationId: reservation.id, paymentStatus }) });
+      const response = await fetch("/api/photobooth-reservation/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reservationId: reservation.id, ...body })
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Erreur");
-      onMessage(paymentStatus === "paid" ? "Réservation marquée comme payée." : "Réservation marquée comme non payée.");
-    } catch (error) { onMessage(error.message); }
-    finally { setBusy(false); }
+      onMessage(successMessage);
+    } catch (error) {
+      onMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updatePayment = (paymentStatus) => postReservationAction({ paymentStatus }, paymentStatus === "paid" ? "Réservation marquée comme payée." : "Réservation marquée comme non payée.");
+  const refundDeposit = () => {
+    if (window.confirm("Confirmer le remboursement de la caution de 300 € ?")) {
+      postReservationAction({ depositAction: "refund" }, "Caution remboursée.");
+    }
   };
 
   return <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={onClose}>
     <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#f0a0c0]/40 bg-[#170c2c] p-5 shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
       <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-widest text-[#f0a0c0]">Détails de la date</p><h2 className="mt-2 text-2xl font-black capitalize">{displayDate(date)}</h2></div><button onClick={onClose} className="rounded-xl border border-white/15 px-3 py-2 text-xl">×</button></div>
-      {reservation ? <div className="mt-6 grid gap-3 text-sm text-white/75"><p><strong className="text-white">Client :</strong> {reservation.name}</p><p><strong className="text-white">E-mail :</strong> <a className="text-[#ffd4e4]" href={`mailto:${reservation.email}`}>{reservation.email}</a></p><p><strong className="text-white">Téléphone :</strong> <a className="text-[#ffd4e4]" href={`tel:${reservation.phone}`}>{reservation.phone}</a></p><p><strong className="text-white">Adresse de livraison :</strong> {reservation.address}</p><p><strong className="text-white">Livraison :</strong> {reservation.deliveryTime || "10:00"} · <strong className="text-white">Retrait J+1 :</strong> {reservation.pickupTime || reservation.deliveryTime || "10:00"}</p><p><strong className="text-white">Trajet :</strong> {duration(reservation.routeMinutes)} · frais de livraison/installation : {reservation.deliveryFee || 15} €</p><p><strong className="text-white">État :</strong> {reservation.status === "confirmed" ? "Confirmée" : "En attente"}</p><div className="rounded-2xl border border-white/10 bg-[#0f071e] p-4"><strong className="text-white">Paiement :</strong> <span className={reservation.paymentStatus === "paid" ? "text-emerald-300" : "text-amber-200"}>{reservation.paymentStatus === "paid" ? "Payé" : "Non payé"}</span><div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => updatePayment("paid")} className="rounded-xl bg-emerald-500/90 px-3 py-2 text-xs font-black">Marquer payée</button><button disabled={busy} onClick={() => updatePayment("unpaid")} className="rounded-xl border border-amber-300/40 px-3 py-2 text-xs font-black text-amber-100">Marquer non payée</button></div></div><button disabled={busy} onClick={() => { if (window.confirm("Annuler cette réservation et libérer la date ?")) onCancelReservation(reservation, "cancelled"); }} className="rounded-xl border border-red-300/40 px-3 py-3 text-xs font-black text-red-200">Annuler la réservation et libérer la date</button></div> : <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-5 text-sm text-white/60">{availability?.manual ? <>{`Date bloquée manuellement : ${availability.label || "Indisponible"}.`}<button onClick={() => { if (window.confirm("Débloquer cette date ?")) { onUnblock(availability); onClose(); } }} className="mt-4 block rounded-xl border border-[#f0a0c0]/40 px-3 py-2 text-xs font-black text-[#ffd4e4]">Débloquer la date</button></> : "Aucune demande de location pour cette date."}</div>}
+      {reservation ? <div className="mt-6 grid gap-3 text-sm text-white/75">
+        <p><strong className="text-white">Client :</strong> {reservation.name}</p>
+        <p><strong className="text-white">E-mail :</strong> <a className="text-[#ffd4e4]" href={`mailto:${reservation.email}`}>{reservation.email}</a></p>
+        <p><strong className="text-white">Téléphone :</strong> <a className="text-[#ffd4e4]" href={`tel:${reservation.phone}`}>{reservation.phone}</a></p>
+        <p><strong className="text-white">Adresse de livraison :</strong> {reservation.address}</p>
+        <p><strong className="text-white">Livraison :</strong> {reservation.deliveryTime || "10:00"} · <strong className="text-white">Retrait J+1 :</strong> {reservation.pickupTime || reservation.deliveryTime || "10:00"}</p>
+        <p><strong className="text-white">Trajet :</strong> {duration(reservation.routeMinutes)} · frais de livraison/installation : {reservation.deliveryFee || 15} €</p>
+        <p><strong className="text-white">État :</strong> {reservation.status === "confirmed" ? "Confirmée" : "En attente"}</p>
+        <div className="rounded-2xl border border-white/10 bg-[#0f071e] p-4">
+          <strong className="text-white">Paiement :</strong> <span className={reservation.paymentStatus === "paid" ? "text-emerald-300" : "text-amber-200"}>{reservation.paymentStatus === "paid" ? "Payé" : "Non payé"}</span>
+          <div className="mt-3 flex flex-wrap gap-2"><button disabled={busy} onClick={() => updatePayment("paid")} className="rounded-xl bg-emerald-500/90 px-3 py-2 text-xs font-black">Marquer payée</button><button disabled={busy} onClick={() => updatePayment("unpaid")} className="rounded-xl border border-amber-300/40 px-3 py-2 text-xs font-black text-amber-100">Marquer non payée</button></div>
+        </div>
+        <div className="rounded-2xl border border-[#f0a0c0]/30 bg-[#f0a0c0]/10 p-4">
+          <p><strong className="text-white">Caution :</strong> 300 € · <span className={reservation.depositStatus === "refunded" ? "text-emerald-300" : "text-amber-200"}>{reservation.depositStatus === "refunded" ? "Remboursée" : reservation.depositStatus === "held" ? "À rembourser" : "En attente"}</span></p>
+          <p className="mt-2 text-xs leading-5 text-white/60">Remboursement sous 14 jours maximum si rien n’est à déclarer. En cas de casse, jusqu’à 1 mois maximum le temps de chiffrer la réparation.</p>
+          {reservation.depositStatus === "held" && <button disabled={busy} onClick={refundDeposit} className="mt-3 rounded-xl bg-[#D080A0] px-3 py-2 text-xs font-black disabled:opacity-50">Rembourser la caution</button>}
+        </div>
+        <button disabled={busy} onClick={() => { if (window.confirm("Annuler cette réservation et libérer la date ?")) onCancelReservation(reservation, "cancelled"); }} className="rounded-xl border border-red-300/40 px-3 py-3 text-xs font-black text-red-200">Annuler la réservation et libérer la date</button>
+      </div> : <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-5 text-sm text-white/60">{availability?.manual ? <>{`Date bloquée manuellement : ${availability.label || "Indisponible"}.`}<button onClick={() => { if (window.confirm("Débloquer cette date ?")) { onUnblock(availability); onClose(); } }} className="mt-4 block rounded-xl border border-[#f0a0c0]/40 px-3 py-2 text-xs font-black text-[#ffd4e4]">Débloquer la date</button></> : "Aucune demande de location pour cette date."}</div>}
       <p className="mt-6 text-xs text-white/40">Clique sur une autre date pour afficher sa fiche.</p>
     </div>
   </div>;

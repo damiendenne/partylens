@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import Stripe from "stripe";
 import { Resend } from "resend";
 import { admin, adminDb } from "@/lib/firebaseAdmin";
 import { isAdminUser, requireUser, unauthorized } from "@/lib/apiAuth";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 function safe(value) {
   return String(value || "")
@@ -19,7 +21,18 @@ export async function POST(request) {
   if (!isAdminUser(user)) return unauthorized();
 
   try {
-    const { reservationId, status, paymentStatus } = await request.json();
+    const { reservationId, status, paymentStatus, depositAction } = await request.json();
+    if (reservationId && depositAction === "refund") {
+      const reservationRef = adminDb.collection("photoboothReservations").doc(reservationId);
+      const reservationSnap = await reservationRef.get();
+      if (!reservationSnap.exists) return NextResponse.json({ error: "Réservation introuvable." }, { status: 404 });
+      const reservation = reservationSnap.data();
+      if (!reservation.paymentIntentId) return NextResponse.json({ error: "Aucun paiement Stripe associé." }, { status: 400 });
+      if (reservation.depositStatus === "refunded") return NextResponse.json({ success: true, depositStatus: "refunded" });
+      await stripe.refunds.create({ payment_intent: reservation.paymentIntentId, amount: Math.round(Number(reservation.depositAmount || 300) * 100), reason: "requested_by_customer" });
+      await reservationRef.update({ depositStatus: "refunded", depositRefundedAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      return NextResponse.json({ success: true, depositStatus: "refunded" });
+    }
     if (reservationId && ["paid", "unpaid"].includes(paymentStatus)) {
       await adminDb.collection("photoboothReservations").doc(reservationId).update({ paymentStatus, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
       return NextResponse.json({ success: true, paymentStatus });

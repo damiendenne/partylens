@@ -47,7 +47,7 @@ export default function LocationPhotoboothPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") === "success") {
       if (params.get("date")) setSelectedDate(params.get("date"));
-      setStep(4);
+      setRawStep(4);
       setMessage("");
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (params.get("payment") === "cancelled") {
@@ -79,7 +79,9 @@ export default function LocationPhotoboothPage() {
   const days = calendarDays(month);
   const deliveryFee = route?.minutes ? Math.max(15, Math.ceil(route.minutes / 30) * 15) : 0;
   const printsFee = Number(form.printsQuantity || 0) * 0.2;
-  const total = RENTAL_PRICE + deliveryFee + (form.projector ? 50 : 0) + printsFee;
+  const rentalTotal = RENTAL_PRICE + deliveryFee + (form.projector ? 50 : 0) + printsFee;
+  const caution = 300;
+  const total = rentalTotal + caution;
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
   const handleAccount = async (event) => {
     event.preventDefault();
@@ -131,7 +133,7 @@ export default function LocationPhotoboothPage() {
     window.location.href = `mailto:contact@partylens.fr?subject=${subject}&body=${body}`;
   };
 
-  const priceCards = [["Frais de trajet 0 à 30 min", "+15 €"], ["Frais de trajet 31 à 60 min", "+30 €"], ["Frais de trajet 61 à 90 min", "+45 €"]];
+  const priceCards = [["Frais de trajet 0 à 30 min", "+15 €"], ["Frais de trajet 31 à 60 min", "+30 €"], ["Frais de trajet 61 à 90 min", "+45 €"], ["Caution remboursable (14 j / 1 mois si casse)", "300 €"]];
   const timeOptions = Array.from({ length: 28 }, (_, index) => `${String(8 + Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`);
 
   return <main className="min-h-screen bg-[#0f071e] text-white">
