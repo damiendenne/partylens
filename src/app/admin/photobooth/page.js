@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { auth, db } from "@/lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, LogOut, MapPin, Plus, Check, X, Loader2 } from "lucide-react";
+
+const OWNER_EMAIL = "damiendenne.nicolastual@outlook.fr";
+const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+function dateId(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function displayDate(value) {
+  return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T12:00:00`));
+}
+
+function duration(minutes) {
+  const value = Number(minutes);
+  if (!Number.isFinite(value)) return "—";
+  const h = Math.floor(value / 60);
+  const m = value % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+}
+
+function calendarFile(reservation) {
+  const start = `${reservation.date.replaceAll("-", "")}T${(reservation.deliveryTime || "10:00").replace(":", "")}00`;
+  const next = new Date(`${reservation.date}T${reservation.deliveryTime || "10:00"}:00`);
+  next.setDate(next.getDate() + 1);
+  const end = `${dateId(next).replaceAll("-", "")}T${(reservation.pickupTime || reservation.deliveryTime || "10:00").replace(":", "")}00`;
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PartyLens//Photobooth//FR", "BEGIN:VEVENT",
+    `UID:partylens-${reservation.id}@partylens.fr`, `DTSTART:${start}`, `DTEND:${end}`,
+    `SUMMARY:Photobooth PartyLens — ${reservation.name || "Réservation"}`,
+    `LOCATION:${String(reservation.address || "").replaceAll("\n", " ")}`,
+    `DESCRIPTION:Livraison et installation du photobooth. Retrait le lendemain à ${reservation.pickupTime || reservation.deliveryTime || "10:00"}.`,
+    "END:VEVENT", "END:VCALENDAR"
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `partylens-${reservation.date}.ics`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function PhotoboothAdminPage() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [availability, setAvailability] = useState([]);
+  const [reservations, setReservations] = useState([]);
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
+  const [manualDate, setManualDate] = useState("");
+  const [manualLabel, setManualLabel] = useState("Indisponible");
+
+  useEffect(() => onAuthStateChanged(auth, (current) => {
+    if (!current) router.replace("/login");
+    else if (current.email?.toLowerCase() !== OWNER_EMAIL) router.replace("/admin");
+    else { setUser(current); setLoading(false); }
+  }), [router]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    const unavailability = onSnapshot(collection(db, "photoboothAvailability"), (snap) => setAvailability(snap.docs.map((item) => ({ id: item.id, ...item.data() }))));
+    const unreservations = onSnapshot(collection(db, "photoboothReservations"), (snap) => setReservations(snap.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => String(a.date).localeCompare(String(b.date)))));
+    return () => { unavailability(); unreservations(); };
+  }, [user]);
+
+  const pending = reservations.filter((item) => item.status === "pending");
+  const confirmed = reservations.filter((item) => item.status === "confirmed");
+  const calendarDays = useMemo(() => {
+    const first = new Date(month.getFullYear(), month.getMonth(), 1);
+    const offset = (first.getDay() + 6) % 7;
+    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    return Array.from({ length: Math.ceil((offset + count) / 7) * 7 }, (_, index) => {
+      const day = index - offset + 1;
+      return day < 1 || day > count ? null : new Date(month.getFullYear(), month.getMonth(), day);
+    });
+  }, [month]);
+
+  const statusFor = (id) => availability.find((item) => item.id === id);
+  const processReservation = async (reservation, status) => {
+    setBusy(reservation.id);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("/api/photobooth-reservation/status", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reservationId: reservation.id, status }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Erreur");
+      setMessage(status === "confirmed" ? "Réservation confirmée et ajoutée à l’agenda." : "Demande refusée et date libérée.");
+    } catch (error) { setMessage(error.message); }
+    finally { setBusy(""); }
+  };
+
+  const addManualBlock = async (event) => {
+    event.preventDefault();
+    if (!manualDate) return;
+    await setDoc(doc(db, "photoboothAvailability", manualDate), { date: manualDate, status: "reserved", label: manualLabel || "Indisponible", manual: true });
+    setMessage("Date bloquée dans l’agenda."); setManualDate("");
+  };
+
+  const removeManualBlock = async (item) => {
+    if (!item.manual || !window.confirm(`Libérer le ${displayDate(item.date)} ?`)) return;
+    await deleteDoc(doc(db, "photoboothAvailability", item.id));
+    setMessage("Date libérée.");
+  };
+
+  if (loading) return <main className="min-h-screen bg-[#0f071e] text-white grid place-items-center"><Loader2 className="animate-spin text-[#f0a0c0]" /></main>;
+
+  return <main className="min-h-screen bg-[#0f071e] text-white px-4 py-5 sm:px-8 lg:px-12">
+    <div className="mx-auto max-w-7xl">
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-xs font-black uppercase tracking-[0.3em] text-[#f0a0c0]">PartyLens · espace privé</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Agenda photobooth</h1><p className="mt-1 text-sm text-white/60">Demandes, réservations et organisation de tes livraisons.</p></div>
+        <div className="flex gap-2"><button onClick={() => router.push("/admin")} className="rounded-xl border border-white/15 px-4 py-3 text-xs font-bold">Mon espace</button><button onClick={() => signOut(auth)} className="flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-xs font-bold"><LogOut size={15} /> Déconnexion</button></div>
+      </header>
+      {message && <div className="mb-5 rounded-2xl border border-[#f0a0c0]/40 bg-[#f0a0c0]/10 px-4 py-3 text-sm text-[#ffd4e4]">{message}<button className="float-right" onClick={() => setMessage("")}>×</button></div>}
+      <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+        <section className="rounded-3xl border border-white/10 bg-[#170c2c] p-4 sm:p-6">
+          <div className="mb-5 flex items-center justify-between"><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded-xl border border-white/10 p-2"><ChevronLeft size={18} /></button><h2 className="text-xl font-black capitalize">{new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(month)}</h2><button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded-xl border border-white/10 p-2"><ChevronRight size={18} /></button></div>
+          <div className="grid grid-cols-7 gap-1.5 text-center">{WEEKDAYS.map((day) => <div key={day} className="pb-2 text-[11px] font-black uppercase text-white/45">{day}</div>)}{calendarDays.map((day, index) => { const id = day && dateId(day); const state = id && statusFor(id); const reservation = id && reservations.find((item) => item.date === id && ["pending", "confirmed"].includes(item.status)); return <div key={index} className={`min-h-20 rounded-xl border p-2 text-left ${day ? "border-white/10 bg-[#0f071e]" : "border-transparent bg-transparent"} ${state?.status === "reserved" ? "border-[#f0a0c0]/60" : state?.status === "pending" ? "border-amber-300/60" : ""}`}>{day && <><div className="flex items-center justify-between"><span className="text-sm font-black">{day.getDate()}</span>{state && <span className={`h-2 w-2 rounded-full ${state.status === "pending" ? "bg-amber-300" : "bg-[#f0a0c0]"}`} />}</div>{reservation && <p className="mt-2 line-clamp-3 text-[10px] leading-4 text-white/65">{reservation.status === "pending" ? "En attente" : "Confirmée"}<br />{reservation.deliveryTime || "10:00"}<br />{reservation.name}</p>}{state?.manual && <button onClick={() => removeManualBlock(state)} className="mt-2 text-[10px] text-[#f0a0c0]">Libérer</button>}</>}</div>})}</div>
+          <div className="mt-4 flex flex-wrap gap-4 text-xs text-white/60"><span><i className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#f0a0c0]" />Réservé</span><span><i className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-amber-300" />En attente</span><span><i className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-white/30" />Libre</span></div>
+        </section>
+        <section className="rounded-3xl border border-white/10 bg-[#170c2c] p-5"><div className="flex items-center gap-3"><CalendarDays className="text-[#f0a0c0]" /><div><h2 className="font-black">Bloquer une date</h2><p className="text-xs text-white/55">Pour tes indisponibilités personnelles.</p></div></div><form onSubmit={addManualBlock} className="mt-5 grid gap-3"><input required type="date" value={manualDate} onChange={(event) => setManualDate(event.target.value)} className="rounded-xl border border-white/10 bg-[#0f071e] px-4 py-3 text-white" /><input value={manualLabel} onChange={(event) => setManualLabel(event.target.value)} placeholder="Motif" className="rounded-xl border border-white/10 bg-[#0f071e] px-4 py-3 text-white placeholder:text-white/35" /><button className="flex items-center justify-center gap-2 rounded-xl bg-[#D080A0] px-4 py-3 text-sm font-black"><Plus size={16} /> Bloquer la date</button></form></section>
+      </div>
+      <section className="mt-6 rounded-3xl border border-white/10 bg-[#170c2c] p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="text-xl font-black">Demandes à traiter</h2><p className="text-sm text-white/55">Tu gardes le contrôle : rien n’est confirmé automatiquement.</p></div><span className="rounded-full bg-amber-300/15 px-3 py-1 text-xs font-black text-amber-200">{pending.length} en attente</span></div>{pending.length === 0 ? <p className="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/50">Aucune demande en attente.</p> : <div className="grid gap-4">{pending.map((item) => <ReservationCard key={item.id} item={item} busy={busy === item.id} onAction={processReservation} />)}</div>}</section>
+      <section className="mt-6 rounded-3xl border border-white/10 bg-[#170c2c] p-5 sm:p-6"><h2 className="mb-4 text-xl font-black">Réservations confirmées</h2>{confirmed.length === 0 ? <p className="text-sm text-white/50">Ton agenda confirmé est vide.</p> : <div className="grid gap-3">{confirmed.map((item) => <div key={item.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#0f071e] p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black capitalize">{displayDate(item.date)}</p><p className="mt-1 text-sm text-white/65">{item.name} · livraison {item.deliveryTime || "10:00"}, retrait J+1 {item.pickupTime || item.deliveryTime || "10:00"}</p></div><button onClick={() => calendarFile(item)} className="flex items-center justify-center gap-2 rounded-xl border border-[#f0a0c0]/50 px-3 py-2 text-xs font-bold text-[#ffd4e4]"><Download size={15} /> Ajouter à mon calendrier</button></div>)}</div>}</section>
+    </div>
+  </main>;
+}
+
+function ReservationCard({ item, busy, onAction }) {
+  return <article className="rounded-2xl border border-amber-300/25 bg-[#0f071e] p-4"><div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"><div><p className="text-lg font-black capitalize">{displayDate(item.date)}</p><div className="mt-3 grid gap-2 text-sm text-white/70 sm:grid-cols-2"><p><Clock3 className="mr-2 inline text-[#f0a0c0]" size={15} />Livraison {item.deliveryTime || "10:00"} · retrait J+1 {item.pickupTime || item.deliveryTime || "10:00"}</p><p><MapPin className="mr-2 inline text-[#f0a0c0]" size={15} />{item.address}</p><p>Client : <strong className="text-white">{item.name}</strong></p><p>Contact : {item.phone} · {item.email}</p><p>Trajet : {duration(item.routeMinutes)} · frais : {item.deliveryFee || 15} €</p><p>Options : {item.projector ? "Vidéoprojecteur" : "Sans vidéoprojecteur"}{item.printsQuantity ? ` · ${item.printsQuantity} impressions` : ""}</p></div></div><div className="flex shrink-0 gap-2"><button disabled={busy} onClick={() => onAction(item, "confirmed")} className="flex items-center gap-1 rounded-xl bg-emerald-500/90 px-3 py-2 text-xs font-black text-white disabled:opacity-50"><Check size={15} /> Accepter</button><button disabled={busy} onClick={() => onAction(item, "cancelled")} className="flex items-center gap-1 rounded-xl border border-red-300/40 px-3 py-2 text-xs font-black text-red-200 disabled:opacity-50"><X size={15} /> Refuser</button></div></div></article>;
+}
