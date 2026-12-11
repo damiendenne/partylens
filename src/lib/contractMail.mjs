@@ -2,13 +2,12 @@ import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 function ovhAccount(env, transport) {
-  // Use the dedicated SMTP pair only when both values are present. This
-  // prevents a stale half-configured SMTP secret from overriding the current
-  // OVH_IMAP_USER / OVH_IMAP_PASSWORD credentials.
-  const dedicated = Boolean(env.OVH_SMTP_USER && env.OVH_SMTP_PASSWORD);
-  const user = (dedicated ? env.OVH_SMTP_USER : env.OVH_IMAP_USER)?.trim();
+  // The mailbox credentials are shared by IMAP and SMTP on OVH. Prefer the
+  // values used by the already-working mailbox connection; only fall back to
+  // the legacy SMTP pair when the IMAP pair is absent.
+  const user = (env.OVH_IMAP_USER || env.OVH_SMTP_USER)?.trim();
   // Retirer les retours à la ligne du copier-coller sans modifier les espaces du mot de passe.
-  const pass = (dedicated ? env.OVH_SMTP_PASSWORD : env.OVH_IMAP_PASSWORD)?.replace(/[\r\n]+$/, "");
+  const pass = (env.OVH_IMAP_PASSWORD || env.OVH_SMTP_PASSWORD)?.replace(/[\r\n]+$/, "");
   if (!user || !pass || !/^[^\s@]+@partylens\.fr$/i.test(user)) return null;
   const client = transport({
     host: "smtp.mail.ovh.net", port: 465, secure: true,
