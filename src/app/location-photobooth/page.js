@@ -115,7 +115,7 @@ export default function LocationPhotoboothPage() {
     setLoadingRoute(true);
     try {
       const response = await fetch("/api/photobooth-distance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: form.address.trim() }) });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({ error: `Réponse inattendue du serveur (${response.status}). Vérifie le déploiement de l’API.` }));
       if (!response.ok) throw new Error(data.error || "Impossible de calculer le trajet.");
       setRoute(data);
     } catch (error) { setRoute(null); setMessage(error.message); }
@@ -134,7 +134,7 @@ export default function LocationPhotoboothPage() {
     setContract((current) => ({ ...current, loading: true })); setMessage("");
     try {
       const response = await fetch("/api/photobooth-contract-code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send", email: form.email }) });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({ error: `Réponse inattendue du serveur (${response.status}). Vérifie le déploiement de l’API.` }));
       if (!response.ok) throw new Error(data.error || "Impossible d’envoyer le code.");
       setContract((current) => ({ ...current, challengeId: data.challengeId, codeSent: true }));
       setMessage("Le code de validation a été envoyé par e-mail.");
@@ -146,7 +146,7 @@ export default function LocationPhotoboothPage() {
     setContract((current) => ({ ...current, loading: true })); setMessage("");
     try {
       const response = await fetch("/api/photobooth-contract-code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verify", email: form.email, challengeId: contract.challengeId, code: contract.code }) });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({ error: `Réponse inattendue du serveur (${response.status}). Vérifie le déploiement de l’API.` }));
       if (!response.ok) throw new Error(data.error || "Code incorrect.");
       setContract((current) => ({ ...current, token: data.contractToken, ip: data.ipAddress }));
       setMessage("Contrat validé par code e-mail.");
@@ -192,7 +192,7 @@ export default function LocationPhotoboothPage() {
     setSending(true); setMessage("");
     try {
       const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ purchaseType: "photobooth_rental", date: selectedDate, ...form, routeMinutes: route.minutes, distanceMeters: route.distanceMeters, deliveryFee, total, contractToken: contract.token, contractName: contract.typedName, contractApproval: contract.approvalText, contractIp: contract.ip, contractAccepted: true, contractSignature: signatureCanvas.current.toDataURL("image/png") }) });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({ error: `Réponse inattendue du serveur (${response.status}). Vérifie le déploiement de l’API.` }));
       if (!response.ok) throw new Error(data.error || "La page de paiement n’a pas pu être ouverte.");
       setStep(6); window.location.href = data.url;
     } catch (error) { setMessage(error.message); }
