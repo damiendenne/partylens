@@ -101,7 +101,7 @@ export default function LocationPhotoboothPage() {
     } finally { setAuthLoading(false); }
   };
 
-  const chooseDate = (key) => { setSelectedDate(key); setMessage(""); setStep(4); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const chooseDate = (key) => { setSelectedDate(key); setMessage(""); setStep(3); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const calculateRoute = async (event) => {
     event.preventDefault();
