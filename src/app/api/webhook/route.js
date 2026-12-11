@@ -30,8 +30,9 @@ export async function POST(req) {
     const session = event.data.object;
     const eventMarker = adminDb.collection('stripeWebhookEvents').doc(event.id);
     const marker = await eventMarker.get();
-    if (marker.exists) return NextResponse.json({ received: true, duplicate: true });
-    await eventMarker.create({ type: event.type, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    const isPhotoboothPayment = session.metadata?.purchaseType === 'photobooth_rental';
+    if (marker.exists && !isPhotoboothPayment) return NextResponse.json({ received: true, duplicate: true });
+    if (!marker.exists) await eventMarker.create({ type: event.type, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     const userId = session.client_reference_id;
     const customerEmail = session.customer_details?.email || session.customer_email;
 
@@ -68,6 +69,7 @@ export async function POST(req) {
         if (customerEmail) {
           try {
             const reservation = (await reservationRef.get()).data();
+            if (reservation?.confirmationEmailSentAt) return NextResponse.json({ received: true, duplicate: true });
             const [logo, owner] = await Promise.all([readPublicImageData("logo-partylens.png"), readPublicImageData("signature-damien.png")]);
             const contractPdf = buildSignedRentalContractPdf(reservation, logo, owner);
             const invoicePdf = buildRentalInvoicePdf(reservation, `PL-${reservationId.slice(0, 8).toUpperCase()}`, new Date(), logo);
@@ -75,12 +77,14 @@ export async function POST(req) {
               { name: `Contrat-PartyLens-${date}.pdf`, content: Buffer.from(contractPdf.output("arraybuffer")).toString("base64") },
               { name: `Facture-PartyLens-${reservationId.slice(0, 8).toUpperCase()}.pdf`, content: Buffer.from(invoicePdf.output("arraybuffer")).toString("base64") },
             ];
-            await sendTransactionalMail({
+            const mailProvider = await sendTransactionalMail({
               to: customerEmail,
               subject: "Merci pour votre achat - PartyLens",
               html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#271b2b"><div style="background:#271b2b;padding:28px;text-align:center"><img src="https://www.partylens.fr/logo-partylens.png" alt="PartyLens" style="max-width:190px;background:#fff;border-radius:12px;padding:8px"></div><div style="padding:30px"><h1 style="color:#922956">Merci pour votre achat !</h1><p>Bonjour ${reservation.name},</p><p>Votre paiement est confirmé et votre location photobooth PartyLens est réservée pour le <strong>${date.split("-").reverse().join("/")}</strong>.</p><p>Livraison prévue à <strong>${reservation.deliveryTime}</strong>, retrait le lendemain à <strong>${reservation.pickupTime}</strong>.</p><p>Vous trouverez en pièces jointes votre contrat de location signé et votre facture détaillée.</p><p>Conservez précieusement ces documents. Pour toute question : <a href="mailto:contact@partylens.fr">contact@partylens.fr</a>.</p><p style="margin-top:30px">À bientôt,<br><strong>Damien Denne - PartyLens France</strong></p></div></div>`,
               attachments,
             });
+            if (!mailProvider) throw new Error('Brevo n’a pas accepté l’e-mail de confirmation.');
+            await reservationRef.update({ confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(), confirmationEmailProvider: mailProvider });
           } catch (emailError) { console.error('E-mail confirmation photobooth non envoyé :', emailError); }
         }
       } catch (error) {
