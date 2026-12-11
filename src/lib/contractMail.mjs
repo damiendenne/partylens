@@ -42,6 +42,23 @@ export async function sendContractMail(email, code, env = process.env, transport
   const subject = "Code de validation du contrat photobooth PartyLens";
   const text = `Votre code de validation PartyLens est ${code}. Il est valable 15 minutes. Si vous n’avez pas demandé ce code, ignorez cet e-mail.`;
   const message = { to: [email], subject, text, replyTo: "contact@partylens.fr" };
+  const brevoKey = env.BREVO_API_KEY?.trim();
+  if (brevoKey) {
+    try {
+      const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": brevoKey, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          sender: { name: "PartyLens", email: "contact@partylens.fr" },
+          to: [{ email }], subject, textContent: text, replyTo: { email: "contact@partylens.fr" },
+        }),
+      });
+      if (response.ok) return "brevo";
+      console.error("Contrat : Brevo a refusé l’envoi", response.status, await response.text());
+    } catch (error) {
+      console.error("Contrat : erreur Brevo", error.name, error.message);
+    }
+  }
   const key = env.RESEND_API_KEY?.trim();
   if (!key) return null;
   try {
