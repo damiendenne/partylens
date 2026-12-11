@@ -43,27 +43,15 @@ export async function sendContractMail(email, code, env = process.env, transport
   const text = `Votre code de validation PartyLens est ${code}. Il est valable 15 minutes. Si vous n’avez pas demandé ce code, ignorez cet e-mail.`;
   const message = { to: [email], subject, text, replyTo: "contact@partylens.fr" };
   const key = env.RESEND_API_KEY?.trim();
-  if (key) {
-    try {
-      const result = await new Provider(key).emails.send({
-        ...message, from: "PartyLens <contact@partylens.fr>",
-      });
-      if (result.data?.id && !result.error) return "resend";
-      console.warn("Contrat : envoi Resend refusé", result.error?.name, result.error?.statusCode);
-    } catch (error) {
-      console.warn("Contrat : service Resend indisponible", error.name);
-    }
-  }
-  const first = ovhAccount(env, transport);
-  if (!first) return null;
-  for (const config of OVH_SMTP_CONFIGS) {
-    try {
-      const account = ovhAccount(env, transport, config);
-      const result = await account.client.sendMail({ ...message, from: { name: "PartyLens", address: account.user } });
-      if (result.accepted?.length) return "ovh";
-    } catch (error) {
-      console.error("Contrat : échec SMTP OVH", config.host, config.port, error.code, error.responseCode);
-    }
+  if (!key) return null;
+  try {
+    const result = await new Provider(key).emails.send({
+      ...message, from: "PartyLens <contact@partylens.fr>",
+    });
+    if (result.data?.id && !result.error) return "resend";
+    console.error("Contrat : Resend a refusé l’envoi", result.error?.name, result.error?.statusCode, result.error?.message);
+  } catch (error) {
+    console.error("Contrat : erreur Resend", error.name, error.statusCode, error.message);
   }
   return null;
 }
