@@ -126,5 +126,9 @@ service cloud.firestore {
         && shortText(request.resource.data.label, 120);
       allow delete: if isAdmin();
     }
+
+    match /photoboothReservations/{reservationId} {
+      allow read, write: if isAdmin();
+    }
   }
 }
