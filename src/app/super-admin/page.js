@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
+import ContractMailCheck from './ContractMailCheck';
 import { useRouter } from 'next/navigation';
 import { db, auth, storage } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
@@ -745,6 +746,7 @@ export default function SuperAdmin() {
             <h2 className="text-2xl font-black uppercase mb-2">Boîte mail PartyLens</h2>
             <p className="opacity-70 mb-6">Ouvre ta messagerie Zimbra OVH pour consulter tous tes e-mails et les réponses clients.</p>
             <a href="https://zimbra1.mail.ovh.net/modern/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl px-8 py-4 bg-gradient-to-r from-[#D080A0] to-[#F0A0C0] text-white font-black uppercase text-xs no-underline">Ouvrir contact@partylens.fr</a>
+            <ContractMailCheck />
           </div>
         )}
 

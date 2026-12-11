@@ -4,9 +4,30 @@ import { encode } from "fast-png";
 import { clauses, approved, signingData } from "../src/app/location-photobooth/contract.mjs";
 import { legalTexts } from "../src/app/location-photobooth/legalTexts.mjs";
 import { hasSignature } from "../src/lib/contractSignature.mjs";
-import { sendContractMail } from "../src/lib/contractMail.mjs";
+import { sendContractMail, verifyContractSmtp } from "../src/lib/contractMail.mjs";
 
 const order = { form: { deliveryTime:"10:00", pickupTime:"10:00", depositPaymentMethod:"cheque" }, minutes:30, deliveryFee:15, rentalTotal:174, total:174 };
+
+test("vérification OVH sans envoi et sans fuite des identifiants", async () => {
+  const env = {OVH_IMAP_USER:" contact@partylens.fr ",OVH_IMAP_PASSWORD:"test mot de passe\r\n"};
+  const transport = ({auth}) => ({
+    verify: async () => auth.user === "contact@partylens.fr" && auth.pass === "test mot de passe",
+  });
+  assert.equal(await verifyContractSmtp(env,transport),"ok");
+  assert.equal(await verifyContractSmtp({...env, OVH_SMTP_USER:"smtp@partylens.fr"},transport),"missing");
+  assert.equal(await verifyContractSmtp({},transport),"missing");
+  for (const [result, code] of [["auth","EAUTH"],["unavailable","ETIMEDOUT"]]) {
+    const failure = () => ({verify:async()=>{throw Object.assign(new Error("secret"),{code});}});
+    assert.equal(await verifyContractSmtp(env,failure),result);
+  }
+});
+
+test("refus Resend 401 et OVH 535 ne valident pas l’envoi", async () => {
+  const env = {RESEND_API_KEY:"test",OVH_IMAP_USER:"contact@partylens.fr",OVH_IMAP_PASSWORD:"test"};
+  class Refused { emails = {send:async()=>({error:{name:"validation_error",statusCode:401}})}; }
+  const smtp = () => ({sendMail:async()=>{throw Object.assign(new Error(),{code:"EAUTH",responseCode:535});}});
+  assert.equal(await sendContractMail("test@example.org","123456",env,smtp,Refused),null);
+});
 
 test("les 15 clauses ont chacune leurs textes de loi", () => {
   const sections = clauses(order);
