@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { createHash } from 'node:crypto';
+import { signingData, version } from '../../location-photobooth/contract.mjs';
 import Stripe from 'stripe';
 import { Resend } from 'resend';
 import { requireUser, unauthorized } from '@/lib/apiAuth';
@@ -27,7 +29,9 @@ export async function POST(req) {
       const contractToken = String(body.contractToken || '');
       const contractSnap = contractToken ? (await adminDb.collection('photoboothContractCodes').where('contractToken', '==', contractToken).limit(1).get()) : null;
       const contractData = contractSnap?.empty ? null : contractSnap?.docs?.[0]?.data();
-      if (!contractData?.verified || contractData.email !== String(body.email).trim().toLowerCase()) return NextResponse.json({ error: 'Le contrat doit être signé et validé par code e-mail avant le paiement.' }, { status: 400 });
+      if (!contractData?.verified || contractData.email !== String(body.email).trim().toLowerCase() ||
+          !(contractData.expiresAt?.toMillis() > Date.now()) || contractData.usedAt ||
+          contractData.fingerprint !== createHash('sha256').update(signingData(body)).digest('hex')) return NextResponse.json({ error: 'Le contrat doit être signé et validé par code e-mail avant le paiement.' }, { status: 400 });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(routeMinutes) || routeMinutes < 0 || routeMinutes > 90) return NextResponse.json({ error: 'Cette adresse dépasse la zone habituelle de 1 h 30.' }, { status: 400 });
       if (!/^\d{2}:\d{2}$/.test(body.deliveryTime || '') || body.deliveryTime !== body.pickupTime) return NextResponse.json({ error: 'Les horaires de livraison et de retrait doivent être identiques.' }, { status: 400 });
       if (printsQuantity < 0 || printsQuantity % 100 !== 0) return NextResponse.json({ error: 'Les impressions doivent être choisies par tranches de 100.' }, { status: 400 });
@@ -51,7 +55,7 @@ export async function POST(req) {
         metadata: {
           purchaseType: 'photobooth_rental', reservationId: holdRef.id, date,
           name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300),
-          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), depositPaymentMethod, total: String(totalEuros), contractToken, contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(body.contractIp || '').slice(0, 80)
+          deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), depositPaymentMethod, total: String(totalEuros), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(contractData.ipAddress || '').slice(0, 80)
         }
       });
 
@@ -59,8 +63,14 @@ export async function POST(req) {
         await adminDb.runTransaction(async (transaction) => {
           const existing = await transaction.get(availabilityRef);
           if (existing.exists && ['reserved', 'pending'].includes(existing.data()?.status)) throw new Error('Cette date vient d’être prise. Choisis une autre date.');
+          const proof = contractSnap.docs[0].ref;
+          const currentProof = (await transaction.get(proof)).data();
+          if (!currentProof || currentProof.usedAt || !(currentProof.expiresAt.toMillis() > Date.now())) {
+            throw new Error('Validation expirée ou déjà utilisée. Demande un nouveau code.');
+          }
+          transaction.update(proof, { usedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'pending', label: 'Paiement en attente', reservationId: holdRef.id, paymentSessionId: session.id });
-          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositPaymentMethod, depositStatus: depositPaymentMethod === 'card' ? 'pending' : 'cheque_pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, contractSigned: Boolean(body.contractAccepted), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(body.contractIp || '').slice(0, 80), contractSignature: String(body.contractSignature || '').slice(0, 200000), contractSignedAt: admin.firestore.FieldValue.serverTimestamp(), createdAt: admin.firestore.FieldValue.serverTimestamp() });
+          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositPaymentMethod, depositStatus: depositPaymentMethod === 'card' ? 'pending' : 'cheque_pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, contractSigned: Boolean(body.contractAccepted), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(contractData.ipAddress || '').slice(0, 80), contractSignature: String(body.contractSignature || '').slice(0, 200000), contractVersion: version, contractFingerprint: contractData.fingerprint, contractSignedAt: contractData.verifiedAt, createdAt: admin.firestore.FieldValue.serverTimestamp() });
         });
       } catch (holdError) {
         await stripe.checkout.sessions.expire(session.id).catch(() => {});

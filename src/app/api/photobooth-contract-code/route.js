@@ -1,43 +1,53 @@
-import { NextResponse } from "next/server";
+import { hasSignature } from "@/lib/contractSignature.mjs";
 import crypto from "node:crypto";
-import { Resend } from "resend";
 import { adminDb, admin } from "@/lib/firebaseAdmin";
 import { rateLimit } from "@/lib/rateLimit";
+import { sendContractMail } from "@/lib/contractMail.mjs";
+import { approved, signingData } from "../../location-photobooth/contract.mjs";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
+const fail = (error, status = 400) => Response.json({ error }, { status });
 
 export async function POST(request) {
-  const limited = rateLimit(request, "photobooth-contract-code", 8);
-  if (limited) return limited;
   try {
+    const limited = rateLimit(request, "photobooth-contract-code", 8);
+    if (limited) return limited;
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
-    const action = body.action === "verify" ? "verify" : "send";
-    if (!/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
-
-    if (action === "send") {
+    if (email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return fail("Adresse e-mail invalide.");
+    const codes = adminDb.collection("photoboothContractCodes");
+    if (body.action === "send") {
       const code = String(crypto.randomInt(100000, 1000000));
-      const id = crypto.randomUUID();
-      await adminDb.collection("photoboothContractCodes").doc(id).set({ email, codeHash: hash(code), verified: false, expiresAt: new Date(Date.now() + 15 * 60 * 1000), createdAt: admin.firestore.FieldValue.serverTimestamp() });
-      if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: "L’envoi des e-mails n’est pas configuré." }, { status: 503 });
-      const emailResult = await resend.emails.send({ from: "PartyLens <contact@partylens.fr>", replyTo: "contact@partylens.fr", to: [email], subject: "Votre code de validation du contrat PartyLens", html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#241421"><h2 style="color:#B85B83">Validation de votre contrat photobooth</h2><p>Votre code de validation est :</p><p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#D080A0">${code}</p><p>Ce code est valable 15 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.</p></div>` });
-      if (emailResult?.error) { console.error("Resend contrat :", emailResult.error); return NextResponse.json({ error: "Le code n’a pas pu être envoyé. Vérifie l’adresse e-mail et le dossier indésirables, puis réessaie." }, { status: 502 }); }
-      return NextResponse.json({ success: true, challengeId: id });
+      const ref = codes.doc(crypto.randomUUID());
+      await ref.set({ email, codeHash: hash(code), verified: false, expiresAt: new Date(Date.now() + 900000), createdAt: admin.firestore.FieldValue.serverTimestamp() });
+      const provider = await sendContractMail(email, code);
+      if (!provider) {
+        await ref.delete();
+        return fail("Envoi du code impossible. Réessaie dans quelques instants ou contacte contact@partylens.fr.", 424);
+      }
+      return Response.json({ success: true, challengeId: ref.id });
     }
-
-    const challengeId = String(body.challengeId || "");
-    const code = String(body.code || "");
-    if (!challengeId || !/^\d{6}$/.test(code)) return NextResponse.json({ error: "Code invalide." }, { status: 400 });
-    const ref = adminDb.collection("photoboothContractCodes").doc(challengeId);
-    const snap = await ref.get();
-    const data = snap.data();
-    if (!snap.exists || !data || data.email !== email || data.verified || data.expiresAt?.toDate?.() < new Date() || data.codeHash !== hash(code)) return NextResponse.json({ error: "Code incorrect ou expiré." }, { status: 400 });
-    const token = crypto.randomUUID();
-    await ref.update({ verified: true, verifiedAt: admin.firestore.FieldValue.serverTimestamp(), contractToken: token, ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "inconnu" });
-    return NextResponse.json({ success: true, contractToken: token, ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "inconnu" });
+    const { challengeId, code, contractName, contractApproval, contractAccepted, contractSignature } = body;
+    if (body.action !== "verify" || !/^[a-f0-9-]{36}$/.test(challengeId || "") || !/^\d{6}$/.test(code || "")) return fail("Code invalide.");
+    if (!approved(contractApproval) || contractAccepted !== true || typeof contractName !== "string" ||
+        !contractName.trim() || contractName.length > 120 || !hasSignature(contractSignature)) {
+      return fail("Complète la signature, la mention « Lu et approuvé » et l’acceptation du contrat.");
+    }
+    const ref = codes.doc(challengeId);
+    const ipAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "inconnu";
+    const contractToken = crypto.randomUUID();
+    const verifiedAt = new Date();
+    const valid = await adminDb.runTransaction(async tx => {
+      const data = (await tx.get(ref)).data();
+      if (!data || data.email !== email || data.verified || !(data.expiresAt?.toMillis() > Date.now()) ||
+          data.codeHash !== hash(String(code))) return false;
+      tx.update(ref, { verified: true, verifiedAt, contractToken, ipAddress, fingerprint: hash(signingData(body)) });
+      return true;
+    });
+    if (!valid) return fail("Code incorrect ou expiré. Utilise le dernier code reçu.");
+    return Response.json({ success: true, contractToken, verifiedAt: verifiedAt.toISOString() });
   } catch (error) {
-    console.error("Validation contrat photobooth :", error);
-    return NextResponse.json({ error: "Impossible de valider le contrat." }, { status: 500 });
+    console.error("Validation contrat photobooth", error.name, error.code);
+    return fail("Le service de validation est indisponible. Réessaie dans quelques instants.", 500);
   }
 }
