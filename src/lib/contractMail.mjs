@@ -2,7 +2,10 @@ import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 function ovhAccount(env, transport) {
-  const dedicated = Boolean(env.OVH_SMTP_USER || env.OVH_SMTP_PASSWORD);
+  // Use the dedicated SMTP pair only when both values are present. This
+  // prevents a stale half-configured SMTP secret from overriding the current
+  // OVH_IMAP_USER / OVH_IMAP_PASSWORD credentials.
+  const dedicated = Boolean(env.OVH_SMTP_USER && env.OVH_SMTP_PASSWORD);
   const user = (dedicated ? env.OVH_SMTP_USER : env.OVH_IMAP_USER)?.trim();
   // Retirer les retours à la ligne du copier-coller sans modifier les espaces du mot de passe.
   const pass = (dedicated ? env.OVH_SMTP_PASSWORD : env.OVH_IMAP_PASSWORD)?.replace(/[\r\n]+$/, "");
