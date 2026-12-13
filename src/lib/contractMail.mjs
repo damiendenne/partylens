@@ -97,7 +97,7 @@ export async function sendTransactionalMail({ to, subject, html, attachments = [
         subject,
         html,
         replyTo: "contact@partylens.fr",
-        attachments: attachments.map(file => ({ filename: file.name, content: Buffer.from(file.content, "base64") })),
+        attachments: attachments.map(file => ({ filename: file.name, content: Buffer.from(file.content, "base64"), contentType: file.contentType || "application/pdf" })),
       });
       if (result.data?.id && !result.error) {
         console.info("Confirmation paiement Resend acceptée", { to, id: result.data.id });

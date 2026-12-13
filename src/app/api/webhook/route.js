@@ -95,9 +95,16 @@ export async function POST(req) {
             const [logo, owner] = await Promise.all([readPublicImageData("logo-partylens.png"), readPublicImageData("signature-damien.png")]);
             const contractPdf = buildSignedRentalContractPdf(reservation, logo, owner);
             const invoicePdf = buildRentalInvoicePdf(reservation, `PL-${reservationId.slice(0, 8).toUpperCase()}`, new Date(), logo);
+            const contractBytes = Buffer.from(contractPdf.output("arraybuffer"));
+            const invoiceBytes = Buffer.from(invoicePdf.output("arraybuffer"));
+            for (const [label, bytes] of [["contrat", contractBytes], ["facture", invoiceBytes]]) {
+              if (bytes.length < 500 || bytes.subarray(0, 5).toString("ascii") !== "%PDF-") {
+                throw new Error(`Le PDF ${label} généré est vide ou invalide.`);
+              }
+            }
             const attachments = [
-              { name: `Contrat-PartyLens-${date}.pdf`, content: Buffer.from(contractPdf.output("arraybuffer")).toString("base64") },
-              { name: `Facture-PartyLens-${reservationId.slice(0, 8).toUpperCase()}.pdf`, content: Buffer.from(invoicePdf.output("arraybuffer")).toString("base64") },
+              { name: `Contrat-PartyLens-${date}.pdf`, content: contractBytes.toString("base64"), contentType: "application/pdf" },
+              { name: `Facture-PartyLens-${reservationId.slice(0, 8).toUpperCase()}.pdf`, content: invoiceBytes.toString("base64"), contentType: "application/pdf" },
             ];
             const mailProvider = await sendTransactionalMail({
               to: recipient,
