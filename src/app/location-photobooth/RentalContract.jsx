@@ -5,15 +5,16 @@ import ContractReader from "./ContractReader";
 import { approved, clauses, parisDate } from "./contract.mjs";
 import { legalTexts } from "./legalTexts.mjs";
 import { buildContractPdf } from "./contractPdf.mjs";
+import { auth } from "@/lib/firebase";
 
 const field = "mt-2 block w-full min-w-0 rounded-xl border border-white/15 bg-white/[0.06] p-3 text-base";
 const button = "rounded-xl border border-[#D080A0] px-4 py-3 text-sm font-bold disabled:opacity-50";
 const primary = button + " bg-[#D080A0] text-white";
 const blank = { code: "", challengeId: "", token: "", verifiedAt: "" };
 
-async function submit(path, body) {
+async function submit(path, body, authorizationToken = "") {
   const res = await fetch(path, {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...(authorizationToken ? { Authorization: `Bearer ${authorizationToken}` } : {}) },
     body: JSON.stringify(body),
   });
   const result = await res.json().catch(() => null);
@@ -149,7 +150,9 @@ export default function RentalContract({ order, back }) {
     try {
       if (kind === "pay") {
         if (!signed || !ready || !proof.token) throw new Error("Termine la signature et la validation par code.");
-        const data = await submit("/api/checkout", { ...payload, purchaseType: "photobooth_rental", contractToken: proof.token });
+        const idToken = await auth.currentUser?.getIdToken();
+        if (!idToken) throw new Error("Reconnecte-toi à ton compte PartyLens avant le paiement.");
+        const data = await submit("/api/checkout", { ...payload, purchaseType: "photobooth_rental", contractToken: proof.token }, idToken);
         if (!data.url) throw new Error("Lien de paiement indisponible.");
         window.location.assign(data.url);
         return;

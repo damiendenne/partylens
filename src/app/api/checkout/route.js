@@ -16,8 +16,10 @@ export async function POST(req) {
     if (limited) return limited;
     const body = await req.json();
 
-    // La location photobooth est payable sans compte PartyLens.
+    // La location inclut l'accès PRO PartyLens pour le compte du locataire.
     if (body.purchaseType === 'photobooth_rental') {
+      const rentalUser = await requireUser(req);
+      if (!rentalUser) return unauthorized();
       const required = ['date', 'name', 'email', 'phone', 'address'];
       if (required.some((key) => !String(body[key] || '').trim())) {
         return NextResponse.json({ error: 'Informations de réservation incomplètes.' }, { status: 400 });
@@ -27,6 +29,7 @@ export async function POST(req) {
       const printsQuantity = Number(body.printsQuantity) || 0;
       const depositPaymentMethod = ['card', 'cheque'].includes(body.depositPaymentMethod) ? body.depositPaymentMethod : 'card';
       const contractToken = String(body.contractToken || '');
+      if (rentalUser.email?.trim().toLowerCase() !== String(body.email).trim().toLowerCase()) return NextResponse.json({ error: 'Utilise la même adresse e-mail que ton compte PartyLens.' }, { status: 403 });
       const contractSnap = contractToken ? (await adminDb.collection('photoboothContractCodes').where('contractToken', '==', contractToken).limit(1).get()) : null;
       const contractData = contractSnap?.empty ? null : contractSnap?.docs?.[0]?.data();
       if (!contractData?.verified || contractData.email !== String(body.email).trim().toLowerCase() ||
@@ -52,8 +55,9 @@ export async function POST(req) {
         success_url: `${siteOrigin}/location-photobooth?payment=success&date=${encodeURIComponent(date)}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteOrigin}/location-photobooth?payment=cancelled`,
         customer_email: String(body.email).trim().toLowerCase(),
+        client_reference_id: rentalUser.uid,
         metadata: {
-          purchaseType: 'photobooth_rental', reservationId: holdRef.id, date,
+          purchaseType: 'photobooth_rental', reservationId: holdRef.id, userId: rentalUser.uid, date,
           name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300),
           deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || '10:00'), projector: body.projector ? 'true' : 'false', printsQuantity: String(printsQuantity), routeMinutes: String(routeMinutes), distanceMeters: String(Number(body.distanceMeters) || 0), deliveryFee: String(deliveryFee), rentalTotal: String(rentalTotalEuros), depositAmount: String(depositAmount), depositPaymentMethod, total: String(totalEuros), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(contractData.ipAddress || '').slice(0, 80)
         }
@@ -70,7 +74,7 @@ export async function POST(req) {
           }
           transaction.update(proof, { usedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'pending', label: 'Paiement en attente', reservationId: holdRef.id, paymentSessionId: session.id });
-          transaction.set(holdRef, { date, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositPaymentMethod, depositStatus: depositPaymentMethod === 'card' ? 'pending' : 'cheque_pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, contractSigned: Boolean(body.contractAccepted), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(contractData.ipAddress || '').slice(0, 80), contractSignature: String(body.contractSignature || '').slice(0, 200000), contractVersion: version, contractFingerprint: contractData.fingerprint, contractSignedAt: contractData.verifiedAt, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+          transaction.set(holdRef, { date, userId: rentalUser.uid, name: String(body.name).slice(0, 120), email: String(body.email).trim().toLowerCase().slice(0, 254), phone: String(body.phone).slice(0, 40), address: String(body.address).slice(0, 300), deliveryTime: String(body.deliveryTime || '10:00'), pickupTime: String(body.pickupTime || body.deliveryTime || '10:00'), projector: Boolean(body.projector), printsQuantity, routeMinutes, distanceMeters: Number(body.distanceMeters) || 0, deliveryFee, rentalPrice: 159, rentalTotal: rentalTotalEuros, depositAmount, depositPaymentMethod, depositStatus: depositPaymentMethod === 'card' ? 'pending' : 'cheque_pending', total: totalEuros, paymentStatus: 'pending', status: 'awaiting_payment', paymentSessionId: session.id, contractSigned: Boolean(body.contractAccepted), contractName: String(body.contractName || '').slice(0, 120), contractApproval: String(body.contractApproval || '').slice(0, 120), contractIp: String(contractData.ipAddress || '').slice(0, 80), contractSignature: String(body.contractSignature || '').slice(0, 200000), contractVersion: version, contractFingerprint: contractData.fingerprint, contractSignedAt: contractData.verifiedAt, createdAt: admin.firestore.FieldValue.serverTimestamp() });
         });
       } catch (holdError) {
         await stripe.checkout.sessions.expire(session.id).catch(() => {});
