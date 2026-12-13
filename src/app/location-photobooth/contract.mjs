@@ -7,7 +7,7 @@ export function signingData(data) {
 }
 export const parisDate = (time) => new Date(time).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 export const approved = (value) => typeof value === "string" && value.length <= 60 &&
-  /^lu[e]? et approuve[e]?$/.test(value.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase());
+  /^lu\s+et\s+approuve$/.test(value.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase());
 
 export function clauses({ form, deliveryFee, rentalTotal, total, minutes }) {
   const options = [];
