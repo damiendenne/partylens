@@ -42,35 +42,36 @@ export async function POST(request) {
     }
 
     const reservationRef = adminDb.collection("photoboothReservations").doc(reservationId);
-    const reservationSnap = await reservationRef.get();
-    if (!reservationSnap.exists) return NextResponse.json({ error: "Demande introuvable." }, { status: 404 });
+    let reservation;
+    await adminDb.runTransaction(async (transaction) => {
+      const currentReservationSnap = await transaction.get(reservationRef);
+      if (!currentReservationSnap.exists) throw new Error("Demande introuvable.");
+      const currentReservation = currentReservationSnap.data();
+      if (!["pending", "confirmed"].includes(currentReservation.status) && status !== "cancelled") {
+        throw new Error("Cette demande a déjà été traitée. Recharge l’agenda pour voir son état actuel.");
+      }
+      if (!currentReservation.date) throw new Error("La demande n’a pas de date valide.");
+      const currentAvailabilityRef = adminDb.collection("photoboothAvailability").doc(currentReservation.date);
+      const currentAvailabilitySnap = await transaction.get(currentAvailabilityRef);
+      reservation = currentReservation;
 
-    const reservation = reservationSnap.data();
-    if (!["pending", "confirmed"].includes(reservation.status) && status !== "cancelled") {
-      return NextResponse.json({ error: "Cette demande est déjà traitée." }, { status: 409 });
-    }
-
-    const availabilityRef = adminDb.collection("photoboothAvailability").doc(reservation.date);
-    if (status === "confirmed") {
-      await adminDb.runTransaction(async (transaction) => {
+      if (status === "confirmed") {
+        if (currentAvailabilitySnap.exists && currentAvailabilitySnap.data()?.reservationId && currentAvailabilitySnap.data().reservationId !== reservationId) {
+          throw new Error("Cette date est déjà associée à une autre réservation. Recharge l’agenda et vérifie le calendrier.");
+        }
         transaction.update(reservationRef, { status, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-        transaction.set(availabilityRef, {
-          date: reservation.date,
+        transaction.set(currentAvailabilityRef, {
+          date: currentReservation.date,
           status: "reserved",
-          label: `Réservé — ${reservation.name || "Client"}`,
+          label: `Réservé — ${currentReservation.name || "Client"}`,
           reservationId,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-      });
-    } else {
-      await adminDb.runTransaction(async (transaction) => {
-        const availabilitySnap = await transaction.get(availabilityRef);
+      } else {
         transaction.update(reservationRef, { status, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-        if (availabilitySnap.exists && availabilitySnap.data()?.reservationId === reservationId) {
-          transaction.delete(availabilityRef);
-        }
-      });
-    }
+        if (currentAvailabilitySnap.exists && currentAvailabilitySnap.data()?.reservationId === reservationId) transaction.delete(currentAvailabilityRef);
+      }
+    });
 
     let emailSent = null;
     if (process.env.RESEND_API_KEY && reservation.email) {
@@ -94,6 +95,7 @@ export async function POST(request) {
     return NextResponse.json({ success: true, status, emailSent });
   } catch (error) {
     console.error("Erreur statut réservation photobooth :", error);
-    return NextResponse.json({ error: "Impossible de traiter cette demande." }, { status: 500 });
+    const knownError = ["Demande introuvable.", "Cette demande a déjà été traitée. Recharge l’agenda pour voir son état actuel.", "La demande n’a pas de date valide.", "Cette date est déjà associée à une autre réservation. Recharge l’agenda et vérifie le calendrier."].includes(error.message);
+    return NextResponse.json({ error: knownError ? error.message : "Le serveur n’a pas pu traiter cette action. Recharge l’agenda et réessaie." }, { status: knownError ? 409 : 500 });
   }
 }
