@@ -8,6 +8,14 @@ import { sendTransactionalMail } from '@/lib/contractMail.mjs';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
+function reservationEmailFromMetadata(session) {
+  const email = String(session.metadata?.email || '').trim().toLowerCase();
+  return /^\S+@\S+\.\S+$/.test(email) ? email : '';
+}
+
 export async function POST(req) {
   const body = await req.text();
   const signature = req.headers.get('stripe-signature');
@@ -66,10 +74,12 @@ export async function POST(req) {
           transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', depositStatus: session.metadata?.depositPaymentMethod === 'cheque' ? 'cheque_pending' : 'held', depositPaymentMethod: session.metadata?.depositPaymentMethod || 'card', stripeSessionId: session.id, paymentIntentId: session.payment_intent || '', paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'reserved', label: `Réservé — ${session.metadata?.name || 'Client'}`, reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
         });
-        if (customerEmail) {
+        if (customerEmail || reservationEmailFromMetadata(session)) {
           try {
             const reservation = (await reservationRef.get()).data();
             if (reservation?.confirmationEmailSentAt) return NextResponse.json({ received: true, duplicate: true });
+            const recipient = customerEmail || reservation?.email || reservationEmailFromMetadata(session);
+            if (!recipient) throw new Error('Adresse e-mail client absente de la réservation.');
             const [logo, owner] = await Promise.all([readPublicImageData("logo-partylens.png"), readPublicImageData("signature-damien.png")]);
             const contractPdf = buildSignedRentalContractPdf(reservation, logo, owner);
             const invoicePdf = buildRentalInvoicePdf(reservation, `PL-${reservationId.slice(0, 8).toUpperCase()}`, new Date(), logo);
@@ -78,12 +88,12 @@ export async function POST(req) {
               { name: `Facture-PartyLens-${reservationId.slice(0, 8).toUpperCase()}.pdf`, content: Buffer.from(invoicePdf.output("arraybuffer")).toString("base64") },
             ];
             const mailProvider = await sendTransactionalMail({
-              to: customerEmail,
+              to: recipient,
               subject: "Merci pour votre achat - PartyLens",
               html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#271b2b"><div style="background:#271b2b;padding:28px;text-align:center"><img src="https://www.partylens.fr/logo-partylens.png" alt="PartyLens" style="max-width:190px;background:#fff;border-radius:12px;padding:8px"></div><div style="padding:30px"><h1 style="color:#922956">Merci pour votre achat !</h1><p>Bonjour ${reservation.name},</p><p>Votre paiement est confirmé et votre location photobooth PartyLens est réservée pour le <strong>${date.split("-").reverse().join("/")}</strong>.</p><p>Livraison prévue à <strong>${reservation.deliveryTime}</strong>, retrait le lendemain à <strong>${reservation.pickupTime}</strong>.</p><p>Vous trouverez en pièces jointes votre contrat de location signé et votre facture détaillée.</p><p>Conservez précieusement ces documents. Pour toute question : <a href="mailto:contact@partylens.fr">contact@partylens.fr</a>.</p><p style="margin-top:30px">À bientôt,<br><strong>Damien Denne - PartyLens France</strong></p></div></div>`,
               attachments,
             });
-            if (!mailProvider) throw new Error('Brevo n’a pas accepté l’e-mail de confirmation.');
+            if (!mailProvider) throw new Error('Resend et Brevo ont refusé l’e-mail de confirmation.');
             await reservationRef.update({ confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(), confirmationEmailProvider: mailProvider });
           } catch (emailError) { console.error('E-mail confirmation photobooth non envoyé :', emailError); }
         }

@@ -88,6 +88,26 @@ export async function sendContractMail(email, code, env = process.env, transport
 }
 
 export async function sendTransactionalMail({ to, subject, html, attachments = [] }, env = process.env) {
+  const resendKey = env.RESEND_API_KEY?.trim();
+  if (resendKey) {
+    try {
+      const result = await new Resend(resendKey).emails.send({
+        from: "PartyLens <contact@partylens.fr>",
+        to: [to],
+        subject,
+        html,
+        replyTo: "contact@partylens.fr",
+        attachments: attachments.map(file => ({ filename: file.name, content: Buffer.from(file.content, "base64") })),
+      });
+      if (result.data?.id && !result.error) {
+        console.info("Confirmation paiement Resend acceptée", { to, id: result.data.id });
+        return "resend";
+      }
+      console.error("Confirmation paiement Resend refusée", result.error?.statusCode, result.error?.message);
+    } catch (error) {
+      console.error("Confirmation paiement Resend erreur", error.name, error.statusCode, error.message);
+    }
+  }
   const brevoKey = env.BREVO_API_KEY?.trim();
   if (brevoKey) {
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
