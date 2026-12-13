@@ -96,7 +96,7 @@ export default function PhotoboothAdminPage() {
       const response = await fetch("/api/photobooth-reservation/status", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reservationId: reservation.id, status }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Erreur");
-      setMessage(status === "confirmed" ? "Réservation confirmée et ajoutée à l’agenda." : "Demande refusée et date libérée.");
+      setMessage(status === "confirmed" ? "Réservation confirmée et ajoutée à l’agenda." : `${status === "cancelled" ? "Réservation annulée" : "Demande refusée"} et date libérée.${data.emailSent === false ? " L’e-mail au client n’a pas pu être envoyé." : ""}`);
     } catch (error) { setMessage(error.message); }
     finally { setBusy(""); }
   };
@@ -139,7 +139,7 @@ export default function PhotoboothAdminPage() {
         : await fetch("/api/photobooth-reservation/status", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ reservationId: item.id, status: "cancelled" }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "La suppression a échoué.");
-      setMessage(item.manual ? "Location supprimée et date libérée." : "Réservation annulée et date libérée.");
+      setMessage(item.manual ? "Location supprimée et date libérée." : `Réservation annulée et date libérée.${data.emailSent === false ? " L’e-mail au client n’a pas pu être envoyé." : ""}`);
     } catch (error) { setMessage(error.message); }
     finally { setBusy(""); }
   };

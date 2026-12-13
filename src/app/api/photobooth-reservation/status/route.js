@@ -64,26 +64,34 @@ export async function POST(request) {
       });
     } else {
       await adminDb.runTransaction(async (transaction) => {
-        transaction.update(reservationRef, { status, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         const availabilitySnap = await transaction.get(availabilityRef);
+        transaction.update(reservationRef, { status, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         if (availabilitySnap.exists && availabilitySnap.data()?.reservationId === reservationId) {
           transaction.delete(availabilityRef);
         }
       });
     }
 
+    let emailSent = null;
     if (process.env.RESEND_API_KEY && reservation.email) {
       const confirmed = status === "confirmed";
       const cancelledConfirmed = status === "cancelled" && reservation.status === "confirmed";
-      await resend.emails.send({
-        from: "PartyLens <contact@partylens.fr>",
-        to: [reservation.email],
-        subject: confirmed ? `Réservation photobooth confirmée — ${reservation.date}` : cancelledConfirmed ? `Annulation de votre réservation photobooth — ${reservation.date}` : `Demande photobooth non retenue — ${reservation.date}`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#24113b"><h2 style="color:#D080A0">${confirmed ? "Votre réservation est confirmée" : cancelledConfirmed ? "Votre réservation a été annulée" : "Votre demande a été refusée"}</h2><p>Bonjour ${safe(reservation.name)},</p><p>${confirmed ? `Votre date du <strong>${safe(reservation.date)}</strong> est confirmée.` : cancelledConfirmed ? `Votre réservation du <strong>${safe(reservation.date)}</strong> a été annulée et la date est de nouveau disponible.` : `Nous ne pouvons malheureusement pas confirmer la date du <strong>${safe(reservation.date)}</strong>.`}</p>${confirmed ? `<p>Livraison : <strong>${safe(reservation.deliveryTime)}</strong><br>Retrait le lendemain : <strong>${safe(reservation.pickupTime)}</strong><br>Adresse : ${safe(reservation.address)}</p>` : ""}<p>PartyLens<br>contact@partylens.fr · 07 87 01 60 77</p></div>`
-      });
+      try {
+        const result = await resend.emails.send({
+          from: "PartyLens <contact@partylens.fr>",
+          to: [reservation.email],
+          subject: confirmed ? `Réservation photobooth confirmée — ${reservation.date}` : cancelledConfirmed ? `Annulation de votre réservation photobooth — ${reservation.date}` : `Demande photobooth non retenue — ${reservation.date}`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#24113b"><h2 style="color:#D080A0">${confirmed ? "Votre réservation est confirmée" : cancelledConfirmed ? "Votre réservation a été annulée" : "Votre demande a été refusée"}</h2><p>Bonjour ${safe(reservation.name)},</p><p>${confirmed ? `Votre date du <strong>${safe(reservation.date)}</strong> est confirmée.` : cancelledConfirmed ? `Votre réservation du <strong>${safe(reservation.date)}</strong> a été annulée et la date est de nouveau disponible.` : `Nous ne pouvons malheureusement pas confirmer la date du <strong>${safe(reservation.date)}</strong>.`}</p>${confirmed ? `<p>Livraison : <strong>${safe(reservation.deliveryTime)}</strong><br>Retrait le lendemain : <strong>${safe(reservation.pickupTime)}</strong><br>Adresse : ${safe(reservation.address)}</p>` : ""}<p>PartyLens<br>contact@partylens.fr · 07 87 01 60 77</p></div>`
+        });
+        emailSent = !result?.error;
+        if (!emailSent) console.error("E-mail de mise à jour réservation non envoyé:", result.error);
+      } catch (emailError) {
+        emailSent = false;
+        console.error("E-mail de mise à jour réservation non envoyé:", emailError);
+      }
     }
 
-    return NextResponse.json({ success: true, status });
+    return NextResponse.json({ success: true, status, emailSent });
   } catch (error) {
     console.error("Erreur statut réservation photobooth :", error);
     return NextResponse.json({ error: "Impossible de traiter cette demande." }, { status: 500 });
