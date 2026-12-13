@@ -658,6 +658,13 @@ export default function SuperAdmin() {
               </button>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={() => router.push('/agenda')}
+            className="flex shrink-0 items-center gap-2 rounded-full border border-[#D080A0]/60 bg-[#D080A0] px-5 py-3 text-[10px] font-black uppercase text-white shadow-lg transition hover:scale-105 hover:bg-[#bd6d8d]"
+          >
+            <Calendar size={15} /> Mon agenda
+          </button>
         </header>
 
         {activeTab === "dashboard" && (
