@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import { legalTexts } from "./legalTexts.mjs";
-import { clauses, parisDate, version } from "./contract.mjs";
+import { asDate, clauses, parisDate, version } from "./contract.mjs";
 
 export function buildContractPdf(order, signer, { logo, owner }) {
   const { form, date, rentalTotal, total } = order;
@@ -90,8 +90,9 @@ export function buildContractPdf(order, signer, { logo, owner }) {
     else pdf.text("Signature à compléter", x+5, top+62);
   }
   font(9, false, grey);
-  pdf.text(signer.verifiedAt
-    ? "Adresse e-mail vérifiée le " + new Date(signer.verifiedAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"}) + " (Paris)."
+  const verifiedAt = signer.verifiedAt ? asDate(signer.verifiedAt) : null;
+  pdf.text(verifiedAt && !Number.isNaN(verifiedAt.getTime())
+    ? "Adresse e-mail vérifiée le " + verifiedAt.toLocaleString("fr-FR", {timeZone:"Europe/Paris"}) + " (Paris)."
     : "Projet avant validation par code e-mail. La réservation reste soumise au paiement.", 16, top+90);
   const pages = pdf.getNumberOfPages();
   for (let i=1; i<=pages; i++) {

@@ -5,7 +5,15 @@ export function signingData(data) {
     "contractName", "contractApproval", "contractAccepted", "contractSignature"];
   return JSON.stringify([version, ...fields.map(key => data[key])]);
 }
-export const parisDate = (time) => new Date(time).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+export const asDate = (value) => {
+  if (value && typeof value.toDate === "function") return value.toDate();
+  if (value && typeof value === "object" && Number.isFinite(value.seconds)) return new Date(value.seconds * 1000);
+  return value instanceof Date ? value : new Date(value);
+};
+export const parisDate = (time) => {
+  const date = asDate(time);
+  return Number.isNaN(date.getTime()) ? "Date non disponible" : date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+};
 export const approved = (value) => typeof value === "string" && value.length <= 60 &&
   /^lu\s+et\s+approuve$/.test(value.normalize("NFD").replace(/\p{M}/gu, "").trim().replace(/\s+/g, " ").toLowerCase());
 
