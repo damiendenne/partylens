@@ -74,11 +74,12 @@ export async function POST(request) {
 
     if (process.env.RESEND_API_KEY && reservation.email) {
       const confirmed = status === "confirmed";
+      const cancelledConfirmed = status === "cancelled" && reservation.status === "confirmed";
       await resend.emails.send({
         from: "PartyLens <contact@partylens.fr>",
         to: [reservation.email],
-        subject: confirmed ? `Réservation photobooth confirmée — ${reservation.date}` : `Demande photobooth non retenue — ${reservation.date}`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#24113b"><h2 style="color:#D080A0">${confirmed ? "Votre réservation est confirmée" : "Votre demande a été refusée"}</h2><p>Bonjour ${safe(reservation.name)},</p><p>${confirmed ? `Votre date du <strong>${safe(reservation.date)}</strong> est confirmée.` : `Nous ne pouvons malheureusement pas confirmer la date du <strong>${safe(reservation.date)}</strong>.`}</p>${confirmed ? `<p>Livraison : <strong>${safe(reservation.deliveryTime)}</strong><br>Retrait le lendemain : <strong>${safe(reservation.pickupTime)}</strong><br>Adresse : ${safe(reservation.address)}</p>` : ""}<p>PartyLens<br>contact@partylens.fr · 07 87 01 60 77</p></div>`
+        subject: confirmed ? `Réservation photobooth confirmée — ${reservation.date}` : cancelledConfirmed ? `Annulation de votre réservation photobooth — ${reservation.date}` : `Demande photobooth non retenue — ${reservation.date}`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#24113b"><h2 style="color:#D080A0">${confirmed ? "Votre réservation est confirmée" : cancelledConfirmed ? "Votre réservation a été annulée" : "Votre demande a été refusée"}</h2><p>Bonjour ${safe(reservation.name)},</p><p>${confirmed ? `Votre date du <strong>${safe(reservation.date)}</strong> est confirmée.` : cancelledConfirmed ? `Votre réservation du <strong>${safe(reservation.date)}</strong> a été annulée et la date est de nouveau disponible.` : `Nous ne pouvons malheureusement pas confirmer la date du <strong>${safe(reservation.date)}</strong>.`}</p>${confirmed ? `<p>Livraison : <strong>${safe(reservation.deliveryTime)}</strong><br>Retrait le lendemain : <strong>${safe(reservation.pickupTime)}</strong><br>Adresse : ${safe(reservation.address)}</p>` : ""}<p>PartyLens<br>contact@partylens.fr · 07 87 01 60 77</p></div>`
       });
     }
 
