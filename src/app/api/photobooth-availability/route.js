@@ -8,8 +8,6 @@ export async function POST(request) {
     const { date, label, type = "unavailable", booking } = await request.json();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return Response.json({ error: "Date invalide." }, { status: 400 });
     const ref = adminDb.collection("photoboothAvailability").doc(date);
-    const existing = await ref.get();
-    if (existing.exists && existing.data()?.reservationId) return Response.json({ error: "Cette date contient déjà une réservation." }, { status: 409 });
     if (type === "rental") {
       if (!booking?.name?.trim() || !booking?.email?.trim() || !booking?.phone?.trim() || !booking?.address?.trim()) {
         return Response.json({ error: "Pour une location, renseigne le nom, l’e-mail, le téléphone et l’adresse." }, { status: 400 });
@@ -17,8 +15,12 @@ export async function POST(request) {
       const reservationRef = adminDb.collection("photoboothReservations").doc();
       await adminDb.runTransaction(async (transaction) => {
         const latest = await transaction.get(ref);
-        if (latest.exists && latest.data()?.reservationId) throw new Error("Cette date contient déjà une réservation.");
-        transaction.set(ref, { date, status: "reserved", label: `Réservé — ${booking.name.trim()}`, reservationId: reservationRef.id, manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        const linkedReservationId = latest.exists ? latest.data()?.reservationId : null;
+        const linkedReservationRef = linkedReservationId ? adminDb.collection("photoboothReservations").doc(linkedReservationId) : null;
+        const linkedReservation = linkedReservationRef ? await transaction.get(linkedReservationRef) : null;
+        const activeLinkedReservation = linkedReservation?.exists && ["pending", "confirmed"].includes(linkedReservation.data()?.status);
+        if (activeLinkedReservation) throw new Error("Cette date contient déjà une réservation active.");
+        transaction.set(ref, { date, status: "reserved", label: `Réservé — ${booking.name.trim()}`, reservationId: reservationRef.id, manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         transaction.set(reservationRef, {
           date, name: booking.name.trim().slice(0, 120), email: booking.email.trim().toLowerCase().slice(0, 254), phone: booking.phone.trim().slice(0, 40), address: booking.address.trim().slice(0, 300),
           deliveryTime: booking.deliveryTime || "10:00", pickupTime: booking.pickupTime || booking.deliveryTime || "10:00", projector: Boolean(booking.projector), printsQuantity: Number(booking.printsQuantity) || 0,
@@ -27,10 +29,22 @@ export async function POST(request) {
       });
       return Response.json({ success: true, type: "rental" });
     }
-    await ref.set({ date, status: "reserved", label: String(label || "Indisponible").slice(0, 120), manual: true }, { merge: true });
+    await adminDb.runTransaction(async (transaction) => {
+      const latest = await transaction.get(ref);
+      const linkedReservationId = latest.exists ? latest.data()?.reservationId : null;
+      const linkedReservationRef = linkedReservationId ? adminDb.collection("photoboothReservations").doc(linkedReservationId) : null;
+      const linkedReservation = linkedReservationRef ? await transaction.get(linkedReservationRef) : null;
+      if (linkedReservation?.exists && ["pending", "confirmed"].includes(linkedReservation.data()?.status)) {
+        throw new Error("Cette date contient déjà une réservation active.");
+      }
+      // Replace the whole stale availability record so an obsolete reservationId
+      // cannot keep blocking this date.
+      transaction.set(ref, { date, status: "reserved", label: String(label || "Indisponible").slice(0, 120), manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    });
     return Response.json({ success: true });
   } catch (error) {
     console.error("Blocage photobooth impossible :", error);
+    if (error.message?.includes("réservation active")) return Response.json({ error: error.message }, { status: 409 });
     return Response.json({ error: "Le blocage n’a pas pu être enregistré." }, { status: 500 });
   }
 }
