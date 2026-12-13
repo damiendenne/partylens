@@ -204,6 +204,36 @@ export default function HomePage() {
           <Zap size={14} className="text-[#D080A0]" /> Plateforme interactive pour mariages, anniversaires & soirées
         </div>
 
+        {/* NOUVEAUTÉ : LOCATION DU PHOTOBOOTH */}
+        <section className={`mb-24 grid w-full overflow-hidden rounded-[2rem] border shadow-2xl md:grid-cols-[1fr_1.05fr] ${
+          darkMode ? 'border-[#D080A0]/40 bg-[#170c2c]' : 'border-[#D080A0]/50 bg-white'
+        }`} aria-labelledby="photobooth-rental-title">
+          <div className="relative min-h-64 md:min-h-[25rem]">
+            <img src="/photobooth-location-1.jpg" alt="Photobooth PartyLens installé dans une salle de réception" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#10071d]/80 via-transparent to-[#10071d]/10" />
+            <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#170c2c]/85 px-4 py-2 text-xs font-black uppercase tracking-wider text-[#ffd4e4] backdrop-blur">
+              <Sparkles size={15} /> Nouveauté PartyLens
+            </span>
+          </div>
+          <div className="flex flex-col items-start justify-center p-7 sm:p-10 md:p-12">
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-[#c45b86]">Votre événement, en version clé en main</p>
+            <h2 id="photobooth-rental-title" className={`mt-4 text-3xl font-black uppercase leading-tight sm:text-4xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+              La location du photobooth est arrivée !
+            </h2>
+            <p className={`mt-4 max-w-xl text-base leading-7 ${darkMode ? 'text-white/70' : 'text-slate-600'}`}>
+              Profitez du photobooth numérique PartyLens livré et installé chez vous. Choisissez votre date, vos horaires et vos options directement en ligne.
+            </p>
+            <div className="mt-6 flex flex-wrap items-end gap-x-3 gap-y-1">
+              <span className={`text-4xl font-black ${darkMode ? 'text-white' : 'text-slate-900'}`}>159 €</span>
+              <span className={darkMode ? 'pb-1 text-white/60' : 'pb-1 text-slate-500'}>pour 24 h, hors livraison et options</span>
+            </div>
+            <Link href="/location-photobooth" className="mt-8 inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#c45b86] to-[#D080A0] px-7 py-5 text-center text-base font-black uppercase tracking-wide text-white shadow-xl shadow-[#D080A0]/25 transition hover:brightness-110 active:scale-[0.99] sm:w-auto sm:min-w-[22rem] sm:text-lg">
+              Découvrir et réserver <ArrowRight size={22} />
+            </Link>
+            <p className={`mt-3 text-xs ${darkMode ? 'text-white/45' : 'text-slate-500'}`}>Réservation en ligne · Livraison et installation incluses dans le parcours</p>
+          </div>
+        </section>
+
         {/* SECTION TUTORIEL DÉTAILLÉ EN 8 ÉTAPES AVEC VISUELS */}
         <div className="w-full mb-24">
           <div className="text-center max-w-xl mx-auto mb-12">
