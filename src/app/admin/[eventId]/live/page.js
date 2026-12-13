@@ -20,6 +20,7 @@ export default function LiveWall({ params }) {
   const [showControls, setShowControls] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
   const [celebrationVideoOpen, setCelebrationVideoOpen] = useState(false);
+  const [celebrationVideoError, setCelebrationVideoError] = useState(false);
   const celebrationVideoRef = useRef(null);
   // Gestion du mode jour/nuit avec localStorage
   useEffect(() => {
@@ -36,8 +37,16 @@ export default function LiveWall({ params }) {
   };
 
   const launchCelebrationVideo = () => {
+    setCelebrationVideoError(false);
     setCelebrationVideoOpen(true);
+    document.documentElement.requestFullscreen?.().catch(() => {});
     window.setTimeout(() => celebrationVideoRef.current?.play().catch(() => {}), 50);
+  };
+
+  const closeCelebrationVideo = () => {
+    celebrationVideoRef.current?.pause();
+    setCelebrationVideoOpen(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   };
 
   useEffect(() => {
@@ -191,9 +200,10 @@ export default function LiveWall({ params }) {
         </button>
       </div>
 
-      {celebrationVideoOpen && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4">
-        <video ref={celebrationVideoRef} src="/media/new-year-celebration.mp4" className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl" playsInline onEnded={() => setCelebrationVideoOpen(false)} />
-        <button onClick={() => setCelebrationVideoOpen(false)} className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/50 p-3 text-white hover:bg-black/80" title="Fermer"><X size={22} /></button>
+      {celebrationVideoOpen && <div className="fixed inset-0 z-[100] flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-black">
+        <video ref={celebrationVideoRef} src="/media/new-year-celebration.mp4" className="h-full w-full bg-black object-contain" playsInline onError={() => setCelebrationVideoError(true)} onEnded={closeCelebrationVideo} />
+        {celebrationVideoError && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-lg font-bold text-white">La vidéo ne peut pas être lue sur cet appareil.</p>}
+        <button onClick={closeCelebrationVideo} className="absolute right-6 top-6 rounded-full border border-white/30 bg-black/60 p-3 text-white hover:bg-black/90" title="Fermer"><X size={22} /></button>
       </div>}
 
       {/* LOGO PARTYLENS EN HAUT À GAUCHE */}
