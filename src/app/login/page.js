@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, Edit3, Sun, Moon } from 'lucide-react';
@@ -68,6 +68,9 @@ function LoginContent({ darkMode }) {
     setLoading(true);
 
     try {
+      // Keep the administrator signed in when the agenda is reopened from the
+      // iOS home-screen shortcut (a full page reload starts a fresh JS context).
+      await setPersistence(auth, browserLocalPersistence);
       if (isRegister) {
         if (password !== confirmPassword) throw new Error("Les mots de passe ne correspondent pas");
         
