@@ -2,6 +2,7 @@
 const nextConfig = {
   outputFileTracingIncludes: {
     "/api/webhook": ["./public/logo-partylens.png", "./public/signature-damien.png"],
+    "/api/admin/clients/[clientId]/documents": ["./public/logo-partylens.png", "./public/signature-damien.png"],
   },
   async headers() {
     return [

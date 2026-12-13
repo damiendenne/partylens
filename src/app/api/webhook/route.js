@@ -205,6 +205,23 @@ export async function POST(req) {
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
+        // Keep a durable admin history for one-time plan purchases. Recurring
+        // subscription invoices are loaded directly from Stripe on the client page.
+        await adminDb.collection('orders').doc(session.id).set({
+          userId,
+          email: customerEmail || '',
+          customerName: session.customer_details?.name || session.metadata?.customerName || '',
+          planName: cleanPlanName,
+          billingCycle: billingCycle || 'Unique',
+          productType: 'subscription_upgrade',
+          amountTotal: session.amount_total || 0,
+          currency: session.currency || 'eur',
+          stripeSessionId: session.id,
+          invoiceNumber: session.invoice || session.id,
+          status: 'paid',
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        }, { merge: true });
+
         console.log(`✅ Pack ${cleanPlanName} activé pour l'utilisateur ${userId}`);
       }
 

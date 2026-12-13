@@ -967,7 +967,7 @@ export default function SuperAdmin() {
                   darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
                 }`}>
                   <div>
-                    <h3 className="text-xl font-black italic tracking-tighter mb-1">{u.name || u.email}</h3>
+                    <button type="button" onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="text-left text-xl font-black italic tracking-tighter mb-1 hover:text-[#D080A0]">{u.name || u.email}</button>
                     <p className={`text-xs ${darkMode ? 'text-[#D080A0]' : 'text-slate-600'}`}>Plan : <span className="text-[#D080A0] font-bold">{u.plan || "Gratuit"}</span></p>
                     <p className="text-[10px] text-gray-400 mt-1">ID : {u.id}</p>
                   </div>
@@ -977,6 +977,8 @@ export default function SuperAdmin() {
                       <p className={`text-xs font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{u.email}</p>
                       <p className="text-[10px] text-gray-400">Inscrit le {u.createdAt?.toDate?.()?.toLocaleDateString('fr-FR') || "N/A"}</p>
                     </div>
+
+                    <button type="button" onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="rounded-2xl border border-[#D080A0]/50 px-4 py-3 text-xs font-black uppercase text-[#D080A0] hover:bg-[#D080A0] hover:text-white">Fiche client</button>
 
                     <button
                       onClick={() => deleteUser(u.id)}
