@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, use, useCallback } from "react";
-import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles } from "lucide-react";
+import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -22,6 +22,15 @@ const PHOTO_BACKDROP_ASSETS = {
   "new-year-ornate": { src: "/photobooth-backgrounds/new-year-ornate-gold-frame.webp" },
   "new-year-colorful": { src: "/photobooth-backgrounds/new-year-colorful-fireworks.webp" },
 };
+const PHOTO_FILTERS = [
+  { id: "natural", label: "Naturel", css: "none", swatch: "linear-gradient(135deg,#d9a783,#5c7184)" },
+  { id: "glow", label: "Éclat", css: "brightness(1.08) contrast(0.94) saturate(1.18)", swatch: "linear-gradient(135deg,#ffe4bb,#ef9da5)" },
+  { id: "warm", label: "Chaud", css: "sepia(0.18) saturate(1.22) brightness(1.04)", swatch: "linear-gradient(135deg,#f9c46b,#d87055)" },
+  { id: "rose", label: "Rosé", css: "sepia(0.12) hue-rotate(315deg) saturate(1.25)", swatch: "linear-gradient(135deg,#f6a9c5,#9062a8)" },
+  { id: "vintage", label: "Vintage", css: "sepia(0.42) contrast(1.08) saturate(0.82)", swatch: "linear-gradient(135deg,#c59b68,#77624d)" },
+  { id: "mono", label: "Noir et blanc", css: "grayscale(1) contrast(1.12)", swatch: "linear-gradient(135deg,#e4e4e4,#303030)" },
+  { id: "party", label: "Fête", css: "saturate(1.42) contrast(1.08)", swatch: "linear-gradient(135deg,#fe6686,#7862e8 55%,#5ed5ca)" },
+];
 
 function openPhotoQueue() {
   return new Promise((resolve, reject) => {
@@ -276,6 +285,8 @@ export default function PhotoboothPage({ params }) {
   const [selectedVirtualBackground, setSelectedVirtualBackground] = useState(null);
   const [physicalBackdropColor, setPhysicalBackdropColor] = useState("auto");
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
+  const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
+  const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
   const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
   const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
   const [virtualBackgroundError, setVirtualBackgroundError] = useState("");
@@ -922,9 +933,12 @@ export default function PhotoboothPage({ params }) {
 
     // Le retour caméra avant est inversé pour suivre le mouvement de la personne.
     // Le canevas du fond virtuel est déjà miroir ; la vidéo brute doit l’être ici.
-    ctx.filter = hasVirtualBackground
-        ? "brightness(1.12) contrast(1.04) saturate(1.06)"
-        : "brightness(4) contrast(1) saturate(1.1)";
+    const activePhotoFilter = PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter);
+    ctx.filter = selectedPhotoFilter === "natural"
+        ? hasVirtualBackground
+          ? "brightness(1.12) contrast(1.04) saturate(1.06)"
+          : "brightness(4) contrast(1) saturate(1.1)"
+        : activePhotoFilter?.css || "none";
     if (!hasVirtualBackground) {
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
@@ -1082,11 +1096,13 @@ export default function PhotoboothPage({ params }) {
         autoPlay
         playsInline
         muted
+        style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
         className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
       <canvas
         ref={virtualCanvasRef}
         aria-label="Aperçu de la caméra avec fond virtuel"
+        style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
         className={`absolute inset-0 w-full h-full object-fill z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
 
@@ -1247,9 +1263,11 @@ export default function PhotoboothPage({ params }) {
               type="button"
               onClick={() => {
                 setShowFrameSelector(false);
+                setShowPhotoFilterSelector(false);
                 setShowBackgroundSelector(!showBackgroundSelector);
               }}
               disabled={isLoadingSegmenter}
+              aria-label="Choisir un fond virtuel"
               className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border disabled:opacity-60 ${
                 darkMode
                   ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
@@ -1257,14 +1275,16 @@ export default function PhotoboothPage({ params }) {
               }`}
             >
               <Sparkles size={20} className="text-[#D080A0]" />
-              {isLoadingSegmenter ? "Chargement…" : "Fond virtuel"}
+              <span className="hidden sm:inline">{isLoadingSegmenter ? "Chargement…" : "Fond virtuel"}</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 setShowBackgroundSelector(false);
+                setShowPhotoFilterSelector(false);
                 setShowFrameSelector(!showFrameSelector);
               }}
+              aria-label="Choisir un cadre"
               className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
                 darkMode 
                   ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]' 
@@ -1272,9 +1292,55 @@ export default function PhotoboothPage({ params }) {
               }`}
             >
               <Images size={20} className="text-[#D080A0]" />
-              Cadres
+              <span className="hidden sm:inline">Cadres</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowBackgroundSelector(false);
+                setShowFrameSelector(false);
+                setShowPhotoFilterSelector(!showPhotoFilterSelector);
+              }}
+              aria-label="Choisir un filtre photo"
+              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
+                darkMode
+                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
+                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
+              }`}
+            >
+              <SlidersHorizontal size={20} className="text-[#D080A0]" />
+              <span className="hidden sm:inline">Filtres</span>
             </button>
           </div>
+
+          {showPhotoFilterSelector && (
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))]">
+              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
+                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
+              }`}>
+                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Filtres photo</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {PHOTO_FILTERS.map((filter) => (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      onClick={() => setSelectedPhotoFilter(filter.id)}
+                      aria-pressed={selectedPhotoFilter === filter.id}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${
+                        selectedPhotoFilter === filter.id
+                          ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]"
+                          : "border-white/20 hover:border-[#D080A0]"
+                      }`}
+                    >
+                      <span className="h-7 w-7 shrink-0 rounded-full border border-white/30" style={{ background: filter.swatch }} />
+                      {filter.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] opacity-75">Le filtre choisi s’applique à l’aperçu et à la photo.</p>
+              </div>
+            </div>
+          )}
 
           {showBackgroundSelector && (
             <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[min(70vh,680px)] overflow-y-auto">
