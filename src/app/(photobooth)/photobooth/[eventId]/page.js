@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, use, useCallback } from "react";
-import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon } from "lucide-react";
+import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -246,6 +246,8 @@ export default function PhotoboothPage({ params }) {
   const eventId = resolvedParams.eventId;
 
   const videoRef = useRef(null);
+  const virtualCanvasRef = useRef(null);
+  const segmenterRef = useRef(null);
 
   const [darkMode, setDarkMode] = useState(true);
   const [step, setStep] = useState("live");
@@ -257,6 +259,11 @@ export default function PhotoboothPage({ params }) {
   const [frameUrl, setFrameUrl] = useState(null);
   const [frameUrls, setFrameUrls] = useState([]);
   const [showFrameSelector, setShowFrameSelector] = useState(false);
+  const [selectedVirtualBackground, setSelectedVirtualBackground] = useState(null);
+  const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
+  const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
+  const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
+  const [virtualBackgroundError, setVirtualBackgroundError] = useState("");
 
   const [currentChallenge, setCurrentChallenge] = useState(null);
   const [challengeTimer, setChallengeTimer] = useState(null);
@@ -401,6 +408,7 @@ export default function PhotoboothPage({ params }) {
   }, [selectedFrameNumber, frameUrls]);
 
   useEffect(() => {
+    let activeStream;
     const startCamera = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -410,6 +418,7 @@ export default function PhotoboothPage({ params }) {
           }
         });
 
+        activeStream = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
@@ -419,7 +428,141 @@ export default function PhotoboothPage({ params }) {
     };
 
     startCamera();
+    return () => activeStream?.getTracks().forEach((track) => track.stop());
   }, []);
+
+  useEffect(() => () => {
+    segmenterRef.current?.close();
+    segmenterRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    if (!selectedVirtualBackground || !videoRef.current || !virtualCanvasRef.current) return;
+
+    let animationFrame = 0;
+    let lastInferenceAt = 0;
+    let lastVideoTime = -1;
+    let lastMaskImage = null;
+    let lastMaskSize = "";
+    const video = videoRef.current;
+    const output = virtualCanvasRef.current;
+    const personCanvas = document.createElement("canvas");
+    const alphaCanvas = document.createElement("canvas");
+    const maskSourceCanvas = document.createElement("canvas");
+    const personContext = personCanvas.getContext("2d");
+    const outputContext = output.getContext("2d");
+    const alphaContext = alphaCanvas.getContext("2d");
+    const maskSourceContext = maskSourceCanvas.getContext("2d");
+
+    const drawBackground = (context, width, height, background) => {
+      const themes = {
+        sunset: ["#241044", "#e06b8d", "#ffbd75"],
+        gala: ["#071b3d", "#174b8d", "#d8a84e"],
+        neon: ["#10051f", "#6e21a8", "#18b9bc"],
+        garden: ["#0d382d", "#4e9b71", "#c2d97e"],
+      };
+      const colors = themes[background] || themes.gala;
+      const gradient = context.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, colors[0]);
+      gradient.addColorStop(0.56, colors[1]);
+      gradient.addColorStop(1, colors[2]);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+
+      const glow = context.createRadialGradient(width * 0.5, height * 0.3, 0, width * 0.5, height * 0.3, width * 0.65);
+      glow.addColorStop(0, "rgba(255,255,255,0.28)");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
+
+      if (background === "gala" || background === "sunset") {
+        context.fillStyle = "rgba(255,255,255,0.58)";
+        for (let index = 0; index < 34; index += 1) {
+          const x = ((index * 173 + 61) % 997) / 997 * width;
+          const y = ((index * 97 + 23) % 613) / 613 * height * 0.72;
+          const radius = (index % 3 + 1) * Math.max(1, width / 1000);
+          context.beginPath();
+          context.arc(x, y, radius, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+      context.fillStyle = "rgba(0,0,0,0.16)";
+      context.fillRect(0, height * 0.83, width, height * 0.17);
+    };
+
+    const renderFrame = (now) => {
+      if (!segmenterRef.current || video.readyState < 2 || !video.videoWidth || !outputContext) {
+        animationFrame = requestAnimationFrame(renderFrame);
+        return;
+      }
+
+      if (video.currentTime !== lastVideoTime && now - lastInferenceAt >= 90) {
+        lastVideoTime = video.currentTime;
+        lastInferenceAt = now;
+        try {
+          const result = segmenterRef.current.segmentForVideo(video, now);
+          const mask = result.confidenceMasks?.[0];
+          if (mask && mask.width && mask.height) {
+            const key = `${mask.width}x${mask.height}`;
+            if (key !== lastMaskSize) {
+              maskSourceCanvas.width = mask.width;
+              maskSourceCanvas.height = mask.height;
+              alphaCanvas.width = mask.width;
+              alphaCanvas.height = mask.height;
+              lastMaskSize = key;
+            }
+            const values = mask.getAsFloat32Array();
+            lastMaskImage = new ImageData(mask.width, mask.height);
+            for (let index = 0; index < values.length; index += 1) {
+              const pixel = index * 4;
+              lastMaskImage.data[pixel] = 255;
+              lastMaskImage.data[pixel + 1] = 255;
+              lastMaskImage.data[pixel + 2] = 255;
+              lastMaskImage.data[pixel + 3] = Math.round(Math.max(0, Math.min(1, (values[index] - 0.28) / 0.48)) * 255);
+            }
+            maskSourceContext.putImageData(lastMaskImage, 0, 0);
+            alphaContext.clearRect(0, 0, alphaCanvas.width, alphaCanvas.height);
+            alphaContext.save();
+            alphaContext.translate(alphaCanvas.width, 0);
+            alphaContext.scale(-1, 1);
+            alphaContext.filter = "blur(1.2px)";
+            alphaContext.drawImage(maskSourceCanvas, 0, 0);
+            alphaContext.restore();
+            mask.close();
+          }
+        } catch (error) {
+          console.warn("Détourage du fond virtuel momentanément indisponible :", error);
+        }
+      }
+
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      if (output.width !== width || output.height !== height) {
+        output.width = width;
+        output.height = height;
+        personCanvas.width = width;
+        personCanvas.height = height;
+      }
+      if (lastMaskImage) {
+        drawBackground(outputContext, width, height, selectedVirtualBackground);
+        personContext.save();
+        personContext.clearRect(0, 0, width, height);
+        personContext.translate(width, 0);
+        personContext.scale(-1, 1);
+        personContext.drawImage(video, 0, 0, width, height);
+        personContext.restore();
+        personContext.globalCompositeOperation = "destination-in";
+        personContext.drawImage(alphaCanvas, 0, 0, width, height);
+        personContext.globalCompositeOperation = "source-over";
+        outputContext.drawImage(personCanvas, 0, 0);
+        setIsVirtualFrameReady(true);
+      }
+      animationFrame = requestAnimationFrame(renderFrame);
+    };
+
+    animationFrame = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [selectedVirtualBackground]);
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
@@ -489,12 +632,55 @@ export default function PhotoboothPage({ params }) {
     });
   };
 
+  const chooseVirtualBackground = async (background) => {
+    setVirtualBackgroundError("");
+    if (!background) {
+      setShowBackgroundSelector(false);
+      setIsVirtualFrameReady(false);
+      setSelectedVirtualBackground(null);
+      return;
+    }
+    setIsVirtualFrameReady(false);
+    if (segmenterRef.current) {
+      setShowBackgroundSelector(false);
+      setSelectedVirtualBackground(background);
+      return;
+    }
+
+    setIsLoadingSegmenter(true);
+    try {
+      const { FilesetResolver, ImageSegmenter } = await import("@mediapipe/tasks-vision");
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm"
+      );
+      segmenterRef.current = await ImageSegmenter.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite",
+        },
+        runningMode: "VIDEO",
+        outputCategoryMask: false,
+        outputConfidenceMasks: true,
+      });
+      setShowBackgroundSelector(false);
+      setSelectedVirtualBackground(background);
+    } catch (error) {
+      console.error("Impossible d'activer le fond virtuel :", error);
+      setVirtualBackgroundError("Le fond virtuel n’a pas pu se charger. Vérifie la connexion puis réessaie.");
+    } finally {
+      setIsLoadingSegmenter(false);
+    }
+  };
+
   const capturePhoto = async () => {
     if (!navigator.onLine || !isOnline) {
       setCountdown(null);
       setChallengeTimer(null);
       setCurrentChallenge(null);
       alert("Connexion internet perdue. La photo n'a pas été prise.");
+      return;
+    }
+    if (selectedVirtualBackground && !isVirtualFrameReady) {
+      alert("Le fond virtuel est en préparation. Attends un instant puis réessaie.");
       return;
     }
 
@@ -519,13 +705,20 @@ export default function PhotoboothPage({ params }) {
 
     if (!ctx) return;
 
-    // Le retour caméra avant est inversé horizontalement pour que le mouvement
-    // à l’écran suive celui de la personne. On applique le même miroir à la
-    // photo enregistrée, puis on remet le contexte droit avant de dessiner le cadre.
-    ctx.filter = "brightness(4) contrast(1) saturate(1.1)";
-    ctx.translate(canvas.width, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const virtualCanvas = virtualCanvasRef.current;
+    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
+    const photoSource = hasVirtualBackground ? virtualCanvas : video;
+
+    // Le retour caméra avant est inversé pour suivre le mouvement de la personne.
+    // Le canevas du fond virtuel est déjà miroir ; la vidéo brute doit l’être ici.
+    ctx.filter = hasVirtualBackground
+        ? "brightness(1.12) contrast(1.04) saturate(1.06)"
+        : "brightness(4) contrast(1) saturate(1.1)";
+    if (!hasVirtualBackground) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = "none";
     setFlash(false);
@@ -678,7 +871,12 @@ export default function PhotoboothPage({ params }) {
         autoPlay
         playsInline
         muted
-        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${step !== 'live' && countdown === null && challengeTimer === null ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${selectedVirtualBackground || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+      />
+      <canvas
+        ref={virtualCanvasRef}
+        aria-label="Aperçu de la caméra avec fond virtuel"
+        className={`absolute inset-0 w-full h-full object-cover z-0 ${!selectedVirtualBackground || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
 
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
@@ -836,7 +1034,26 @@ export default function PhotoboothPage({ params }) {
           <div className="absolute bottom-10 left-4 z-[9999] pointer-events-auto flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setShowFrameSelector(!showFrameSelector)}
+              onClick={() => {
+                setShowFrameSelector(false);
+                setShowBackgroundSelector(!showBackgroundSelector);
+              }}
+              disabled={isLoadingSegmenter}
+              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border disabled:opacity-60 ${
+                darkMode
+                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
+                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
+              }`}
+            >
+              <Sparkles size={20} className="text-[#D080A0]" />
+              {isLoadingSegmenter ? "Chargement…" : "Fond virtuel"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowBackgroundSelector(false);
+                setShowFrameSelector(!showFrameSelector);
+              }}
               className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
                 darkMode 
                   ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]' 
@@ -848,6 +1065,40 @@ export default function PhotoboothPage({ params }) {
             </button>
           </div>
 
+          {showBackgroundSelector && (
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))]">
+              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
+                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
+              }`}>
+                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Choisir un fond</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: null, label: "Caméra normale", style: "linear-gradient(135deg,#24212b,#6f6878)" },
+                    { id: "gala", label: "Soirée gala", style: "linear-gradient(135deg,#071b3d,#174b8d 56%,#d8a84e)" },
+                    { id: "sunset", label: "Rose doré", style: "linear-gradient(135deg,#241044,#e06b8d 56%,#ffbd75)" },
+                    { id: "neon", label: "Néon", style: "linear-gradient(135deg,#10051f,#6e21a8 56%,#18b9bc)" },
+                    { id: "garden", label: "Jardin", style: "linear-gradient(135deg,#0d382d,#4e9b71 56%,#c2d97e)" },
+                  ].map((background) => (
+                    <button
+                      key={background.id || "none"}
+                      type="button"
+                      onClick={() => chooseVirtualBackground(background.id)}
+                      className={`min-h-16 rounded-2xl border px-3 py-3 text-left text-xs font-bold transition-all active:scale-95 ${
+                        selectedVirtualBackground === background.id
+                          ? "border-[#D080A0] ring-2 ring-[#D080A0]/60"
+                          : "border-white/25 hover:border-[#D080A0]"
+                      }`}
+                      style={{ background: background.style }}
+                    >
+                      {background.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] opacity-75">Le détourage se fait directement sur cet appareil.</p>
+                {virtualBackgroundError && <p role="alert" className="mt-2 text-xs text-pink-300">{virtualBackgroundError}</p>}
+              </div>
+            </div>
+          )}
 
           {showFrameSelector && (
             <div className="absolute bottom-28 left-0 right-0 z-[9999] pointer-events-auto px-4">
@@ -936,7 +1187,7 @@ export default function PhotoboothPage({ params }) {
           <button
             type="button"
             onClick={startChallengeProcess}
-            disabled={isUploading || !isOnline}
+            disabled={isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
             className="flex flex-col items-center justify-center w-16 h-16 bg-gradient-to-tr from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-full border-2 border-[#D080A0] hover:scale-105 shadow-[0_0_25px_rgba(208,128,160,0.6)] transition-all cursor-pointer text-white"
             aria-label="Lancer un défi aléatoire"
           >
@@ -947,7 +1198,7 @@ export default function PhotoboothPage({ params }) {
           <button
             type="button"
             onClick={startPhotoProcess}
-            disabled={isUploading || !isOnline}
+            disabled={isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
             className="w-20 h-20 bg-white rounded-full border-4 border-[#D080A0] hover:scale-105 shadow-[0_0_35px_rgba(208,128,160,0.8)] transition-transform cursor-pointer"
             aria-label="Prendre une photo"
           />
