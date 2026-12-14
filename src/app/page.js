@@ -201,11 +201,7 @@ export default function HomePage() {
             </>
           )}
           {authReady ? (
-            <Link href={signedInUser ? '/admin' : '/login'} className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
-              darkMode
-                ? 'bg-white/[0.04] text-white border border-white/10 hover:bg-white/[0.08]'
-                : 'bg-[#eaeaea] text-slate-700 border border-slate-300 hover:bg-[#dedede]'
-            }`}>
+            <Link href={signedInUser ? '/admin' : '/login'} className="flex-1 py-5 px-6 rounded-xl bg-[#D080A0] text-white border border-[#D080A0] font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#D080A0]/30 hover:brightness-110 hover:shadow-xl hover:shadow-[#D080A0]/40 active:scale-[0.98]">
               {signedInUser ? 'Mon espace (connecté)' : 'Espace Organisateur / DJ'} <ArrowRight size={20} />
             </Link>
           ) : (

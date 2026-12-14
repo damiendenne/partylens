@@ -237,6 +237,12 @@ html[data-theme="dark"] .register-page input:-webkit-autofill {
 /* Le bouton Google respecte le rendu officiel blanc et conserve son logo multicolore. */
 .google-auth-button { background: #FFFFFF !important; color: #3C4043 !important; border: 1px solid #DADCE0 !important; }
 .google-auth-button:hover { background: #F8F9FA !important; box-shadow: 0 1px 3px rgba(60,64,67,.25); }
+html[data-theme="dark"] main button.google-auth-button,
+html[data-theme="light"] main button.google-auth-button {
+  background: #FFFFFF !important;
+  color: #3C4043 !important;
+  border-color: #DADCE0 !important;
+}
 
 @media (max-width: 639px) {
   .contact-floating {
