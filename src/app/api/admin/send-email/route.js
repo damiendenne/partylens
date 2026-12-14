@@ -1,11 +1,10 @@
 import { Resend } from 'resend';
 import { requireUser, unauthorized, isAdminUser } from '@/lib/apiAuth';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request) {
   const user = await requireUser(request);
   if (!isAdminUser(user)) return unauthorized();
+  const resend = new Resend(process.env.RESEND_API_KEY);
   const { recipients, subject, message } = await request.json();
   const emails = Array.isArray(recipients) ? recipients.filter((e) => /^\S+@\S+\.\S+$/.test(e)).slice(0, 100) : [];
   if (!emails.length || !subject?.trim() || !message?.trim()) return Response.json({ error: 'Destinataires, objet et message requis.' }, { status: 400 });
