@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, use, useCallback } from "react";
-import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal } from "lucide-react";
+import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal, Smile } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -39,6 +39,201 @@ const PHOTO_FILTERS = [
   { id: "vibrant", label: "Vif", css: "saturate(1.2) contrast(1.035)", swatch: "linear-gradient(135deg,#fb7885,#5c83dd 55%,#5ed5ca)" },
   { id: "party", label: "Fête", css: "saturate(1.24) contrast(1.045)", swatch: "linear-gradient(135deg,#fe6686,#7862e8 55%,#5ed5ca)" },
 ];
+const FACE_EFFECTS = [
+  { id: null, label: "Aucun", icon: "×" },
+  { id: "glasses", label: "Lunettes étoilées", icon: "✦" },
+  { id: "crown", label: "Couronne royale", icon: "♛" },
+  { id: "cat", label: "Chat", icon: "⌁" },
+  { id: "dog", label: "Oreilles de chien", icon: "♥" },
+  { id: "hearts", label: "Cœurs", icon: "♥" },
+];
+
+function drawFaceEffect(context, faces, width, height, effect) {
+  if (!effect || !faces?.length) return;
+
+  faces.forEach((face) => {
+    if (!face || face.length < 455) return;
+    const points = face.map(([x, y]) => ({ x: (1 - x) * width, y: y * height }));
+    let leftTemple = points[234];
+    let rightTemple = points[454];
+    if (leftTemple.x > rightTemple.x) [leftTemple, rightTemple] = [rightTemple, leftTemple];
+    const faceWidth = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y);
+    if (!Number.isFinite(faceWidth) || faceWidth < 24) return;
+
+    const centerX = (leftTemple.x + rightTemple.x) / 2;
+    const centerY = (leftTemple.y + rightTemple.y) / 2;
+    const angle = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const localPoint = (index) => {
+      const dx = points[index].x - centerX;
+      const dy = points[index].y - centerY;
+      return { x: dx * cosine + dy * sine, y: -dx * sine + dy * cosine };
+    };
+
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(angle);
+    context.lineJoin = "round";
+    context.lineCap = "round";
+
+    if (effect === "glasses") {
+      const eyeCenter = (outer, inner) => {
+        const a = localPoint(outer);
+        const b = localPoint(inner);
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      };
+      const eyes = [eyeCenter(33, 133), eyeCenter(362, 263)].sort((a, b) => a.x - b.x);
+      const lensWidth = faceWidth * 0.34;
+      const lensHeight = faceWidth * 0.17;
+      context.lineWidth = faceWidth * 0.022;
+      context.strokeStyle = "#f6c5ff";
+      context.fillStyle = "rgba(77, 42, 98, 0.38)";
+      eyes.forEach((eye) => {
+        context.beginPath();
+        const x = eye.x - lensWidth / 2;
+        const y = eye.y - lensHeight / 2;
+        const radius = lensHeight * 0.34;
+        if (context.roundRect) {
+          context.roundRect(x, y, lensWidth, lensHeight, radius);
+        } else {
+          context.moveTo(x + radius, y);
+          context.lineTo(x + lensWidth - radius, y);
+          context.quadraticCurveTo(x + lensWidth, y, x + lensWidth, y + radius);
+          context.lineTo(x + lensWidth, y + lensHeight - radius);
+          context.quadraticCurveTo(x + lensWidth, y + lensHeight, x + lensWidth - radius, y + lensHeight);
+          context.lineTo(x + radius, y + lensHeight);
+          context.quadraticCurveTo(x, y + lensHeight, x, y + lensHeight - radius);
+          context.lineTo(x, y + radius);
+          context.quadraticCurveTo(x, y, x + radius, y);
+        }
+        context.fill();
+        context.stroke();
+      });
+      context.beginPath();
+      context.moveTo(eyes[0].x + lensWidth / 2, eyes[0].y);
+      context.quadraticCurveTo(0, eyes[0].y - lensHeight * 0.12, eyes[1].x - lensWidth / 2, eyes[1].y);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(eyes[0].x - lensWidth / 2, eyes[0].y);
+      context.lineTo(eyes[0].x - lensWidth * 0.72, eyes[0].y - lensHeight * 0.12);
+      context.moveTo(eyes[1].x + lensWidth / 2, eyes[1].y);
+      context.lineTo(eyes[1].x + lensWidth * 0.72, eyes[1].y - lensHeight * 0.12);
+      context.stroke();
+      context.fillStyle = "#fff1c8";
+      eyes.forEach((eye) => {
+        context.beginPath();
+        context.arc(eye.x, eye.y - lensHeight * 0.18, faceWidth * 0.023, 0, Math.PI * 2);
+        context.fill();
+      });
+    } else if (effect === "crown") {
+      const top = localPoint(10);
+      const crownWidth = faceWidth * 0.88;
+      const crownHeight = faceWidth * 0.32;
+      const base = top.y - faceWidth * 0.015;
+      const gradient = context.createLinearGradient(0, base - crownHeight, 0, base);
+      gradient.addColorStop(0, "#fff0a5");
+      gradient.addColorStop(0.5, "#e9ad35");
+      gradient.addColorStop(1, "#a9600f");
+      context.beginPath();
+      context.moveTo(-crownWidth * 0.5, base);
+      context.lineTo(-crownWidth * 0.48, base - crownHeight * 0.68);
+      context.lineTo(-crownWidth * 0.22, base - crownHeight * 0.43);
+      context.lineTo(-crownWidth * 0.1, base - crownHeight);
+      context.lineTo(0, base - crownHeight * 0.48);
+      context.lineTo(crownWidth * 0.12, base - crownHeight * 0.96);
+      context.lineTo(crownWidth * 0.24, base - crownHeight * 0.42);
+      context.lineTo(crownWidth * 0.5, base - crownHeight * 0.7);
+      context.lineTo(crownWidth * 0.48, base);
+      context.closePath();
+      context.fillStyle = gradient;
+      context.strokeStyle = "#fff0bd";
+      context.lineWidth = faceWidth * 0.018;
+      context.fill();
+      context.stroke();
+      [-0.29, -0.1, 0.12, 0.31].forEach((x, index) => {
+        context.beginPath();
+        context.arc(crownWidth * x, base - crownHeight * (index % 2 ? 0.12 : 0.16), faceWidth * 0.025, 0, Math.PI * 2);
+        context.fillStyle = index % 2 ? "#9eeaff" : "#ff8cc4";
+        context.fill();
+      });
+    } else if (effect === "cat" || effect === "dog") {
+      const top = localPoint(10);
+      const earHeight = faceWidth * (effect === "dog" ? 0.38 : 0.3);
+      const earWidth = faceWidth * 0.28;
+      [-1, 1].forEach((side) => {
+        const anchorX = side * faceWidth * 0.34;
+        const anchorY = top.y + faceWidth * 0.09;
+        context.beginPath();
+        if (effect === "cat") {
+          context.moveTo(anchorX - side * earWidth * 0.44, anchorY + earHeight * 0.42);
+          context.quadraticCurveTo(anchorX - side * earWidth * 0.58, anchorY - earHeight * 0.12, anchorX, anchorY - earHeight * 0.58);
+          context.quadraticCurveTo(anchorX + side * earWidth * 0.62, anchorY - earHeight * 0.15, anchorX + side * earWidth * 0.48, anchorY + earHeight * 0.42);
+          context.closePath();
+          context.fillStyle = "#37233c";
+          context.fill();
+          context.beginPath();
+          context.moveTo(anchorX - side * earWidth * 0.2, anchorY + earHeight * 0.22);
+          context.lineTo(anchorX, anchorY - earHeight * 0.34);
+          context.lineTo(anchorX + side * earWidth * 0.22, anchorY + earHeight * 0.22);
+          context.closePath();
+          context.fillStyle = "#f5a6bf";
+          context.fill();
+        } else {
+          context.moveTo(anchorX - side * earWidth * 0.42, anchorY - earHeight * 0.35);
+          context.bezierCurveTo(anchorX - side * earWidth * 1.15, anchorY - earHeight * 0.1, anchorX - side * earWidth * 0.9, anchorY + earHeight * 0.82, anchorX - side * earWidth * 0.16, anchorY + earHeight * 0.67);
+          context.bezierCurveTo(anchorX + side * earWidth * 0.2, anchorY + earHeight * 0.42, anchorX + side * earWidth * 0.08, anchorY - earHeight * 0.05, anchorX - side * earWidth * 0.42, anchorY - earHeight * 0.35);
+          context.fillStyle = "#a96745";
+          context.fill();
+          context.strokeStyle = "#f4c095";
+          context.lineWidth = faceWidth * 0.018;
+          context.stroke();
+        }
+      });
+      if (effect === "cat") {
+        const nose = localPoint(1);
+        context.strokeStyle = "rgba(255,255,255,0.94)";
+        context.lineWidth = faceWidth * 0.012;
+        [-1, 1].forEach((side) => {
+          for (let whisker = 0; whisker < 2; whisker += 1) {
+            const y = nose.y + faceWidth * (0.08 + whisker * 0.06);
+            context.beginPath();
+            context.moveTo(nose.x + side * faceWidth * 0.16, y);
+            context.lineTo(nose.x + side * faceWidth * 0.58, y + faceWidth * (whisker ? 0.08 : -0.035));
+            context.stroke();
+          }
+        });
+        context.beginPath();
+        context.moveTo(nose.x - faceWidth * 0.06, nose.y + faceWidth * 0.025);
+        context.lineTo(nose.x + faceWidth * 0.06, nose.y + faceWidth * 0.025);
+        context.lineTo(nose.x, nose.y + faceWidth * 0.09);
+        context.closePath();
+        context.fillStyle = "#f58bad";
+        context.fill();
+      }
+    } else if (effect === "hearts") {
+      const top = localPoint(10);
+      const heartSize = faceWidth * 0.13;
+      [-1, 1].forEach((side) => {
+        const x = side * faceWidth * 0.39;
+        const y = top.y + faceWidth * 0.12;
+        context.save();
+        context.translate(x, y);
+        context.scale(heartSize, heartSize);
+        context.beginPath();
+        context.moveTo(0, 0.4);
+        context.bezierCurveTo(-0.9, -0.15, -0.45, -0.8, 0, -0.36);
+        context.bezierCurveTo(0.45, -0.8, 0.9, -0.15, 0, 0.4);
+        context.fillStyle = "#ff6d9d";
+        context.shadowColor = "rgba(255, 91, 147, 0.72)";
+        context.shadowBlur = heartSize * 0.35;
+        context.fill();
+        context.restore();
+      });
+    }
+    context.restore();
+  });
+}
 
 function openPhotoQueue() {
   return new Promise((resolve, reject) => {
@@ -276,6 +471,10 @@ export default function PhotoboothPage({ params }) {
 
   const videoRef = useRef(null);
   const virtualCanvasRef = useRef(null);
+  const faceOverlayCanvasRef = useRef(null);
+  const faceLandmarksRef = useRef([]);
+  const faceEffectRef = useRef(null);
+  const faceWorkerRef = useRef(null);
   const segmenterWorkerRef = useRef(null);
   const latestMaskRef = useRef(null);
   const inferencePendingRef = useRef(false);
@@ -295,6 +494,12 @@ export default function PhotoboothPage({ params }) {
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
   const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
+  const [selectedFaceEffect, setSelectedFaceEffect] = useState(null);
+  const [showFaceEffectSelector, setShowFaceEffectSelector] = useState(false);
+  const [isFaceFilterReady, setIsFaceFilterReady] = useState(false);
+  const [faceFilterError, setFaceFilterError] = useState("");
+  const [trackedFaceCount, setTrackedFaceCount] = useState(0);
+  const isFaceEffectActive = Boolean(selectedFaceEffect);
   const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
   const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
   const [virtualBackgroundError, setVirtualBackgroundError] = useState("");
@@ -307,6 +512,8 @@ export default function PhotoboothPage({ params }) {
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+
+  faceEffectRef.current = selectedFaceEffect;
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
@@ -469,6 +676,111 @@ export default function PhotoboothPage({ params }) {
     segmenterWorkerRef.current?.terminate();
     segmenterWorkerRef.current = null;
   }, []);
+
+  useEffect(() => {
+    if (!faceEffectRef.current || !videoRef.current || !faceOverlayCanvasRef.current) return;
+
+    let active = true;
+    let animationFrame = 0;
+    let lastInferenceAt = 0;
+    let inferencePending = false;
+    let workerReady = false;
+    const video = videoRef.current;
+    const overlay = faceOverlayCanvasRef.current;
+    const context = overlay.getContext("2d");
+    const input = document.createElement("canvas");
+    const inputContext = input.getContext("2d", { alpha: false });
+    const worker = new Worker(new URL("./face-effects.worker.js", import.meta.url), { type: "module" });
+    faceWorkerRef.current = worker;
+    setFaceFilterError("");
+    setIsFaceFilterReady(false);
+    faceLandmarksRef.current = [];
+    setTrackedFaceCount(0);
+
+    worker.onmessage = ({ data }) => {
+      if (!active) return;
+      if (data.type === "ready") {
+        workerReady = true;
+        setIsFaceFilterReady(true);
+      } else if (data.type === "faces") {
+        faceLandmarksRef.current = data.faces || [];
+        setTrackedFaceCount(data.faces?.length || 0);
+        inferencePending = false;
+      } else if (data.type === "error") {
+        inferencePending = false;
+        setFaceFilterError("Le suivi du visage n’a pas pu démarrer. Vérifie la connexion puis réessaie.");
+      }
+    };
+    worker.onerror = () => {
+      if (!active) return;
+      inferencePending = false;
+      setFaceFilterError("Le suivi du visage est indisponible sur cet appareil.");
+    };
+    worker.postMessage({ type: "init" });
+
+    const renderFaceEffects = (now) => {
+      if (!active) return;
+      const viewWidth = overlay.clientWidth || window.innerWidth;
+      const viewHeight = overlay.clientHeight || window.innerHeight;
+      if (overlay.width !== viewWidth || overlay.height !== viewHeight) {
+        overlay.width = viewWidth;
+        overlay.height = viewHeight;
+      }
+      context?.clearRect(0, 0, overlay.width, overlay.height);
+      if (context) drawFaceEffect(context, faceLandmarksRef.current, overlay.width, overlay.height, faceEffectRef.current);
+
+      if (workerReady && video.readyState >= 2 && video.videoWidth && !inferencePending && now - lastInferenceAt >= 100) {
+        lastInferenceAt = now;
+        const sourceWidth = video.videoWidth;
+        const sourceHeight = video.videoHeight;
+        const targetAspect = viewWidth / viewHeight;
+        const sourceAspect = sourceWidth / sourceHeight;
+        let cropX = 0;
+        let cropY = 0;
+        let cropWidth = sourceWidth;
+        let cropHeight = sourceHeight;
+        if (sourceAspect > targetAspect) {
+          cropWidth = sourceHeight * targetAspect;
+          cropX = (sourceWidth - cropWidth) / 2;
+        } else {
+          cropHeight = sourceWidth / targetAspect;
+          cropY = (sourceHeight - cropHeight) / 2;
+        }
+        const scale = Math.min(1, 640 / Math.max(viewWidth, viewHeight));
+        const inputWidth = Math.max(1, Math.round(viewWidth * scale));
+        const inputHeight = Math.max(1, Math.round(viewHeight * scale));
+        if (input.width !== inputWidth || input.height !== inputHeight) {
+          input.width = inputWidth;
+          input.height = inputHeight;
+        }
+        inputContext.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, inputWidth, inputHeight);
+        inferencePending = true;
+        createImageBitmap(input)
+          .then((bitmap) => {
+            if (!active) {
+              bitmap.close();
+              return;
+            }
+            worker.postMessage({ type: "frame", bitmap, timestamp: now }, [bitmap]);
+          })
+          .catch(() => {
+            inferencePending = false;
+          });
+      }
+      animationFrame = requestAnimationFrame(renderFaceEffects);
+    };
+
+    animationFrame = requestAnimationFrame(renderFaceEffects);
+    return () => {
+      active = false;
+      cancelAnimationFrame(animationFrame);
+      worker.terminate();
+      if (faceWorkerRef.current === worker) faceWorkerRef.current = null;
+      faceLandmarksRef.current = [];
+      setTrackedFaceCount(0);
+      setIsFaceFilterReady(false);
+    };
+  }, [isFaceEffectActive]);
 
   useEffect(() => {
     if (!selectedVirtualBackground || !videoRef.current || !virtualCanvasRef.current) return;
@@ -787,6 +1099,10 @@ export default function PhotoboothPage({ params }) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
       return;
     }
+    if (selectedFaceEffect && !isFaceFilterReady) {
+      alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
+      return;
+    }
     let timeLeft = 10;
 
     setCountdown(timeLeft);
@@ -807,6 +1123,10 @@ export default function PhotoboothPage({ params }) {
   const startChallengeProcess = () => {
     if (!navigator.onLine || !isOnline) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
+      return;
+    }
+    if (selectedFaceEffect && !isFaceFilterReady) {
+      alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
       return;
     }
     const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % FUN_CHALLENGES.length;
@@ -913,6 +1233,10 @@ export default function PhotoboothPage({ params }) {
       alert("Le fond virtuel est en préparation. Attends un instant puis réessaie.");
       return;
     }
+    if (selectedFaceEffect && !isFaceFilterReady) {
+      alert("L’effet visage est en cours de chargement. Attends un instant puis réessaie.");
+      return;
+    }
 
     // Flash écran : sur mobile, la lumière blanche doit apparaître avant la
     // capture pour éclairer le visage avec la caméra frontale.
@@ -929,9 +1253,11 @@ export default function PhotoboothPage({ params }) {
     const canvas = document.createElement("canvas");
 
     const virtualCanvas = virtualCanvasRef.current;
+    const faceOverlay = faceOverlayCanvasRef.current;
     const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
-    canvas.width = hasVirtualBackground ? virtualCanvas.width : video.videoWidth;
-    canvas.height = hasVirtualBackground ? virtualCanvas.height : video.videoHeight;
+    const useFaceViewport = Boolean(selectedFaceEffect && !hasVirtualBackground && faceOverlay?.width && faceOverlay?.height);
+    canvas.width = hasVirtualBackground ? virtualCanvas.width : useFaceViewport ? faceOverlay.width : video.videoWidth;
+    canvas.height = hasVirtualBackground ? virtualCanvas.height : useFaceViewport ? faceOverlay.height : video.videoHeight;
 
     const ctx = canvas.getContext("2d");
 
@@ -947,14 +1273,37 @@ export default function PhotoboothPage({ params }) {
           ? "brightness(1.12) contrast(1.04) saturate(1.06)"
           : "brightness(4) contrast(1) saturate(1.1)"
         : activePhotoFilter?.css || "none";
-    if (!hasVirtualBackground) {
+    if (useFaceViewport) {
+      const sourceAspect = video.videoWidth / video.videoHeight;
+      const targetAspect = canvas.width / canvas.height;
+      let cropX = 0;
+      let cropY = 0;
+      let cropWidth = video.videoWidth;
+      let cropHeight = video.videoHeight;
+      if (sourceAspect > targetAspect) {
+        cropWidth = video.videoHeight * targetAspect;
+        cropX = (video.videoWidth - cropWidth) / 2;
+      } else {
+        cropHeight = video.videoWidth / targetAspect;
+        cropY = (video.videoHeight - cropHeight) / 2;
+      }
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
+      ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+    } else if (!hasVirtualBackground) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
     }
-    ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = "none";
     setFlash(false);
+
+    if (selectedFaceEffect) {
+      drawFaceEffect(ctx, faceLandmarksRef.current, canvas.width, canvas.height, selectedFaceEffect);
+    }
 
     if (frameUrl) {
       const img = await loadImage(frameUrl);
@@ -1112,6 +1461,11 @@ export default function PhotoboothPage({ params }) {
         aria-label="Aperçu de la caméra avec fond virtuel"
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
         className={`absolute inset-0 w-full h-full object-fill z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+      />
+      <canvas
+        ref={faceOverlayCanvasRef}
+        aria-label="Effet visage suivi par la caméra"
+        className={`absolute inset-0 z-[5] h-full w-full pointer-events-none ${!selectedFaceEffect || step !== 'live' || flash ? 'hidden' : ''}`}
       />
 
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
@@ -1272,6 +1626,7 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowFrameSelector(false);
                 setShowPhotoFilterSelector(false);
+                setShowFaceEffectSelector(false);
                 setShowBackgroundSelector(!showBackgroundSelector);
               }}
               disabled={isLoadingSegmenter}
@@ -1290,6 +1645,7 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowBackgroundSelector(false);
                 setShowPhotoFilterSelector(false);
+                setShowFaceEffectSelector(false);
                 setShowFrameSelector(!showFrameSelector);
               }}
               aria-label="Choisir un cadre"
@@ -1307,6 +1663,7 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowBackgroundSelector(false);
                 setShowFrameSelector(false);
+                setShowFaceEffectSelector(false);
                 setShowPhotoFilterSelector(!showPhotoFilterSelector);
               }}
               aria-label="Choisir un filtre photo"
@@ -1319,7 +1676,64 @@ export default function PhotoboothPage({ params }) {
               <SlidersHorizontal size={20} className="text-[#D080A0]" />
               <span className="hidden sm:inline">Filtres</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowBackgroundSelector(false);
+                setShowFrameSelector(false);
+                setShowPhotoFilterSelector(false);
+                setShowFaceEffectSelector(!showFaceEffectSelector);
+              }}
+              aria-label="Choisir un effet visage"
+              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
+                darkMode
+                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
+                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
+              }`}
+            >
+              <Smile size={20} className="text-[#D080A0]" />
+              <span className="hidden sm:inline">Effets visage</span>
+            </button>
           </div>
+
+          {showFaceEffectSelector && (
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[65vh] overflow-y-auto">
+              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
+                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
+              }`}>
+                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Effets visage</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {FACE_EFFECTS.map((effect) => (
+                    <button
+                      key={effect.id || "no-face-effect"}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFaceEffect(effect.id);
+                        setFaceFilterError("");
+                        if (!effect.id) setShowFaceEffectSelector(false);
+                      }}
+                      aria-pressed={selectedFaceEffect === effect.id}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${
+                        selectedFaceEffect === effect.id
+                          ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]"
+                          : "border-white/20 hover:border-[#D080A0]"
+                      }`}
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D080A0]/20 text-lg text-[#D080A0]">{effect.icon}</span>
+                      {effect.label}
+                    </button>
+                  ))}
+                </div>
+                {selectedFaceEffect && !isFaceFilterReady && !faceFilterError && (
+                  <p className="mt-3 text-[11px] opacity-75">Chargement du suivi visage…</p>
+                )}
+                {selectedFaceEffect && isFaceFilterReady && !trackedFaceCount && (
+                  <p className="mt-3 text-[11px] opacity-75">Place ton visage devant la caméra pour voir l’effet.</p>
+                )}
+                {faceFilterError && <p role="alert" className="mt-3 text-xs text-pink-300">{faceFilterError}</p>}
+              </div>
+            </div>
+          )}
 
           {showPhotoFilterSelector && (
             <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[65vh] overflow-y-auto">
