@@ -10,7 +10,6 @@ import { moderateImage } from "@/lib/moderateImage";
 
 const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
 const PHOTO_QUEUE_STORE = "photos";
-const SNAP_SAMPLE_WEB_LENS_GROUP_ID = "4fac156d-dc30-42e8-bfbf-ff8b13e0ac54";
 const PHOTO_BACKDROP_ASSETS = {
   "birthday-rose": { src: "/photobooth-backgrounds/anniversaire-plum.jpg", title: "JOYEUX ANNIVERSAIRE" },
   "birthday-pastel": { src: "/photobooth-backgrounds/anniversaire-pastel.jpg", title: "JOYEUX ANNIVERSAIRE" },
@@ -66,413 +65,6 @@ const PHOTO_FILTERS = [
   { id: "willow", label: "Willow", css: "grayscale(0.62) contrast(0.96) brightness(1.06)", swatch: "linear-gradient(135deg,#dcd4c9,#777873)" },
   { id: "xpro2", label: "X-Pro II", css: "contrast(1.18) saturate(1.24) sepia(0.08)", swatch: "linear-gradient(135deg,#f0b999,#345a79)" },
 ];
-const FACE_EFFECTS = [
-  { id: null, label: "Aucun", asset: null, anchor: "none" },
-  { id: "heart-glasses", label: "Lunettes cœur", icon: "💗", asset: "/photobooth-face-effects/heart-glasses.webp", anchor: "eyes", scale: 2.35 },
-  { id: "cat-eye-glasses", label: "Lunettes chic", icon: "🕶️", asset: "/photobooth-face-effects/cat-eye-glasses.webp", anchor: "eyes", scale: 2.35 },
-  { id: "tiara", label: "Diadème", icon: "👑", asset: "/photobooth-face-effects/tiara.webp", anchor: "top", scale: 1.05, offset: -0.2 },
-  { id: "bunny-ears", label: "Oreilles de lapin", icon: "🐰", asset: "/photobooth-face-effects/bunny-ears.webp", anchor: "top", scale: 1.1, offset: -0.48 },
-  { id: "puppy-ears", label: "Oreilles de chiot", icon: "🐶", asset: "/photobooth-face-effects/puppy-ears.webp", anchor: "top", scale: 1.1, offset: -0.16 },
-  { id: "flower-crown", label: "Couronne de fleurs", icon: "🌸", asset: "/photobooth-face-effects/flower-crown.webp", anchor: "top", scale: 1.12, offset: -0.1 },
-  { id: "halo", label: "Halo scintillant", icon: "😇", asset: "/photobooth-face-effects/halo.webp", anchor: "top", scale: 0.92, offset: -0.42 },
-  { id: "devil-horns", label: "Cornes lumineuses", icon: "😈", asset: "/photobooth-face-effects/devil-horns.webp", anchor: "top", scale: 1.08, offset: -0.12 },
-  ...[
-    ["blush-rose", "Blush rosé", "makeup", "blush", "#ff6297", "💄"],
-    ["blush-peche", "Blush pêche", "makeup", "blush", "#ff986e", "🍑"],
-    ["glow-rose", "Éclat rosé", "makeup", "glow", "#f15a9d", "✨"],
-    ["glam-dore", "Glam doré", "makeup", "glam", "#e4ad43", "🌟"],
-    ["smoky-violet", "Smoky violet", "makeup", "eyes", "#8a55cf", "🪻"],
-    ["ombres-rose", "Ombres rose", "makeup", "eyes", "#ed70aa", "🌺"],
-    ["liner-bleu", "Liner bleu", "makeup", "liner", "#33c7ee", "🦋"],
-    ["levres-rouges", "Lèvres rouges", "makeup", "lips", "#df2749", "💋"],
-    ["visage-rose", "Masque rosé", "tint", "soft", "#f44b9a", "🩷"],
-    ["visage-glace", "Masque glacier", "tint", "ice", "#3dd9f2", "🧊"],
-    ["visage-menthe", "Masque menthe", "tint", "soft", "#39d8a2", "🍃"],
-    ["visage-violet", "Masque violet", "tint", "soft", "#9b63f5", "💜"],
-    ["visage-or", "Masque doré", "tint", "metal", "#e4b33f", "✨"],
-    ["visage-cyber", "Masque cyber", "tint", "cyber", "#24e4e6", "🤖"],
-    ["visage-holo", "Masque holographique", "tint", "holo", "#bd6cff", "🌈"],
-    ["visage-lune", "Masque lunaire", "tint", "moon", "#b6c8ff", "🌙"],
-    ["taches-rousse", "Taches de rousseur", "decoration", "freckles", "#b96d45", "☀️"],
-    ["taches-paillettes", "Taches scintillantes", "decoration", "glitter", "#ffcf53", "✨"],
-    ["constellation", "Constellation", "decoration", "stars", "#b68cff", "🌌"],
-    ["coeurs-joues", "Cœurs sur les joues", "decoration", "hearts", "#ff5a9d", "💞"],
-    ["papillons", "Papillons", "decoration", "butterfly", "#fd88c2", "🦋"],
-    ["strass", "Strass lumineux", "decoration", "gems", "#7ceaff", "💎"],
-    ["joues-arc-en-ciel", "Joues arc-en-ciel", "decoration", "rainbow", "#ff76bb", "🌈"],
-    ["etoiles-regard", "Étoiles du regard", "decoration", "eyeStars", "#ffd36a", "⭐"],
-    ["chat-rose", "Chat glamour", "paint", "cat", "#f186b7", "🐱"],
-    ["tigre", "Tigre", "paint", "tiger", "#f18a32", "🐯"],
-    ["renard", "Renard", "paint", "fox", "#e98342", "🦊"],
-    ["biche", "Biche féerique", "paint", "deer", "#dfa966", "🦌"],
-    ["panda", "Panda", "paint", "panda", "#34313d", "🐼"],
-    ["leopard", "Léopard", "paint", "leopard", "#e1a344", "🐆"],
-    ["arlequin", "Arlequin", "paint", "clown", "#e94d75", "🎭"],
-    ["crane-neon", "Crâne néon", "paint", "skull", "#83f0d7", "💀"],
-  ].map(([id, label, mode, style, color, icon]) => ({ id, label, mode, style, color, icon })),
-];
-
-const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
-const LEFT_EYE = [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7];
-const RIGHT_EYE = [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382];
-const LIPS = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146];
-const FACE_ASSET_BOUNDS = {
-  "heart-glasses": [0.025, 0.36, 0.973, 0.764],
-  "cat-eye-glasses": [0.034, 0.397, 0.97, 0.724],
-  tiara: [0.059, 0.244, 0.934, 0.754],
-  "bunny-ears": [0.08, 0.079, 0.925, 0.943],
-  "puppy-ears": [0.027, 0.219, 0.968, 0.806],
-  "flower-crown": [0.034, 0.233, 0.966, 0.732],
-  halo: [0.045, 0.266, 0.948, 0.713],
-  "devil-horns": [0.013, 0.14, 0.98, 0.825],
-};
-
-function traceLandmarkPath(context, points, indices, close = true) {
-  const first = points[indices[0]];
-  if (!first) return;
-  context.beginPath();
-  context.moveTo(first.x, first.y);
-  for (let i = 1; i < indices.length; i += 1) {
-    const point = points[indices[i]];
-    if (point) context.lineTo(point.x, point.y);
-  }
-  if (close) context.closePath();
-}
-
-function drawFaceEffect(context, faces, width, height, effect, imageCache) {
-  if (!effect || !faces?.length) return;
-  const definition = FACE_EFFECTS.find((item) => item.id === effect);
-  if (!definition) return;
-  let image = null;
-  if (definition.asset) {
-    image = imageCache.get(effect);
-    if (!image) {
-      image = new Image();
-      image.src = definition.asset;
-      imageCache.set(effect, image);
-    }
-    if (!image.complete || !image.naturalWidth) return;
-  }
-
-  faces.forEach((face) => {
-    if (!face || face.length < 455) return;
-    const points = face.map(([x, y]) => ({ x: (1 - x) * width, y: y * height }));
-    let leftTemple = points[234];
-    let rightTemple = points[454];
-    if (leftTemple.x > rightTemple.x) [leftTemple, rightTemple] = [rightTemple, leftTemple];
-    const faceWidth = Math.hypot(rightTemple.x - leftTemple.x, rightTemple.y - leftTemple.y);
-    if (!Number.isFinite(faceWidth) || faceWidth < 24) return;
-
-    const centerX = (leftTemple.x + rightTemple.x) / 2;
-    const centerY = (leftTemple.y + rightTemple.y) / 2;
-    const angle = Math.atan2(rightTemple.y - leftTemple.y, rightTemple.x - leftTemple.x);
-    const cosine = Math.cos(angle);
-    const sine = Math.sin(angle);
-    const localPoints = points.map((point) => {
-      const dx = point.x - centerX;
-      const dy = point.y - centerY;
-      return { x: dx * cosine + dy * sine, y: -dx * sine + dy * cosine };
-    });
-    const point = (index) => localPoints[index];
-    const eyeCenter = (indexes) => {
-      const selected = indexes.map(point).filter(Boolean);
-      return selected.reduce((sum, item) => ({ x: sum.x + item.x / selected.length, y: sum.y + item.y / selected.length }), { x: 0, y: 0 });
-    };
-    const leftEye = eyeCenter([33, 133, 159, 145]);
-    const rightEye = eyeCenter([362, 263, 386, 374]);
-    const eyeDistance = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y);
-
-    context.save();
-    context.translate(centerX, centerY);
-    context.rotate(angle);
-
-    if (definition.asset) {
-      const bounds = FACE_ASSET_BOUNDS[effect] || [0, 0, 1, 1];
-      const visibleRatio = bounds[2] - bounds[0];
-      const visibleWidth = definition.anchor === "eyes" ? eyeDistance * definition.scale : faceWidth * definition.scale;
-      const sourceWidth = visibleWidth / visibleRatio;
-      const sourceHeight = sourceWidth * image.naturalHeight / image.naturalWidth;
-      const visibleCenterX = (bounds[0] + bounds[2]) / 2;
-      const visibleCenterY = (bounds[1] + bounds[3]) / 2;
-      const anchorY = definition.anchor === "eyes" ? (leftEye.y + rightEye.y) / 2 : point(10).y + definition.offset * faceWidth;
-      context.drawImage(image, -sourceWidth * visibleCenterX, anchorY - sourceHeight * visibleCenterY, sourceWidth, sourceHeight);
-      context.restore();
-      return;
-    }
-
-    if (definition.mode === "tint") {
-      traceLandmarkPath(context, localPoints, FACE_OVAL);
-      context.save();
-      context.clip();
-      const top = point(10).y - faceWidth * 0.08;
-      const bottom = point(152).y + faceWidth * 0.06;
-      const gradient = context.createLinearGradient(0, top, 0, bottom);
-      gradient.addColorStop(0, `${definition.color}55`);
-      gradient.addColorStop(0.52, `${definition.color}38`);
-      gradient.addColorStop(1, `${definition.color}62`);
-      context.fillStyle = gradient;
-      context.fillRect(-faceWidth, top, faceWidth * 2, bottom - top);
-      context.globalCompositeOperation = "destination-out";
-      [LEFT_EYE, RIGHT_EYE, LIPS].forEach((feature) => {
-        traceLandmarkPath(context, localPoints, feature);
-        context.fill();
-      });
-      context.globalCompositeOperation = "source-over";
-      context.restore();
-      if (definition.style === "cyber" || definition.style === "holo" || definition.style === "ice") {
-        context.globalAlpha = 0.55;
-        context.strokeStyle = definition.color;
-        context.lineWidth = Math.max(1.5, faceWidth * 0.012);
-        [[205, 50, 187], [425, 280, 411], [10, 9, 8]].forEach((line) => {
-          context.beginPath();
-          context.moveTo(point(line[0]).x, point(line[0]).y);
-          context.quadraticCurveTo(point(line[1]).x, point(line[1]).y, point(line[2]).x, point(line[2]).y);
-          context.stroke();
-        });
-      }
-      context.restore();
-      return;
-    }
-
-    if (definition.mode === "makeup") {
-      if (definition.style === "blush" || definition.style === "glow" || definition.style === "glam") {
-        [205, 425].forEach((index) => {
-          const cheek = point(index);
-          const radius = faceWidth * (definition.style === "glow" ? 0.19 : 0.14);
-          const gradient = context.createRadialGradient(cheek.x, cheek.y, 0, cheek.x, cheek.y, radius);
-          gradient.addColorStop(0, `${definition.color}9c`);
-          gradient.addColorStop(0.55, `${definition.color}55`);
-          gradient.addColorStop(1, `${definition.color}00`);
-          context.fillStyle = gradient;
-          context.beginPath();
-          context.ellipse(cheek.x, cheek.y, radius, radius * 0.57, 0, 0, Math.PI * 2);
-          context.fill();
-        });
-      }
-      if (["eyes", "liner", "glam"].includes(definition.style)) {
-        [LEFT_EYE, RIGHT_EYE].forEach((eye, index) => {
-          const eyeCenterPoint = index === 0 ? leftEye : rightEye;
-          traceLandmarkPath(context, localPoints, eye);
-          context.save();
-          context.clip();
-          const eyeGradient = context.createRadialGradient(eyeCenterPoint.x, eyeCenterPoint.y, faceWidth * 0.015, eyeCenterPoint.x, eyeCenterPoint.y - faceWidth * 0.09, faceWidth * 0.18);
-          eyeGradient.addColorStop(0, `${definition.color}aa`);
-          eyeGradient.addColorStop(1, `${definition.color}00`);
-          context.fillStyle = eyeGradient;
-          context.fillRect(eyeCenterPoint.x - faceWidth * 0.25, eyeCenterPoint.y - faceWidth * 0.2, faceWidth * 0.5, faceWidth * 0.24);
-          context.restore();
-          if (definition.style === "liner" || definition.style === "glam") {
-            context.strokeStyle = `${definition.color}e8`;
-            context.lineWidth = faceWidth * 0.018;
-            context.lineCap = "round";
-            context.beginPath();
-            context.moveTo(point(33).x, point(33).y);
-            context.quadraticCurveTo(eyeCenterPoint.x, eyeCenterPoint.y - faceWidth * 0.075, point(133).x, point(133).y);
-            context.stroke();
-          }
-        });
-      }
-      if (definition.style === "lips" || definition.style === "glam") {
-        traceLandmarkPath(context, localPoints, LIPS);
-        context.fillStyle = `${definition.color}b0`;
-        context.fill();
-      }
-      context.restore();
-      return;
-    }
-
-    if (definition.mode === "decoration") {
-      if (definition.style === "freckles" || definition.style === "glitter") {
-        const cheekCenters = [point(205), point(425)];
-        cheekCenters.forEach((cheek, side) => {
-          for (let i = 0; i < 10; i += 1) {
-            const column = i % 5;
-            const row = Math.floor(i / 5);
-            const x = cheek.x + (column - 2) * faceWidth * 0.037 + (row ? faceWidth * 0.014 : 0);
-            const y = cheek.y + (row - 0.5) * faceWidth * 0.05 + (side ? 0 : faceWidth * 0.006);
-            context.beginPath();
-            context.arc(x, y, faceWidth * (definition.style === "glitter" ? 0.012 : 0.009), 0, Math.PI * 2);
-            context.fillStyle = definition.style === "glitter" ? "#fff0a8" : definition.color;
-            context.shadowColor = definition.style === "glitter" ? definition.color : "transparent";
-            context.shadowBlur = definition.style === "glitter" ? faceWidth * 0.025 : 0;
-            context.fill();
-          }
-        });
-      } else {
-        const cheekCenters = [point(205), point(425)];
-        cheekCenters.forEach((cheek, side) => {
-          context.save();
-          context.translate(cheek.x, cheek.y - faceWidth * 0.04);
-          if (definition.style === "hearts") {
-            context.scale(faceWidth * 0.065, faceWidth * 0.065);
-            context.beginPath();
-            context.moveTo(0, 0.6);
-            context.bezierCurveTo(-1.1, -0.05, -0.8, -0.95, 0, -0.38);
-            context.bezierCurveTo(0.8, -0.95, 1.1, -0.05, 0, 0.6);
-            context.fillStyle = definition.color;
-            context.fill();
-          } else if (definition.style === "butterfly") {
-            context.scale(faceWidth * 0.045, faceWidth * 0.045);
-            context.fillStyle = definition.color;
-            context.beginPath();
-            context.ellipse(-0.45, -0.15, 0.42, 0.58, -0.5, 0, Math.PI * 2);
-            context.ellipse(0.45, -0.15, 0.42, 0.58, 0.5, 0, Math.PI * 2);
-            context.ellipse(-0.3, 0.48, 0.28, 0.38, 0.5, 0, Math.PI * 2);
-            context.ellipse(0.3, 0.48, 0.28, 0.38, -0.5, 0, Math.PI * 2);
-            context.fill();
-          } else if (definition.style === "rainbow") {
-            ["#ff6b7b", "#ffbd59", "#80dc8d", "#53b8ff", "#bc7bff"].forEach((color, index) => {
-              context.beginPath();
-              context.arc(0, 0, faceWidth * (0.12 - index * 0.012), Math.PI * 1.1, Math.PI * 1.9);
-              context.strokeStyle = color;
-              context.lineWidth = faceWidth * 0.016;
-              context.stroke();
-            });
-          } else {
-            context.fillStyle = definition.color;
-            context.shadowColor = definition.color;
-            context.shadowBlur = faceWidth * 0.04;
-            context.beginPath();
-            context.arc(0, 0, faceWidth * 0.027, 0, Math.PI * 2);
-            context.fill();
-            if (definition.style === "stars" || definition.style === "eyeStars" || definition.style === "gems") {
-              context.beginPath();
-              context.arc(side ? point(263).x - cheek.x : point(33).x - cheek.x, faceWidth * (definition.style === "eyeStars" ? -0.32 : -0.2), faceWidth * 0.018, 0, Math.PI * 2);
-              context.fill();
-            }
-          }
-          context.restore();
-        });
-      }
-      context.restore();
-      return;
-    }
-
-    if (definition.mode === "paint") {
-      const eyePatch = (indexes, color = definition.color, alpha = "9e") => {
-        traceLandmarkPath(context, localPoints, indexes);
-        context.fillStyle = `${color}${alpha}`;
-        context.fill();
-      };
-      if (["cat", "fox", "deer", "tiger", "leopard"].includes(definition.style)) {
-        [LEFT_EYE, RIGHT_EYE].forEach((eye) => eyePatch(eye, definition.color, "88"));
-      }
-      if (definition.style === "panda" || definition.style === "leopard") {
-        [LEFT_EYE, RIGHT_EYE].forEach((eye) => eyePatch(eye, definition.style === "panda" ? "#26222c" : definition.color, "b0"));
-      }
-      if (["cat", "tiger", "fox", "deer", "clown", "skull"].includes(definition.style)) {
-        const nose = point(1);
-        context.fillStyle = definition.style === "skull" ? "#e9fff7b0" : `${definition.color}b0`;
-        context.beginPath();
-        context.moveTo(nose.x - faceWidth * 0.045, nose.y - faceWidth * 0.01);
-        context.lineTo(nose.x + faceWidth * 0.045, nose.y - faceWidth * 0.01);
-        context.lineTo(nose.x, nose.y + faceWidth * 0.04);
-        context.closePath();
-        context.fill();
-      }
-      if (definition.style === "cat" || definition.style === "tiger" || definition.style === "fox") {
-        context.strokeStyle = definition.style === "tiger" ? "#2c1a11dd" : `${definition.color}e0`;
-        context.lineWidth = faceWidth * 0.016;
-        context.lineCap = "round";
-        [-1, 1].forEach((side) => {
-          const cheek = side < 0 ? point(205) : point(425);
-          for (let i = 0; i < (definition.style === "tiger" ? 3 : 2); i += 1) {
-            context.beginPath();
-            context.moveTo(cheek.x + side * faceWidth * 0.03, cheek.y + faceWidth * (i - 1) * 0.045);
-            context.quadraticCurveTo(cheek.x + side * faceWidth * 0.15, cheek.y + faceWidth * (i - 1) * 0.05, cheek.x + side * faceWidth * 0.24, cheek.y + faceWidth * (i - 1) * 0.07);
-            context.stroke();
-          }
-        });
-      }
-      if (["tiger", "deer", "clown", "skull"].includes(definition.style)) {
-        context.strokeStyle = `${definition.color}e8`;
-        context.lineWidth = faceWidth * (definition.style === "tiger" ? 0.04 : 0.025);
-        context.lineCap = "round";
-        [-1, 1].forEach((side) => {
-          const start = point(10);
-          const brow = side < 0 ? point(70) : point(300);
-          context.beginPath();
-          context.moveTo(start.x, start.y + faceWidth * 0.03);
-          context.quadraticCurveTo(brow.x, brow.y - faceWidth * 0.02, brow.x + side * faceWidth * 0.1, brow.y + faceWidth * 0.08);
-          context.stroke();
-        });
-      }
-      if (definition.style === "deer") {
-        for (let i = 0; i < 6; i += 1) {
-          const x = (i - 2.5) * faceWidth * 0.055;
-          const y = point(10).y + faceWidth * (0.13 + (i % 2) * 0.05);
-          context.beginPath();
-          context.arc(x, y, faceWidth * 0.014, 0, Math.PI * 2);
-          context.fillStyle = "#fff4d5";
-          context.fill();
-        }
-      }
-      if (definition.style === "skull") {
-        traceLandmarkPath(context, localPoints, LIPS);
-        context.fillStyle = "#f4fff1b8";
-        context.fill();
-        [leftEye, rightEye].forEach((eye) => {
-          context.beginPath();
-          context.arc(eye.x, eye.y, faceWidth * 0.09, 0, Math.PI * 2);
-          context.fillStyle = "#132c35d0";
-          context.fill();
-        });
-      }
-      context.restore();
-    }
-  });
-}
-function openPhotoQueue() {
-  return new Promise((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      reject(new Error("Stockage local indisponible"));
-      return;
-    }
-    const request = window.indexedDB.open(PHOTO_QUEUE_DB, 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(PHOTO_QUEUE_STORE)) {
-        request.result.createObjectStore(PHOTO_QUEUE_STORE, { keyPath: "id" });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("Impossible d'ouvrir le stockage local"));
-  });
-}
-
-async function savePhotoLocally(photo) {
-  const database = await openPhotoQueue();
-  await new Promise((resolve, reject) => {
-    const transaction = database.transaction(PHOTO_QUEUE_STORE, "readwrite");
-    transaction.objectStore(PHOTO_QUEUE_STORE).put(photo);
-    transaction.oncomplete = resolve;
-    transaction.onerror = () => reject(transaction.error);
-  });
-  database.close();
-}
-
-async function getQueuedPhotos(eventId) {
-  const database = await openPhotoQueue();
-  const photos = await new Promise((resolve, reject) => {
-    const request = database.transaction(PHOTO_QUEUE_STORE, "readonly").objectStore(PHOTO_QUEUE_STORE).getAll();
-    request.onsuccess = () => resolve(request.result.filter((photo) => photo.eventId === eventId));
-    request.onerror = () => reject(request.error);
-  });
-  database.close();
-  return photos;
-}
-
-async function removeQueuedPhoto(id) {
-  const database = await openPhotoQueue();
-  await new Promise((resolve, reject) => {
-    const transaction = database.transaction(PHOTO_QUEUE_STORE, "readwrite");
-    transaction.objectStore(PHOTO_QUEUE_STORE).delete(id);
-    transaction.oncomplete = resolve;
-    transaction.onerror = () => reject(transaction.error);
-  });
-  database.close();
-}
-
-// Liste riche de 200 défis collectifs, drôles et décalés
 const FUN_CHALLENGES = [
   "Faites votre meilleure tête de zombie tous ensemble !",
   "Prenez une pose de super-héros au sommet de leur gloire !",
@@ -657,15 +249,7 @@ export default function PhotoboothPage({ params }) {
   const eventId = resolvedParams.eventId;
 
   const videoRef = useRef(null);
-  const snapCanvasRef = useRef(null);
-  const snapCaptureCanvasRef = useRef(null);
-  const snapSessionRef = useRef(null);
   const virtualCanvasRef = useRef(null);
-  const faceOverlayCanvasRef = useRef(null);
-  const faceLandmarksRef = useRef([]);
-  const faceEffectRef = useRef(null);
-  const faceEffectImagesRef = useRef(new Map());
-  const faceWorkerRef = useRef(null);
   const segmenterWorkerRef = useRef(null);
   const latestMaskRef = useRef(null);
   const inferencePendingRef = useRef(false);
@@ -686,17 +270,6 @@ export default function PhotoboothPage({ params }) {
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
   const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
-  const [filterPanelTab, setFilterPanelTab] = useState("photo");
-  const [snapLenses, setSnapLenses] = useState([]);
-  const [selectedSnapLensId, setSelectedSnapLensId] = useState(null);
-  const [snapLensStatus, setSnapLensStatus] = useState("idle");
-  const [snapLensActive, setSnapLensActive] = useState(false);
-  const [snapLensError, setSnapLensError] = useState("");
-  const [selectedFaceEffect, setSelectedFaceEffect] = useState(null);
-  const [isFaceFilterReady, setIsFaceFilterReady] = useState(false);
-  const [faceFilterError, setFaceFilterError] = useState("");
-  const [trackedFaceCount, setTrackedFaceCount] = useState(0);
-  const isFaceEffectActive = Boolean(selectedFaceEffect);
   const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
   const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
   const [virtualBackgroundError, setVirtualBackgroundError] = useState("");
@@ -709,8 +282,6 @@ export default function PhotoboothPage({ params }) {
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
-
-  faceEffectRef.current = selectedFaceEffect;
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
@@ -870,253 +441,10 @@ export default function PhotoboothPage({ params }) {
     return () => activeStream?.getTracks().forEach((track) => track.stop());
   }, []);
 
-  const shouldInitializeSnap = (showPhotoFilterSelector && filterPanelTab === "snap") || Boolean(selectedSnapLensId);
-
-  useEffect(() => {
-    if (!shouldInitializeSnap || !cameraStream) return;
-
-    const apiToken = process.env.NEXT_PUBLIC_SNAP_CAMERA_KIT_API_TOKEN;
-    const lensGroupId = process.env.NEXT_PUBLIC_SNAP_CAMERA_KIT_LENS_GROUP_ID || SNAP_SAMPLE_WEB_LENS_GROUP_ID;
-    let active = true;
-    let cameraKit;
-    let session;
-    setSnapLensError("");
-
-    if (!apiToken) {
-      setSnapLensStatus("error");
-      setSnapLensError("Camera Kit n’est pas configuré. Ajoute NEXT_PUBLIC_SNAP_CAMERA_KIT_API_TOKEN dans l’environnement, puis redéploie.");
-      return;
-    }
-
-    setSnapLensStatus("loading");
-    setSnapLenses([]);
-
-    (async () => {
-      try {
-        const { bootstrapCameraKit, createMediaStreamSource, Transform2D } = await import("@snap/camera-kit");
-        cameraKit = await bootstrapCameraKit({ apiToken });
-        if (!active || !snapCanvasRef.current) {
-          await cameraKit.destroy();
-          return;
-        }
-
-        session = await cameraKit.createSession({ liveRenderTarget: snapCanvasRef.current });
-        const source = createMediaStreamSource(cameraStream, {
-          transform: Transform2D.MirrorX,
-          cameraType: "user",
-        });
-        await session.setSource(source);
-        if (!active) {
-          await cameraKit.destroy();
-          return;
-        }
-
-        snapSessionRef.current = session;
-        snapCaptureCanvasRef.current = session.output.capture;
-        session.events.addEventListener("error", (event) => {
-          console.error("Erreur Camera Kit :", event.detail?.error);
-          if (active) setSnapLensError("Une lens Snap a rencontré une erreur. Essaie une autre lens ou reviens à la caméra normale.");
-        });
-
-        const { lenses, errors } = await cameraKit.lensRepository.loadLensGroups([lensGroupId]);
-        if (!active) return;
-        setSnapLenses(lenses || []);
-        if (!lenses?.length) {
-          throw errors?.[0] || new Error("Aucune lens disponible dans ce groupe.");
-        }
-        setSnapLensStatus("ready");
-        await session.play("live");
-        await session.play("capture");
-      } catch (error) {
-        console.error("Impossible de démarrer Camera Kit :", error);
-        if (active) {
-          setSnapLensStatus("error");
-          setSnapLensError("Camera Kit n’a pas pu démarrer. Vérifie le token Staging, le Lens Group ID et l’accès réseau, puis réessaie.");
-        }
-      }
-    })();
-
-    return () => {
-      active = false;
-      const currentKit = cameraKit;
-      const currentSession = session;
-      snapSessionRef.current = null;
-      snapCaptureCanvasRef.current = null;
-      if (currentSession) void currentSession.pause();
-      if (currentKit) void currentKit.destroy().catch(() => {});
-    };
-  }, [cameraStream, shouldInitializeSnap]);
-
-  useEffect(() => {
-    const session = snapSessionRef.current;
-    if (!session || snapLensStatus !== "ready") return;
-
-    let active = true;
-    if (!selectedSnapLensId) {
-      setSnapLensActive(false);
-      void session.removeLens().catch(() => {});
-      return () => { active = false; };
-    }
-
-    const lens = snapLenses.find((item) => item.id === selectedSnapLensId);
-    if (!lens) return;
-    setSnapLensError("");
-    setSnapLensActive(false);
-    session.applyLens(lens).then(async (applied) => {
-      if (!active || !applied) return;
-      await session.play("live");
-      await session.play("capture");
-      if (active) setSnapLensActive(true);
-    }).catch((error) => {
-      console.error("Impossible d’appliquer la lens Snap :", error);
-      if (active) setSnapLensError("Cette lens n’a pas pu être appliquée. Essaie une autre lens.");
-    });
-
-    return () => { active = false; };
-  }, [selectedSnapLensId, snapLensStatus, snapLenses]);
-
   useEffect(() => () => {
     segmenterWorkerRef.current?.terminate();
     segmenterWorkerRef.current = null;
   }, []);
-
-  useEffect(() => {
-    if (!faceEffectRef.current || !videoRef.current || !faceOverlayCanvasRef.current) return;
-
-    let active = true;
-    let animationFrame = 0;
-    let lastInferenceAt = 0;
-    let inferencePending = false;
-    let workerReady = false;
-    const video = videoRef.current;
-    const overlay = faceOverlayCanvasRef.current;
-    const context = overlay.getContext("2d");
-    const input = document.createElement("canvas");
-    const inputContext = input.getContext("2d", { alpha: false });
-    const worker = new Worker(new URL("./face-effects.worker.js", import.meta.url), { type: "module" });
-    faceWorkerRef.current = worker;
-    setFaceFilterError("");
-    setIsFaceFilterReady(false);
-    faceLandmarksRef.current = [];
-    setTrackedFaceCount(0);
-
-    worker.onmessage = ({ data }) => {
-      if (!active) return;
-      if (data.type === "ready") {
-        workerReady = true;
-        setIsFaceFilterReady(true);
-      } else if (data.type === "faces") {
-        const detectedFaces = data.faces || [];
-        const previousFaces = faceLandmarksRef.current;
-        const faceCenter = (face) => face?.[1] || face?.[0] || [0.5, 0.5];
-        const unusedPrevious = new Set(previousFaces.map((_, index) => index));
-        faceLandmarksRef.current = detectedFaces.map((face) => {
-          const center = faceCenter(face);
-          let closestIndex = -1;
-          let closestDistance = 0.12;
-          for (const index of unusedPrevious) {
-            const previousCenter = faceCenter(previousFaces[index]);
-            const distance = Math.hypot(center[0] - previousCenter[0], center[1] - previousCenter[1]);
-            if (distance < closestDistance) {
-              closestDistance = distance;
-              closestIndex = index;
-            }
-          }
-          const previousFace = closestIndex >= 0 ? previousFaces[closestIndex] : null;
-          if (closestIndex >= 0) unusedPrevious.delete(closestIndex);
-          if (!previousFace || previousFace.length !== face.length) return face;
-          return face.map(([x, y, z], pointIndex) => {
-            const previousPoint = previousFace[pointIndex];
-            if (!previousPoint) return [x, y, z];
-            const smoothing = 0.64;
-            return [
-              previousPoint[0] + (x - previousPoint[0]) * smoothing,
-              previousPoint[1] + (y - previousPoint[1]) * smoothing,
-              previousPoint[2] + (z - previousPoint[2]) * smoothing,
-            ];
-          });
-        });
-        setTrackedFaceCount(detectedFaces.length);
-        inferencePending = false;
-      } else if (data.type === "error") {
-        inferencePending = false;
-        setFaceFilterError("Le suivi du visage n’a pas pu démarrer. Vérifie la connexion puis réessaie.");
-      }
-    };
-    worker.onerror = () => {
-      if (!active) return;
-      inferencePending = false;
-      setFaceFilterError("Le suivi du visage est indisponible sur cet appareil.");
-    };
-    worker.postMessage({ type: "init" });
-
-    const renderFaceEffects = (now) => {
-      if (!active) return;
-      const viewWidth = overlay.clientWidth || window.innerWidth;
-      const viewHeight = overlay.clientHeight || window.innerHeight;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const backingWidth = Math.round(viewWidth * pixelRatio);
-      const backingHeight = Math.round(viewHeight * pixelRatio);
-      if (overlay.width !== backingWidth || overlay.height !== backingHeight) {
-        overlay.width = backingWidth;
-        overlay.height = backingHeight;
-      }
-      context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      context?.clearRect(0, 0, viewWidth, viewHeight);
-      if (context) drawFaceEffect(context, faceLandmarksRef.current, viewWidth, viewHeight, faceEffectRef.current, faceEffectImagesRef.current);
-
-      if (workerReady && video.readyState >= 2 && video.videoWidth && !inferencePending && now - lastInferenceAt >= 80) {
-        lastInferenceAt = now;
-        const sourceWidth = video.videoWidth;
-        const sourceHeight = video.videoHeight;
-        const targetAspect = viewWidth / viewHeight;
-        const sourceAspect = sourceWidth / sourceHeight;
-        let cropX = 0;
-        let cropY = 0;
-        let cropWidth = sourceWidth;
-        let cropHeight = sourceHeight;
-        if (sourceAspect > targetAspect) {
-          cropWidth = sourceHeight * targetAspect;
-          cropX = (sourceWidth - cropWidth) / 2;
-        } else {
-          cropHeight = sourceWidth / targetAspect;
-          cropY = (sourceHeight - cropHeight) / 2;
-        }
-        const scale = Math.min(1, 960 / Math.max(viewWidth, viewHeight));
-        const inputWidth = Math.max(1, Math.round(viewWidth * scale));
-        const inputHeight = Math.max(1, Math.round(viewHeight * scale));
-        if (input.width !== inputWidth || input.height !== inputHeight) {
-          input.width = inputWidth;
-          input.height = inputHeight;
-        }
-        inputContext.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, inputWidth, inputHeight);
-        inferencePending = true;
-        createImageBitmap(input)
-          .then((bitmap) => {
-            if (!active) {
-              bitmap.close();
-              return;
-            }
-            worker.postMessage({ type: "frame", bitmap, timestamp: now }, [bitmap]);
-          })
-          .catch(() => {
-            inferencePending = false;
-          });
-      }
-      animationFrame = requestAnimationFrame(renderFaceEffects);
-    };
-
-    animationFrame = requestAnimationFrame(renderFaceEffects);
-    return () => {
-      active = false;
-      cancelAnimationFrame(animationFrame);
-      worker.terminate();
-      if (faceWorkerRef.current === worker) faceWorkerRef.current = null;
-      faceLandmarksRef.current = [];
-      setTrackedFaceCount(0);
-      setIsFaceFilterReady(false);
-    };
-  }, [isFaceEffectActive]);
 
   useEffect(() => {
     if (!selectedVirtualBackground || !videoRef.current || !virtualCanvasRef.current) return;
@@ -1435,14 +763,6 @@ export default function PhotoboothPage({ params }) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
       return;
     }
-    if (selectedFaceEffect && !isFaceFilterReady) {
-      alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
-      return;
-    }
-    if (selectedSnapLensId && !snapLensActive) {
-      alert("La lens Snap est en cours de chargement. Réessaie dans un instant.");
-      return;
-    }
     let timeLeft = 10;
 
     setCountdown(timeLeft);
@@ -1463,14 +783,6 @@ export default function PhotoboothPage({ params }) {
   const startChallengeProcess = () => {
     if (!navigator.onLine || !isOnline) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
-      return;
-    }
-    if (selectedFaceEffect && !isFaceFilterReady) {
-      alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
-      return;
-    }
-    if (selectedSnapLensId && !snapLensActive) {
-      alert("La lens Snap est en cours de chargement. Réessaie dans un instant.");
       return;
     }
     const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % FUN_CHALLENGES.length;
@@ -1505,13 +817,6 @@ export default function PhotoboothPage({ params }) {
   };
 
   const chooseVirtualBackground = async (background) => {
-    if (background && selectedSnapLensId) {
-      setSnapLensError("Désactive la lens Snap avant de choisir un fond virtuel.");
-      setShowBackgroundSelector(false);
-      setFilterPanelTab("snap");
-      setShowPhotoFilterSelector(true);
-      return;
-    }
     setVirtualBackgroundError("");
     if (background && background === selectedVirtualBackground) {
       setShowBackgroundSelector(false);
@@ -1584,14 +889,6 @@ export default function PhotoboothPage({ params }) {
       alert("Le fond virtuel est en préparation. Attends un instant puis réessaie.");
       return;
     }
-    if (selectedFaceEffect && !isFaceFilterReady) {
-      alert("L’effet visage est en cours de chargement. Attends un instant puis réessaie.");
-      return;
-    }
-    if (selectedSnapLensId && !snapLensActive) {
-      alert("La lens Snap est en cours de chargement. Attends un instant puis réessaie.");
-      return;
-    }
 
     // Flash écran : sur mobile, la lumière blanche doit apparaître avant la
     // capture pour éclairer le visage avec la caméra frontale.
@@ -1608,50 +905,25 @@ export default function PhotoboothPage({ params }) {
     const canvas = document.createElement("canvas");
 
     const virtualCanvas = virtualCanvasRef.current;
-    const snapCaptureCanvas = snapLensActive ? snapCaptureCanvasRef.current : null;
-    const hasSnapLens = Boolean(snapCaptureCanvas?.width && snapCaptureCanvas?.height);
-    const faceOverlay = faceOverlayCanvasRef.current;
-    const hasVirtualBackground = !hasSnapLens && Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
-    const useFaceViewport = Boolean(selectedFaceEffect && !hasVirtualBackground && faceOverlay?.width && faceOverlay?.height);
-    canvas.width = hasSnapLens ? snapCaptureCanvas.width : hasVirtualBackground ? virtualCanvas.width : useFaceViewport ? faceOverlay.width : video.videoWidth;
-    canvas.height = hasSnapLens ? snapCaptureCanvas.height : hasVirtualBackground ? virtualCanvas.height : useFaceViewport ? faceOverlay.height : video.videoHeight;
+    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
+    canvas.width = hasVirtualBackground ? virtualCanvas.width : video.videoWidth;
+    canvas.height = hasVirtualBackground ? virtualCanvas.height : video.videoHeight;
 
     const ctx = canvas.getContext("2d");
 
     if (!ctx) return;
 
-    const photoSource = hasSnapLens ? snapCaptureCanvas : hasVirtualBackground ? virtualCanvas : video;
+    const photoSource = hasVirtualBackground ? virtualCanvas : video;
 
     // Le retour caméra avant est inversé pour suivre le mouvement de la personne.
     // Le canevas du fond virtuel est déjà miroir ; la vidéo brute doit l’être ici.
     const activePhotoFilter = PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter);
-    ctx.filter = hasSnapLens
-      ? activePhotoFilter?.css || "none"
-      : selectedPhotoFilter === "natural"
-        ? hasVirtualBackground
-          ? "brightness(1.12) contrast(1.04) saturate(1.06)"
-          : "brightness(4) contrast(1) saturate(1.1)"
-        : activePhotoFilter?.css || "none";
-    if (hasSnapLens) {
-      ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
-    } else if (useFaceViewport) {
-      const sourceAspect = video.videoWidth / video.videoHeight;
-      const targetAspect = canvas.width / canvas.height;
-      let cropX = 0;
-      let cropY = 0;
-      let cropWidth = video.videoWidth;
-      let cropHeight = video.videoHeight;
-      if (sourceAspect > targetAspect) {
-        cropWidth = video.videoHeight * targetAspect;
-        cropX = (video.videoWidth - cropWidth) / 2;
-      } else {
-        cropHeight = video.videoWidth / targetAspect;
-        cropY = (video.videoHeight - cropHeight) / 2;
-      }
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
-    } else if (!hasVirtualBackground) {
+    ctx.filter = selectedPhotoFilter === "natural"
+      ? hasVirtualBackground
+        ? "brightness(1.12) contrast(1.04) saturate(1.06)"
+        : "brightness(4) contrast(1) saturate(1.1)"
+      : activePhotoFilter?.css || "none";
+    if (!hasVirtualBackground) {
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
       ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
@@ -1661,10 +933,6 @@ export default function PhotoboothPage({ params }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = "none";
     setFlash(false);
-
-    if (selectedFaceEffect) {
-      drawFaceEffect(ctx, faceLandmarksRef.current, canvas.width, canvas.height, selectedFaceEffect, faceEffectImagesRef.current);
-    }
 
     if (frameUrl) {
       const img = await loadImage(frameUrl);
@@ -1815,7 +1083,7 @@ export default function PhotoboothPage({ params }) {
         playsInline
         muted
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
-        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${snapLensActive || (selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
       <canvas
         ref={virtualCanvasRef}
@@ -1823,18 +1091,6 @@ export default function PhotoboothPage({ params }) {
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
         className={`absolute inset-0 w-full h-full object-fill z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
-      <canvas
-        ref={snapCanvasRef}
-        aria-label="Aperçu caméra avec lens Snap"
-        style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
-        className={`absolute inset-0 h-full w-full object-cover z-0 ${!snapLensActive || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
-      />
-      <canvas
-        ref={faceOverlayCanvasRef}
-        aria-label="Effet visage suivi par la caméra"
-        className={`absolute inset-0 z-[5] h-full w-full pointer-events-none ${!selectedFaceEffect || step !== 'live' || flash ? 'hidden' : ''}`}
-      />
-
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
       {!darkMode && step === 'live' && countdown === null && challengeTimer === null && (
         <div className="absolute inset-0 bg-slate-200/10 pointer-events-none z-0" />
@@ -2028,7 +1284,6 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowBackgroundSelector(false);
                 setShowFrameSelector(false);
-                setFilterPanelTab("photo");
                 setShowPhotoFilterSelector(!showPhotoFilterSelector);
               }}
               aria-label="Choisir un filtre photo"
@@ -2048,54 +1303,7 @@ export default function PhotoboothPage({ params }) {
               <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
                 darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
               }`}>
-                <div className="mb-3 flex rounded-xl border border-white/15 bg-black/15 p-1" role="tablist" aria-label="Type de filtre">
-                  {[{ id: "photo", label: "Filtres photo" }, { id: "face", label: "Effets visage" }, { id: "snap", label: "Lenses Snap" }].map((tab) => (
-                    <button key={tab.id} type="button" role="tab" aria-selected={filterPanelTab === tab.id}
-                      onClick={() => setFilterPanelTab(tab.id)}
-                      className={`flex-1 rounded-lg px-3 py-2 text-xs font-black transition-colors ${filterPanelTab === tab.id ? "bg-[#D080A0] text-[#170c2c]" : "opacity-80 hover:opacity-100"}`}>
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                {filterPanelTab === "snap" ? (
-                  <>
-                    <p className="mb-2 text-xs font-black uppercase tracking-widest text-[#D080A0]">Lenses AR Camera Kit</p>
-                    <p className="mb-3 text-[11px] opacity-75">Ces lenses de démonstration Snap servent à vérifier le moteur AR. Le groupe de test peut être remplacé par ton propre groupe Lens.</p>
-                    {snapLensStatus === "loading" && <p className="mb-3 text-xs opacity-80">Connexion à Camera Kit et chargement des lenses…</p>}
-                    {snapLensError && <p role="alert" className="mb-3 text-xs text-pink-300">{snapLensError}</p>}
-                    {snapLensStatus === "ready" && (
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        <button type="button" onClick={() => { setSelectedSnapLensId(null); setSnapLensError(""); }}
-                          aria-pressed={!selectedSnapLensId}
-                          className={`min-h-[64px] rounded-xl border px-3 py-2 text-xs font-bold ${!selectedSnapLensId ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
-                          Caméra sans lens
-                        </button>
-                        {snapLenses.map((lens) => {
-                          const lensId = lens.id || lens.identifier;
-                          return (
-                            <button key={lensId} type="button"
-                            onClick={() => {
-                                if (selectedVirtualBackground) {
-                                  setSnapLensError("Désactive le fond virtuel avant de choisir une lens Snap.");
-                                  return;
-                                }
-                                setSelectedFaceEffect(null);
-                                setSelectedSnapLensId(lensId);
-                                setSnapLensError("");
-                              }}
-                              aria-pressed={selectedSnapLensId === lensId}
-                              className={`min-h-[64px] rounded-xl border px-3 py-2 text-xs font-bold ${selectedSnapLensId === lensId ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
-                              {lens.name || lensId}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <p className="mt-3 text-[11px] opacity-75">Le mode staging Snap affiche son filigrane. Les fonds virtuels ne se combinent pas encore avec les lenses Camera Kit.</p>
-                  </>
-                ) : filterPanelTab === "photo" ? (
-                  <>
-                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles et filtres couleur</p>
+                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles et filtres couleur</p>
                     <div className="grid grid-cols-2 gap-2">
                       {PHOTO_FILTERS.map((filter) => (
                         <button key={filter.id} type="button" onClick={() => setSelectedPhotoFilter(filter.id)}
@@ -2107,27 +1315,7 @@ export default function PhotoboothPage({ params }) {
                       ))}
                     </div>
                     <p className="mt-3 text-[11px] opacity-75">Inspirés des rendus photo classiques, ils s’appliquent à l’aperçu et à la photo.</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Lentilles suivies par le visage</p>
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                      {FACE_EFFECTS.map((effect) => (
-                        <button key={effect.id || "no-face-effect"} type="button"
-                          onClick={() => { setSelectedSnapLensId(null); setSelectedFaceEffect(effect.id); setFaceFilterError(""); }}
-                          aria-pressed={selectedFaceEffect === effect.id}
-                          className={`flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition-all active:scale-95 ${selectedFaceEffect === effect.id ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
-                          {effect.asset ? <img src={effect.asset} alt="" className="h-12 w-full object-contain" /> : <span className="flex h-12 items-center text-2xl">{effect.icon || "✨"}</span>}
-                          {effect.label}
-                        </button>
-                      ))}
-                    </div>
-                    {selectedFaceEffect && !isFaceFilterReady && !faceFilterError && <p className="mt-3 text-[11px] opacity-75">Chargement du suivi visage…</p>}
-                    {selectedFaceEffect && isFaceFilterReady && !trackedFaceCount && <p className="mt-3 text-[11px] opacity-75">Place ton visage devant la caméra pour voir l’effet.</p>}
-                    {faceFilterError && <p role="alert" className="mt-3 text-xs text-pink-300">{faceFilterError}</p>}
-                    <p className="mt-3 text-[11px] opacity-75">40 effets visage suivent les yeux, les joues et le contour du visage. La précision dépend de la lumière et de la caméra.</p>
-                  </>
-                )}
+
               </div>
             </div>
           )}
