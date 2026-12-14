@@ -518,14 +518,17 @@ export default function PhotoboothPage({ params }) {
               lastMaskImage.data[pixel] = 255;
               lastMaskImage.data[pixel + 1] = 255;
               lastMaskImage.data[pixel + 2] = 255;
-              lastMaskImage.data[pixel + 3] = Math.round(Math.max(0, Math.min(1, (values[index] - 0.28) / 0.48)) * 255);
+              const confidence = Math.max(0, Math.min(1, (values[index] - 0.3) / 0.48));
+              const featheredConfidence = confidence * confidence * (3 - 2 * confidence);
+              lastMaskImage.data[pixel + 3] = Math.round(featheredConfidence * 255);
             }
             maskSourceContext.putImageData(lastMaskImage, 0, 0);
             alphaContext.clearRect(0, 0, alphaCanvas.width, alphaCanvas.height);
             alphaContext.save();
             alphaContext.translate(alphaCanvas.width, 0);
             alphaContext.scale(-1, 1);
-            alphaContext.filter = "blur(1.2px)";
+            alphaContext.imageSmoothingEnabled = true;
+            alphaContext.filter = "blur(0.9px)";
             alphaContext.drawImage(maskSourceCanvas, 0, 0);
             alphaContext.restore();
             mask.close();
@@ -655,7 +658,7 @@ export default function PhotoboothPage({ params }) {
       );
       segmenterRef.current = await ImageSegmenter.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite",
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
         },
         runningMode: "VIDEO",
         outputCategoryMask: false,
