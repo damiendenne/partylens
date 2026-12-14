@@ -55,7 +55,7 @@ export default function SuperAdminClientPage() {
   }, [clientId]);
 
   if (loading) return <main className="min-h-screen bg-[#0f071e] p-8 text-white"><div className="mx-auto flex max-w-5xl items-center gap-3"><Loader2 className="animate-spin" /> Chargement de la fiche client…</div></main>;
-  if (error && !data) return <main className="min-h-screen bg-[#0f071e] p-8 text-white"><button onClick={() => router.back()} className="mb-6 inline-flex items-center gap-2"><ArrowLeft size={18} /> Retour</button><p className="rounded-2xl border border-red-300/30 p-5">{error}</p></main>;
+  if (error && !data) return <main className="min-h-screen bg-[#0f071e] p-8 text-white"><button onClick={() => router.push('/super-admin')} className="mb-6 inline-flex items-center gap-2"><ArrowLeft size={18} /> Retour à la console</button><p className="rounded-2xl border border-red-300/30 p-5">{error}</p></main>;
   const { client, events = [], rentals = [], orders = [], stripeInvoices = [] } = data || {};
 
   return <main className="min-h-screen bg-[#0f071e] px-4 py-8 text-white sm:px-8">

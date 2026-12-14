@@ -1,4 +1,5 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -23,18 +24,9 @@ export default function DJDashboard() {
   const [addingRequest, setAddingRequest] = useState('');
   const [youtubePlaylistId, setYoutubePlaylistId] = useState('');
   const [activeTab, setActiveTab] = useState('music');
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = localStorage.getItem('partylens_dark_mode');
-    return saved === null ? true : JSON.parse(saved);
-  });
+  const [darkMode, setDarkMode] = useThemeMode();
 
-  // Gestion du mode jour/nuit avec localStorage
-  const toggleDarkMode = () => {
-    const newMode = !darkMode;
-    setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
-  };
+  const toggleDarkMode = () => setDarkMode((current) => !current);
 
   useEffect(() => {
     if (!eventId) return;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
@@ -14,8 +15,7 @@ export default function ProfilPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notify, setNotify] = useState({ show: false, msg: "", type: "success" });
-  const [darkMode, setDarkMode] = useState(true);
-  
+  const [darkMode, setDarkMode] = useThemeMode();
   // ÉTATS DE LA MODALE DE SUPPRESSION
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -29,7 +29,6 @@ export default function ProfilPage() {
     zip: '',
     city: ''
   });
-  
   const [packInfo, setPackInfo] = useState({
     plan: 'Aucun',
     billingCycle: '-',
@@ -37,18 +36,9 @@ export default function ProfilPage() {
     totalAmount: 0
   });
 
-  // Gestion du mode jour/nuit avec localStorage
-  useEffect(() => {
-    const savedMode = localStorage.getItem('partylens_dark_mode');
-    if (savedMode !== null) {
-      setDarkMode(JSON.parse(savedMode));
-    }
-  }, []);
-
   const toggleDarkMode = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
   };
 
   useEffect(() => {
@@ -111,14 +101,12 @@ export default function ProfilPage() {
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmText !== "SUPPRIMER") return;
-    
     setDeleting(true);
     try {
       const eventsRef = collection(db, "events");
       const q = query(eventsRef, where("userId", "==", user.uid));
       const querySnapshot = await getDocs(q);
-      
-      const deletePromises = querySnapshot.docs.map((eventDoc) => 
+      const deletePromises = querySnapshot.docs.map((eventDoc) =>
         deleteDoc(doc(db, "events", eventDoc.id))
       );
       await Promise.all(deletePromises);
@@ -141,8 +129,8 @@ export default function ProfilPage() {
     }
   };
 
-  const cardBg = darkMode 
-    ? 'bg-[#170c2c] border border-white/10 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]' 
+  const cardBg = darkMode
+    ? 'bg-[#170c2c] border border-white/10 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]'
     : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg';
 
   if (loading) {
@@ -160,7 +148,6 @@ export default function ProfilPage() {
     <main className={`min-h-screen relative overflow-hidden p-6 md:p-12 font-sans flex flex-col transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white' : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
-      
       {/* Halos de lumière d'ambiance */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode && (
@@ -172,11 +159,11 @@ export default function ProfilPage() {
       </div>
 
       {/* BOUTON TOGGLE MODE EN HAUT À DROITE */}
-      <button 
+      <button
         onClick={toggleDarkMode}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
-          darkMode 
-            ? 'bg-white/15 text-[#D080A0] border-white/20 hover:bg-white/25' 
+          darkMode
+            ? 'bg-white/15 text-[#D080A0] border-white/20 hover:bg-white/25'
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -186,14 +173,13 @@ export default function ProfilPage() {
       </button>
 
       <div className="max-w-5xl mx-auto relative z-10 w-full flex-grow">
-        
         {/* HEADER */}
         <header className="mb-12 flex items-center gap-6">
-          <button 
-            onClick={() => router.back()} 
+          <button
+            onClick={() => router.push('/admin')}
             className={`p-4 rounded-2xl transition-all border backdrop-blur-xl cursor-pointer ${
-              darkMode 
-                ? 'bg-white/10 hover:bg-white/25 border-white/15 text-white' 
+              darkMode
+                ? 'bg-white/10 hover:bg-white/25 border-white/15 text-white'
                 : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700 shadow-md'
             }`}
           >
@@ -208,12 +194,10 @@ export default function ProfilPage() {
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          
           {/* COLONNE GAUCHE (Formulaire) */}
           <div className="md:col-span-2 space-y-6">
             <div className={`p-8 sm:p-10 rounded-[45px] transition-colors duration-300 ${cardBg}`}>
               <h2 className={`text-xl font-black uppercase italic tracking-widest mb-8 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Informations Personnelles</h2>
-              
               <form onSubmit={handleSave} className="space-y-5">
                 <div className="relative">
                   <User className="absolute left-5 top-5 text-[#D080A0]" size={18} />
@@ -242,9 +226,9 @@ export default function ProfilPage() {
                   </div>
                 </div>
 
-                <button 
-                  type="submit" 
-                  disabled={saving} 
+                <button
+                  type="submit"
+                  disabled={saving}
                   className="w-full mt-8 py-6 bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-[25px] font-black uppercase text-[11px] tracking-[0.3em] shadow-lg border-none text-white cursor-pointer active:scale-95 hover:scale-[1.02] transition-all flex justify-center items-center gap-3"
                 >
                   {saving ? <Loader2 className="animate-spin" size={18} /> : <><Save size={18} /> ENREGISTRER LES MODIFICATIONS</>}
@@ -255,7 +239,6 @@ export default function ProfilPage() {
 
           {/* COLONNE DROITE (Abonnement + Suppression) */}
           <div className="space-y-6">
-            
             {/* ABONNEMENT */}
             <div className={`p-8 rounded-[45px] flex flex-col transition-colors duration-300 ${cardBg}`}>
               <div className="w-12 h-12 bg-[#D080A0] rounded-2xl flex items-center justify-center mb-6 border border-[#D080A0] text-[#D080A0]">
@@ -263,7 +246,6 @@ export default function ProfilPage() {
               </div>
               <h2 className={`text-[10px] font-black uppercase tracking-[0.3em] mb-2 ${darkMode ? 'text-gray-300' : 'text-slate-600'}`}>Abonnement Actuel</h2>
               <p className={`text-3xl font-black italic uppercase mb-6 tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>PACK <span className="text-[#D080A0]">{packInfo.plan}</span></p>
-              
               <div className={`space-y-4 mb-8 border-b pb-4 ${darkMode ? 'border-white/10' : 'border-slate-300'}`}>
                 <div className="flex justify-between items-center text-[11px] font-bold pb-1">
                   <span className={`uppercase ${darkMode ? 'text-gray-400' : 'text-slate-500'}`}>Facturation</span>
@@ -275,8 +257,8 @@ export default function ProfilPage() {
                 </div>
               </div>
 
-              <Link 
-                href="/admin/plan-selection" 
+              <Link
+                href="/admin/plan-selection"
                 className={`w-full mt-auto py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all border cursor-pointer flex items-center justify-center no-underline text-center ${
                   darkMode ? 'bg-white/10 hover:bg-white/25 text-white border-white/15' : 'bg-slate-200 hover:bg-slate-300 text-slate-800 border-slate-300'
                 }`}
@@ -294,7 +276,7 @@ export default function ProfilPage() {
               <p className={`text-[10px] font-bold mb-6 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>
                 La suppression de votre compte est définitive. Toutes vos données, soirées et photos seront effacées instantanément.
               </p>
-              <button 
+              <button
                 onClick={() => setShowDeleteModal(true)}
                 className="w-full py-4 bg-transparent border border-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all cursor-pointer"
               >
@@ -312,11 +294,9 @@ export default function ProfilPage() {
           <div className={`w-full max-w-md p-8 sm:p-10 rounded-[45px] border border-[#D080A0] relative shadow-2xl ${
             darkMode ? 'bg-[#1a0831] text-white' : 'bg-white text-slate-900'
           }`}>
-            
             <button onClick={() => {setShowDeleteModal(false); setDeleteConfirmText("");}} className={`absolute top-6 right-6 bg-transparent border-none cursor-pointer ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}>
               <X size={20}/>
             </button>
-            
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-[#D080A0] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#D080A0] text-[#D080A0]">
                 <AlertTriangle size={24} />
@@ -327,9 +307,9 @@ export default function ProfilPage() {
               </p>
             </div>
 
-            <input 
-              type="text" 
-              placeholder="Tapez SUPPRIMER" 
+            <input
+              type="text"
+              placeholder="Tapez SUPPRIMER"
               className={`w-full p-4 mb-6 rounded-2xl border border-[#D080A0] font-black uppercase text-center outline-none focus:border-[#D080A0] transition-colors ${
                 darkMode ? 'bg-black/50 text-white' : 'bg-slate-100 text-slate-900'
               }`}
@@ -337,7 +317,7 @@ export default function ProfilPage() {
               onChange={(e) => setDeleteConfirmText(e.target.value)}
             />
 
-            <button 
+            <button
               onClick={handleDeleteAccount}
               disabled={deleteConfirmText !== "SUPPRIMER" || deleting}
               className="w-full py-5 bg-[#D080A0] text-white rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all border-none cursor-pointer flex items-center justify-center gap-2 hover:bg-[#D080A0] disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"

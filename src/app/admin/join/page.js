@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from "react";
 import { db, auth } from "@/lib/firebase";
 import { collection, query, where, getDocs, updateDoc, doc, arrayUnion } from "firebase/firestore";
@@ -10,21 +11,12 @@ import Link from "next/link";
 export default function JoinRegie() {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const router = useRouter();
-
-  // Gestion du mode jour/nuit avec localStorage
-  useEffect(() => {
-    const savedMode = localStorage.getItem('partylens_dark_mode');
-    if (savedMode !== null) {
-      setDarkMode(JSON.parse(savedMode));
-    }
-  }, []);
 
   const toggleDarkMode = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
   };
 
   const handleJoin = async (e) => {

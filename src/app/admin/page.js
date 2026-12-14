@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
@@ -45,7 +46,7 @@ function AdminContent() {
   const router = useRouter();
   const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
 
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [user, setUser] = useState(null);
   const [userData, setUserData] = useState(null);
   const [myEvents, setMyEvents] = useState([]);
@@ -88,7 +89,6 @@ function AdminContent() {
 
         const uData = snap.data();
         setUserData(uData);
-        
         unsubEvents();
 
         let qEvents;
@@ -167,7 +167,6 @@ function AdminContent() {
   const isPlanValid = () => {
     if (user?.email?.toLowerCase() === FREE_OWNER_EMAIL) return true;
     if (!userData?.plan) return false;
-    
     if (userData.plan === "DEMO") {
       if (myEvents && myEvents.length > 0) {
         return false;
@@ -223,7 +222,7 @@ function AdminContent() {
   const handleStartCreate = () => {
     if (!isPlanValid()) {
       router.push('/admin/plan-selection');
-      return; 
+      return;
     }
 
     setFormData({ eventName: "", includeUsb: false });
@@ -359,27 +358,26 @@ function AdminContent() {
 
   const validSubscription = isPlanValid();
 
-  const cardBg = darkMode 
-    ? 'bg-[#170c2c] border border-white/10 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]' 
-    : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg';
+  const cardBg = `admin-dashboard-card ${darkMode
+    ? 'bg-[#170c2c] border border-white/10 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]'
+    : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg'}`;
 
-  const inputBg = darkMode 
-    ? 'bg-[#150a28] border-white/10 text-white placeholder-gray-500 focus:border-[#D080A0]' 
+  const inputBg = darkMode
+    ? 'bg-[#150a28] border-white/10 text-white placeholder-gray-500 focus:border-[#D080A0]'
     : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-[#D080A0]';
 
   return (
-    <main className={`min-h-screen relative overflow-hidden p-6 md:p-12 font-sans transition-colors duration-300 flex flex-col ${
-      darkMode 
-        ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white' 
+    <main className={`admin-dashboard min-h-screen relative overflow-hidden p-6 md:p-12 font-sans transition-colors duration-300 flex flex-col ${
+      darkMode
+        ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white'
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
-      
       {/* Bouton Switch Mode Clair / Sombre */}
-      <button 
+      <button
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
-          darkMode 
-            ? 'bg-white/15 text-[#D080A0] border-white/20 hover:bg-white/25' 
+          darkMode
+            ? 'bg-white/15 text-[#D080A0] border-white/20 hover:bg-white/25'
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -414,7 +412,7 @@ function AdminContent() {
 
                 <Link
                   href="/avis"
-                  className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] px-6 py-3 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase border border-[#D080A0] no-underline transition-all shadow-[0_0_15px_rgba(208,128,160,0.2)]"
+                  className="admin-dashboard-action bg-[#D080A0] hover:bg-[#D080A0] text-white px-6 py-3 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase border border-[#D080A0] no-underline transition-all shadow-[0_0_15px_rgba(208,128,160,0.2)]"
                 >
                   <Star size={16} /> AVIS
                 </Link>
@@ -440,7 +438,7 @@ function AdminContent() {
             {userData?.linkedDjCode && (
               <div className={`mb-10 p-6 rounded-[30px] flex flex-col md:flex-row items-center justify-between gap-6 ${cardBg}`}>
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-[#D080A0] rounded-xl border border-[#D080A0] text-[#D080A0]">
+                  <div className="p-3 bg-[#D080A0] rounded-xl border border-[#D080A0] text-white">
                     <Edit2 size={20} />
                   </div>
 
@@ -480,8 +478,8 @@ function AdminContent() {
                       setIsEditingCode(true);
                     }}
                     className={`px-8 py-3 rounded-xl font-black uppercase text-[10px] cursor-pointer transition-all ${
-                      darkMode 
-                        ? 'bg-white/5 hover:bg-white/10 text-white border border-white/10' 
+                      darkMode
+                        ? 'bg-white/5 hover:bg-white/10 text-white border border-white/10'
                         : 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
                     }`}
                   >
@@ -507,7 +505,7 @@ function AdminContent() {
                   {/* Partie gauche : Nom de la soirée et badge USB */}
                   <div className="flex flex-col gap-2 max-w-sm">
                     {event.usbOrdered && (
-                      <div className="flex items-center gap-2 bg-[#D080A0] text-[#D080A0] px-3 py-1 rounded-full border border-[#D080A0] w-fit">
+                      <div className="flex items-center gap-2 bg-[#D080A0] text-white px-3 py-1 rounded-full border border-[#D080A0] w-fit">
                         <Package size={12} />
                         <span className="text-[8px] font-black uppercase tracking-tighter">Clé USB incluse</span>
                       </div>
@@ -535,8 +533,8 @@ function AdminContent() {
                     <Link
                       href={`/event/${event.id}`}
                       className={`px-4 py-3 rounded-xl font-black uppercase text-[9px] tracking-wider transition-all no-underline flex items-center gap-1.5 ${
-                        darkMode 
-                          ? 'bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/10' 
+                        darkMode
+                          ? 'bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/10'
                           : 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
                       }`}
                     >
@@ -545,14 +543,14 @@ function AdminContent() {
 
                     <Link
                       href={`/admin/${event.id}/galerie`}
-                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
+                      className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <ImageIcon size={12} /> GALERIE
                     </Link>
 
                     <Link
                       href={`/event/${event.id}/guestbook`}
-                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
+                      className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <BookOpen size={12} /> LIVRE D'OR
                     </Link>
@@ -560,7 +558,7 @@ function AdminContent() {
                     {/* Bouton FOND DIAPO relié au catalogue de cadres avec transmission de l'eventId */}
                     <Link
                       href={`/admin/catalogue-cadres?eventId=${event.id}`}
-                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
+                      className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Palette size={12} /> FOND DIAPO
                     </Link>
@@ -568,7 +566,7 @@ function AdminContent() {
                     {/* Bouton DIAPORAMA relié à la vue live / diaporama de l'événement */}
                     <Link
                       href={`/admin/${event.id}/live`}
-                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
+                      className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Presentation size={12} /> DIAPORAMA
                     </Link>
@@ -576,7 +574,7 @@ function AdminContent() {
                     {/* Bouton PHOTOBOOTH mis à jour */}
                     <Link
                       href={`/photobooth/${event.id}`}
-                      className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
+                      className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Camera size={12} /> PHOTOBOOTH
                     </Link>
@@ -593,14 +591,14 @@ function AdminContent() {
                     {userData?.role === 'dj' && (
                       <button
                         onClick={() => handleHideEvent(event.id)}
-                        className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] rounded-xl font-black uppercase text-[9px] border border-[#D080A0] cursor-pointer flex items-center gap-1.5 transition-all"
+                        className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] border border-[#D080A0] cursor-pointer flex items-center gap-1.5 transition-all"
                       >
                         <EyeOff size={12} /> MASQUER
                       </button>
                     )}
                   </div>
 
-                  <div className={`w-full rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
+                  <div className={`admin-dashboard-options w-full rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
                     <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-[#D080A0]">Options page invités</p>
                     <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
                       {[
@@ -613,7 +611,7 @@ function AdminContent() {
                       ].map(([key, label]) => {
                         const checked = event.guestOptions?.[key] !== false;
                         return (
-                          <label key={key} className="flex cursor-pointer items-center gap-2 text-[9px] font-bold uppercase">
+                          <label key={key} className="admin-dashboard-option-label flex cursor-pointer items-center gap-2 text-[9px] font-bold uppercase">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -631,7 +629,6 @@ function AdminContent() {
             </div>
           </div>
         )}
-        
         {step === 1 && (
           <div className={`p-12 rounded-[50px] max-w-xl mx-auto text-center animate-in zoom-in shadow-2xl ${cardBg}`}>
             <button onClick={() => setStep(0)} className={`mb-10 bg-transparent border-none cursor-pointer font-black flex items-center gap-2 ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>
@@ -650,8 +647,8 @@ function AdminContent() {
             <div
               onClick={() => setFormData({ ...formData, includeUsb: !formData.includeUsb })}
               className={`mt-6 w-full p-6 rounded-[30px] border transition-all cursor-pointer flex items-center justify-between ${
-                formData.includeUsb 
-                  ? 'bg-[#D080A0] border-[#D080A0] shadow-[0_0_20px_rgba(208,128,160,0.2)]' 
+                formData.includeUsb
+                  ? 'bg-[#D080A0] border-[#D080A0] shadow-[0_0_20px_rgba(208,128,160,0.2)]'
                   : darkMode ? 'bg-white/5 border-white/10 hover:border-white/20' : 'bg-white/60 border-slate-300 hover:border-slate-400'
               }`}
             >

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { browserLocalPersistence, createUserWithEmailAndPassword, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Projector, ShieldCheck, Sparkles, Usb } from "lucide-react";
 import { auth, db } from "@/lib/firebase";
 import RentalContract from "./RentalContract";
@@ -99,6 +99,7 @@ export default function LocationPhotoboothPage() {
     event.preventDefault();
     setAuthLoading(true); setMessage("");
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const credential = authMode === "login"
         ? await signInWithEmailAndPassword(auth, authForm.email.trim(), authForm.password)
         : await createUserWithEmailAndPassword(auth, authForm.email.trim(), authForm.password);

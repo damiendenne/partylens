@@ -1,9 +1,11 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, FileText, Scale, ShieldCheck, Sun, Moon, LockKeyhole } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import Link from 'next/link';
 
 const documents = [
   { id: 'cgu', label: "Conditions d'utilisation", icon: FileText },
@@ -24,7 +26,7 @@ function Section({ title, children, darkMode }) {
 export default function LegalPage({ initialTab = 'cgu' }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const title = documents.find((document) => document.id === activeTab)?.label || documents[0].label;
 
   return (
@@ -36,7 +38,7 @@ export default function LegalPage({ initialTab = 'cgu' }) {
 
       <div className="w-full max-w-5xl mx-auto relative z-10">
         <header className="mb-10 flex justify-between items-center pr-24 md:pr-0">
-          <button onClick={() => router.back()} className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-2xl border shadow-md ${darkMode ? 'bg-white/10 text-white border-white/20' : 'bg-white text-[#493544] border-[#dfcbd5]'}`}><ArrowLeft size={16} /> Retour</button>
+          <Link href="/" className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-2xl border shadow-md no-underline ${darkMode ? 'bg-white/10 text-white border-white/20' : 'bg-white text-[#493544] border-[#dfcbd5]'}`}><ArrowLeft size={16} /> Accueil</Link>
           <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
           <div className="w-20 hidden md:block" />
         </header>
@@ -48,7 +50,7 @@ export default function LegalPage({ initialTab = 'cgu' }) {
         </div>
 
         <article className={`p-8 md:p-12 rounded-[36px] border shadow-xl ${darkMode ? 'bg-[#170c2c]/90 border-white/10' : 'bg-white/90 border-[#ead8e0]'}`}>
-          <div className={`mb-8 border-b pb-5 ${darkMode ? 'border-white/10' : 'border-[#ead8e0]'}`}><p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#B85B83]">PartyLens France</p><h2 className={`mt-2 text-2xl md:text-3xl font-black uppercase italic ${darkMode ? 'text-white' : 'text-[#2b1d29]'}`}>{title}</h2><p className={`mt-2 text-xs ${darkMode ? 'text-slate-400' : 'text-[#765d6c]'}`}>Dernière mise à jour : 10 décembre 2026</p></div>
+          <div className={`mb-8 border-b pb-5 ${darkMode ? 'border-white/10' : 'border-[#ead8e0]'}`}><p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#B85B83]">PartyLens France</p><h2 className={`mt-2 text-2xl md:text-3xl font-black uppercase italic ${darkMode ? 'text-white' : 'text-[#2b1d29]'}`}>{title}</h2><p className={`mt-2 text-xs ${darkMode ? 'text-slate-400' : 'text-[#765d6c]'}`}>Dernière mise à jour : 14 décembre 2026</p></div>
 
           {activeTab === 'cgu' && <div className="space-y-7 text-sm leading-7">
             <Section title="1. Objet" darkMode={darkMode}><p>PartyLens est une plateforme qui permet à un organisateur de créer un espace pour un événement : galerie photo, diaporama live, photobooth depuis un téléphone ou une tablette, livre d'or écrit et audio, demandes musicales et demandes karaoké lorsque l'option est activée.</p></Section>
@@ -72,9 +74,9 @@ export default function LegalPage({ initialTab = 'cgu' }) {
 
           {activeTab === 'privacy' && <div className="space-y-7 text-sm leading-7">
             <Section title="1. Responsable du traitement" darkMode={darkMode}><p>Le responsable du traitement est PartyLens France. Contact : contact@partylens.fr - 07 87 01 60 77 - 30 Trouhel, 44460 Fégréac, France.</p></Section>
-            <Section title="2. Données collectées" darkMode={darkMode}><p>Selon l'utilisation du site, PartyLens peut traiter l'adresse e-mail, le mot de passe géré par Firebase Authentication, le téléphone, l'adresse de facturation, les informations d'événement, les photos, vidéos, messages audio, messages du livre d'or, demandes musicales ou karaoké et les informations nécessaires aux commandes.</p></Section>
+            <Section title="2. Données collectées" darkMode={darkMode}><p>Selon l'utilisation du site, PartyLens peut traiter l'adresse e-mail, le mot de passe géré par Firebase Authentication, le téléphone, l'adresse de facturation, les informations d'événement, les photos, vidéos, messages audio, messages du livre d'or, demandes musicales ou karaoké et les informations nécessaires aux commandes. Dans le photobooth, le flux de la caméra est utilisé sur l'appareil pour afficher l'aperçu et, si un fond virtuel est activé, effectuer le détourage. La photo est envoyée à la galerie PartyLens uniquement lorsque l'utilisateur la prend.</p></Section>
             <Section title="3. Finalités et bases" darkMode={darkMode}><p>Ces données servent à créer et sécuriser un compte, fournir les fonctions de l'événement, modérer les contenus, traiter les paiements et livraisons, répondre au support et respecter les obligations légales. Le traitement repose selon le cas sur l'exécution du contrat, le consentement, l'intérêt légitime ou une obligation légale.</p></Section>
-            <Section title="4. Destinataires" darkMode={darkMode}><p>Les données peuvent être traitées par Firebase pour l'authentification, la base et le stockage, Stripe pour le paiement, Vercel pour l'hébergement de l'application, Resend pour certains e-mails et YouTube ou Spotify lorsque l'organisateur active une connexion. PartyLens ne vend pas les données personnelles.</p></Section>
+            <Section title="4. Destinataires" darkMode={darkMode}><p>Les données peuvent être traitées par Firebase pour l'authentification, la base et le stockage, Stripe pour le paiement, Vercel pour l'hébergement de l'application et Resend ou Brevo pour certains e-mails. YouTube ou Spotify peuvent intervenir lorsque l'organisateur active une connexion à ces services. PartyLens ne vend pas les données personnelles.</p></Section>
             <Section title="5. Conservation et suppression" darkMode={darkMode}><p>Les données sont conservées pendant la durée nécessaire au compte, à l'événement, au support et aux obligations légales. L'organisateur peut demander la suppression d'un événement ou de son compte, sous réserve des données qui doivent être conservées légalement.</p></Section>
             <Section title="6. Vos droits" darkMode={darkMode}><p>Vous pouvez demander l'accès, la rectification, l'effacement, la limitation ou l'opposition lorsque ces droits s'appliquent. Écrivez à contact@partylens.fr en précisant votre demande. Vous pouvez également contacter la CNIL.</p></Section>
           </div>}

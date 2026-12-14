@@ -1,7 +1,8 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, updateProfile, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, ArrowRight, Sun, Moon } from 'lucide-react';
@@ -77,6 +78,7 @@ function RegisterContent({ darkMode }) {
 
     setLoading(true);
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const res = googleUser
         ? { user: googleUser }
         : await createUserWithEmailAndPassword(auth, email, password);
@@ -116,6 +118,7 @@ function RegisterContent({ darkMode }) {
   const handleGoogleRegister = async () => {
     setGoogleLoading(true);
     try {
+      await setPersistence(auth, browserLocalPersistence);
       const credential = await signInWithPopup(auth, new GoogleAuthProvider());
       const existing = await getDoc(doc(db, 'users', credential.user.uid));
       if (existing.exists()) {
@@ -183,8 +186,8 @@ function RegisterContent({ darkMode }) {
 
       {!googleUser && (
         <>
-          <button type="button" onClick={handleGoogleRegister} disabled={googleLoading || loading} className="mb-5 flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white px-4 py-4 text-sm font-bold text-slate-900 transition hover:brightness-95 disabled:opacity-60">
-            {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <span aria-hidden="true" className="text-lg font-black text-[#4285F4]">G</span>}
+          <button type="button" onClick={handleGoogleRegister} disabled={googleLoading || loading} className="google-auth-button mb-5 flex w-full items-center justify-center gap-3 rounded-2xl px-4 py-4 text-sm font-semibold transition disabled:opacity-60">
+            {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <GoogleMark />}
             Continuer avec Google
           </button>
           <div className="mb-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-current opacity-30" />ou créer un compte avec votre e-mail<span className="h-px flex-1 bg-current opacity-30" /></div>
@@ -346,9 +349,20 @@ function RegisterContent({ darkMode }) {
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z" />
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3C9.2 39.5 16 44 24 44z" />
+      <path fill="#FBBC05" d="M12.6 27.5a12.1 12.1 0 0 1 0-7.7v-5.3H5.8a20 20 0 0 0 0 18.3z" />
+      <path fill="#EA4335" d="M24 11.4c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.3 29.5 3.4 24 3.4 16 3.4 9.2 7.9 5.8 14.5l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z" />
+    </svg>
+  );
+}
+
 // 2. Page principale gérant l'état global du mode clair / sombre
 export default function RegisterPage() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
 
   return (
     <main className={`register-page ${darkMode ? 'register-dark' : 'register-light'} min-h-screen flex items-center justify-center p-6 font-sans relative overflow-hidden transition-colors duration-300 ${

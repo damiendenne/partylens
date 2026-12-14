@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useRef, useEffect, useState, use, useCallback } from "react";
 import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
@@ -7,6 +8,7 @@ import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { setDoc, serverTimestamp, doc, onSnapshot } from "firebase/firestore";
 import { moderateImage } from "@/lib/moderateImage";
+import Link from "next/link";
 
 const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
 const PHOTO_QUEUE_STORE = "photos";
@@ -254,7 +256,7 @@ export default function PhotoboothPage({ params }) {
   const latestMaskRef = useRef(null);
   const inferencePendingRef = useRef(false);
 
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [step, setStep] = useState("live");
   const [flash, setFlash] = useState(false);
   const [countdown, setCountdown] = useState(null);
@@ -1462,15 +1464,14 @@ export default function PhotoboothPage({ params }) {
 
       {step === 'live' && countdown === null && challengeTimer === null && (
         <div className="absolute bottom-10 w-full flex justify-center items-center gap-6 z-40">
-          <button
-            type="button"
-            onClick={() => window.history.back()}
+          <Link
+            href={`/event/${eventId}`}
             className={`p-4 border backdrop-blur-xl rounded-full transition-all cursor-pointer shadow-lg active:scale-95 ${
               darkMode ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white' : 'bg-[#eaeaea] hover:bg-[#dedede] border-slate-300 text-slate-800'
             }`}
           >
             <X size={24} />
-          </button>
+          </Link>
 
           <button
             type="button"

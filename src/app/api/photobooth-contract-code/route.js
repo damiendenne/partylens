@@ -37,14 +37,20 @@ export async function POST(request) {
     const ipAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "inconnu";
     const contractToken = crypto.randomUUID();
     const verifiedAt = new Date();
-    const valid = await adminDb.runTransaction(async tx => {
+    const verification = await adminDb.runTransaction(async tx => {
       const data = (await tx.get(ref)).data();
-      if (!data || data.email !== email || data.verified || !(data.expiresAt?.toMillis() > Date.now()) ||
-          data.codeHash !== hash(String(code))) return false;
+      if (!data || data.email !== email || data.verified || !(data.expiresAt?.toMillis() > Date.now())) return 'invalid';
+      const attempts = Number(data.verificationAttempts || 0);
+      if (attempts >= 5) return 'locked';
+      if (data.codeHash !== hash(String(code))) {
+        tx.update(ref, { verificationAttempts: attempts + 1 });
+        return attempts + 1 >= 5 ? 'locked' : 'invalid';
+      }
       tx.update(ref, { verified: true, verifiedAt, contractToken, ipAddress, fingerprint: hash(signingData(body)) });
-      return true;
+      return 'verified';
     });
-    if (!valid) return fail("Code incorrect ou expiré. Utilise le dernier code reçu.");
+    if (verification === 'locked') return fail("Trop de tentatives. Demande un nouveau code de validation.", 429);
+    if (verification !== 'verified') return fail("Code incorrect ou expiré. Utilise le dernier code reçu.");
     return Response.json({ success: true, contractToken, verifiedAt: verifiedAt.toISOString() });
   } catch (error) {
     console.error("Validation contrat photobooth", error.name, error.code);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db, storage } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
@@ -19,14 +20,13 @@ export default function GuestPage({ params }) {
   const [fileCount, setFileCount] = useState(0);
   const [song, setSong] = useState("");
   const [artist, setArtist] = useState("");
-  const [guestMsg, setGuestMsg] = useState(""); 
+  const [guestMsg, setGuestMsg] = useState("");
   const [guestName, setGuestName] = useState("");
   const [karaokeFirstName, setKaraokeFirstName] = useState("");
   const [karaokeLastName, setKaraokeLastName] = useState("");
   const [karaokeTitle, setKaraokeTitle] = useState("");
   const [karaokeArtist, setKaraokeArtist] = useState("");
   const [karaokeNote, setKaraokeNote] = useState("");
-  
   // États pour l'enregistrement vocal (Mémo audio)
   const [recording, setRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
@@ -35,11 +35,10 @@ export default function GuestPage({ params }) {
   const [loading, setLoading] = useState(false);
   const [eventData, setEventData] = useState(null);
   const [notify, setNotify] = useState({ show: false, msg: "" });
-  
   const [mounted, setMounted] = useState(false);
   const [currentUrl, setCurrentUrl] = useState("");
   const [showModalQR, setShowModalQR] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
 
   const guestOptions = eventData?.guestOptions || {};
   const optionEnabled = (key) => guestOptions[key] !== false;
@@ -95,7 +94,6 @@ export default function GuestPage({ params }) {
     audioChunksRef.current = [];
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    
     if (!SpeechRecognition) {
       alert("⚠️ Votre navigateur ne supporte pas la retranscription vocale. Utilisez Google Chrome, Microsoft Edge ou Safari.");
     } else {
@@ -131,11 +129,10 @@ export default function GuestPage({ params }) {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm') 
-        ? 'audio/webm' 
-        : MediaRecorder.isTypeSupported('audio/mp4') 
-          ? 'audio/mp4' 
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : MediaRecorder.isTypeSupported('audio/mp4')
+          ? 'audio/mp4'
           : '';
 
       const options = mimeType ? { mimeType } : {};
@@ -192,10 +189,8 @@ export default function GuestPage({ params }) {
     e.preventDefault();
     const fileInput = fileInputRef.current;
     if (!fileInput || !fileInput.files || fileInput.files.length === 0) return;
-    
     setLoading(true);
     const selectedFiles = Array.from(fileInput.files);
-    
     try {
       await ensureGuestSession();
       if (eventData?.plan === "DEMO") {
@@ -236,7 +231,6 @@ export default function GuestPage({ params }) {
         const storageRef = ref(storage, `events/${eventId}/${Date.now()}_${finalFile.name}`);
         await uploadBytes(storageRef, finalFile);
         const url = await getDownloadURL(storageRef);
-        
         const targetCollection = isVideo ? "videos" : "photos";
         let isBlockedByModeration = false;
         if (!isVideo) {
@@ -246,10 +240,10 @@ export default function GuestPage({ params }) {
             isBlockedByModeration = true;
           }
         }
-        await addDoc(collection(db, "events", eventId, targetCollection), { 
+        await addDoc(collection(db, "events", eventId, targetCollection), {
           url,
           ...(isVideo ? {} : { moderationStatus: isBlockedByModeration ? "blocked" : "approved" }),
-          createdAt: serverTimestamp() 
+          createdAt: serverTimestamp()
         });
       }
 
@@ -257,7 +251,7 @@ export default function GuestPage({ params }) {
       showNotification(blockedCount ? `🛡️ ${publishedCount} média(s) publié(s), ${blockedCount} photo(s) mise(s) en attente de vérification.` : `🚀 ${selectedFiles.length} Média(s) publié(s) !`);
       setFile(null);
       if (fileInput) fileInput.value = "";
-    } catch (err) { 
+    } catch (err) {
       console.error("Erreur d'envoi :", err);
       alert(err?.message || "Une erreur est survenue lors de l'envoi de vos médias.");
     }
@@ -267,19 +261,18 @@ export default function GuestPage({ params }) {
   const handleMusicRequest = async (e) => {
     e.preventDefault();
     if (!song.trim() || !artist.trim()) return;
-    
     setLoading(true);
     try {
       await ensureGuestSession();
-      await addDoc(collection(db, "events", eventId, "musicRequests"), { 
-        song: `${artist.trim()} - ${song.trim()}`, 
-        createdAt: serverTimestamp() 
+      await addDoc(collection(db, "events", eventId, "musicRequests"), {
+        song: `${artist.trim()} - ${song.trim()}`,
+        createdAt: serverTimestamp()
       });
       showNotification("🎵 Demande envoyée !");
-      setSong(""); 
+      setSong("");
       setArtist("");
-    } catch (err) { 
-      console.error("Erreur musique :", err); 
+    } catch (err) {
+      console.error("Erreur musique :", err);
     }
     setLoading(false);
   };
@@ -307,7 +300,6 @@ export default function GuestPage({ params }) {
   const handleGuestbookSubmit = async (e) => {
     e.preventDefault();
     if (!guestName.trim() || (!guestMsg.trim() && !audioBlob)) return;
-    
     setLoading(true);
     try {
       await ensureGuestSession();
@@ -320,11 +312,11 @@ export default function GuestPage({ params }) {
         uploadedAudioUrl = await getDownloadURL(audioRef);
       }
 
-      await addDoc(collection(db, "events", eventId, "guestbook"), { 
-        message: guestMsg.trim() || "🎙️ Mémo vocal laissé dans le Grimoire", 
-        author: guestName.trim(), 
+      await addDoc(collection(db, "events", eventId, "guestbook"), {
+        message: guestMsg.trim() || "🎙️ Mémo vocal laissé dans le Grimoire",
+        author: guestName.trim(),
         audioUrl: uploadedAudioUrl,
-        createdAt: serverTimestamp() 
+        createdAt: serverTimestamp()
       });
 
       if (audioUrl) {
@@ -336,8 +328,8 @@ export default function GuestPage({ params }) {
       setGuestName("");
       setAudioBlob(null);
       setAudioUrl(null);
-    } catch (err) { 
-      console.error("Erreur livre d'or :", err); 
+    } catch (err) {
+      console.error("Erreur livre d'or :", err);
       alert("Une erreur est survenue lors de l'envoi.");
     }
     setLoading(false);
@@ -354,18 +346,17 @@ export default function GuestPage({ params }) {
 
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-12 font-sans relative transition-colors duration-300 ${
-      darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+      darkMode
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white'
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
-      
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE */}
-      <button 
+      <button
         key="theme-toggle-btn"
         onClick={() => setDarkMode(!darkMode)}
         className={`fixed top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
-          darkMode 
-            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
+          darkMode
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20'
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -385,25 +376,25 @@ export default function GuestPage({ params }) {
 
       {/* EN-TÊTE */}
       <header className="w-full max-w-md flex justify-between items-center mb-8 z-10 pt-2 pr-24">
-        <button 
-          onClick={() => window.history.back()} 
+        <Link
+          href="/"
           className={`p-3 rounded-2xl transition-all border shadow-md cursor-pointer active:scale-95 ${
-            darkMode 
-              ? 'bg-white/5 hover:bg-white/10 border-white/10 text-white' 
+            darkMode
+              ? 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
               : 'bg-[#eaeaea] hover:bg-slate-200 border-slate-300 text-slate-900'
           }`}
-          aria-label="Retour"
+          aria-label="Accueil"
         >
           <ArrowLeft size={18} />
-        </button>
+        </Link>
 
         <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
 
-        <button 
-          onClick={handleShare} 
+        <button
+          onClick={handleShare}
           className={`p-3 rounded-2xl transition-all border shadow-md cursor-pointer active:scale-95 ${
-            darkMode 
-              ? 'bg-white/5 hover:bg-white/10 border-white/10 text-white' 
+            darkMode
+              ? 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
               : 'bg-[#eaeaea] hover:bg-slate-200 border-slate-300 text-slate-900'
           }`}
           aria-label="Partager"
@@ -414,11 +405,10 @@ export default function GuestPage({ params }) {
 
       {/* CONTENU PRINCIPAL */}
       <div className="w-full max-w-md space-y-6 z-10">
-        
         {/* CARTE ÉVÉNEMENT */}
         <section className={`rounded-3xl p-8 backdrop-blur-xl shadow-xl transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' 
+          darkMode
+            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl'
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         } text-center`}>
           <h1 className={`text-2xl md:text-3xl font-black italic uppercase tracking-tight mb-3 ${
@@ -437,8 +427,8 @@ export default function GuestPage({ params }) {
           <button
             onClick={() => setShowModalQR(true)}
             className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold uppercase text-xs tracking-wider border transition-all mb-6 cursor-pointer shadow-sm active:scale-95 ${
-              darkMode 
-                ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white' 
+              darkMode
+                ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white'
                 : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
             }`}
           >
@@ -457,8 +447,8 @@ export default function GuestPage({ params }) {
               {optionEnabled('gallery') && <Link
                 href={`/event/${eventId}/gallery`}
                 className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-[11px] tracking-wider no-underline flex items-center justify-center gap-2 border transition-all active:scale-95 shadow-sm ${
-                  darkMode 
-                    ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white' 
+                  darkMode
+                    ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white'
                     : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 }`}
               >
@@ -467,8 +457,8 @@ export default function GuestPage({ params }) {
               {optionEnabled('guestbook') && <Link
                 href={`/event/${eventId}/guestbook`}
                 className={`flex-1 py-3.5 rounded-xl font-bold uppercase text-[11px] tracking-wider no-underline flex items-center justify-center gap-2 border transition-all active:scale-95 shadow-sm ${
-                  darkMode 
-                    ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white' 
+                  darkMode
+                    ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white'
                     : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 }`}
               >
@@ -479,8 +469,8 @@ export default function GuestPage({ params }) {
             <button
               onClick={handleShare}
               className={`w-full py-3.5 rounded-xl font-bold uppercase text-[11px] tracking-wider border flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-sm ${
-                darkMode 
-                  ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white' 
+                darkMode
+                  ? 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white'
                   : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
               }`}
             >
@@ -491,8 +481,8 @@ export default function GuestPage({ params }) {
 
         {/* SECTION MÉDIAS EN DIRECT */}
         {optionEnabled('mediaUpload') && <section className={`rounded-3xl p-8 backdrop-blur-xl shadow-xl transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' 
+          darkMode
+            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl'
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
@@ -500,17 +490,17 @@ export default function GuestPage({ params }) {
           </h2>
           <form onSubmit={handlePhotoUpload} className="space-y-4">
             <label className={`block border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all group ${
-              darkMode 
-                ? 'border-white/20 hover:border-[#D080A0] bg-white/[0.02] hover:bg-white/[0.06] text-slate-300' 
+              darkMode
+                ? 'border-white/20 hover:border-[#D080A0] bg-white/[0.02] hover:bg-white/[0.06] text-slate-300'
                 : 'border-slate-300 hover:border-[#D080A0] bg-white/50 hover:bg-[#D080A0] text-slate-700'
             }`}>
-              <input 
-                type="file" 
+              <input
+                type="file"
                 ref={fileInputRef}
                 accept="image/*,video/*"
                 multiple
                 onChange={(e) => { setFileCount(e.target.files?.length || 0); setFile(e.target.files && e.target.files.length > 0 ? e.target.files[0] : null); }}
-                className="hidden" 
+                className="hidden"
                 disabled={loading}
               />
               <Camera size={32} className="text-[#D080A0] mx-auto mb-2 group-hover:scale-110 transition-transform" />
@@ -524,10 +514,10 @@ export default function GuestPage({ params }) {
             </label>
 
             {file && (
-              <button 
+              <button
                 key="publish-media-btn"
-                type="submit" 
-                disabled={loading} 
+                type="submit"
+                disabled={loading}
                 className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer"
               >
                 {loading ? (
@@ -544,34 +534,33 @@ export default function GuestPage({ params }) {
 
         {/* SECTION LIVRE D'OR (TEXTE + MÉMO VOCAL) */}
         {optionEnabled('guestbook') && <section className={`rounded-3xl p-8 backdrop-blur-xl shadow-xl transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' 
+          darkMode
+            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl'
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             <BookOpen size={20} className="text-[#D080A0]" /> Livre d'or & Mémo Vocal
           </h2>
           <form onSubmit={handleGuestbookSubmit} className="space-y-4">
-            <input 
-              type="text" 
+            <input
+              type="text"
               required
-              placeholder="Ton nom / signature" 
-              value={guestName} 
-              onChange={(e) => setGuestName(e.target.value)} 
+              placeholder="Ton nom / signature"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
-                darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' 
+                darkMode
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]'
                   : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'
               }`}
             />
-            
-            <textarea 
-              placeholder="Laissez un petit mot écrit ou parlez pour le transcrire ici..." 
-              value={guestMsg} 
-              onChange={(e) => setGuestMsg(e.target.value)} 
+            <textarea
+              placeholder="Laissez un petit mot écrit ou parlez pour le transcrire ici..."
+              value={guestMsg}
+              onChange={(e) => setGuestMsg(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium h-28 resize-none ${
-                darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' 
+                darkMode
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]'
                   : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'
               }`}
             />
@@ -620,51 +609,50 @@ export default function GuestPage({ params }) {
               )}
             </div>}
 
-            <button 
-              type="submit" 
-              disabled={loading || !guestName.trim() || (!guestMsg.trim() && !audioBlob)} 
+            <button
+              type="submit"
+              disabled={loading || !guestName.trim() || (!guestMsg.trim() && !audioBlob)}
               className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi en cours..." : "Envoyer et signer le livre d'or"}
             </button>
           </form>
         </section>}
-        
         {/* SECTION DEMANDER UN TITRE */}
         {optionEnabled('musicRequests') && <section className={`rounded-3xl p-8 backdrop-blur-xl shadow-xl transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl' 
+          darkMode
+            ? 'bg-[#170c2c]/80 border border-white/10 shadow-2xl'
             : 'bg-[#eaeaea]/90 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             <Music size={20} className="text-[#D080A0]" /> Demander un titre
           </h2>
           <form onSubmit={handleMusicRequest} className="space-y-4">
-            <input 
-              type="text" 
-              placeholder="Artiste" 
-              value={artist} 
-              onChange={(e) => setArtist(e.target.value)} 
+            <input
+              type="text"
+              placeholder="Artiste"
+              value={artist}
+              onChange={(e) => setArtist(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
-                darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' 
+                darkMode
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]'
                   : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'
-              }`} 
+              }`}
             />
-            <input 
-              type="text" 
-              placeholder="Titre de la chanson" 
-              value={song} 
-              onChange={(e) => setSong(e.target.value)} 
+            <input
+              type="text"
+              placeholder="Titre de la chanson"
+              value={song}
+              onChange={(e) => setSong(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
-                darkMode 
-                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' 
+                darkMode
+                  ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]'
                   : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'
-              }`} 
+              }`}
             />
-            <button 
-              type="submit" 
-              disabled={loading || !artist.trim() || !song.trim()} 
+            <button
+              type="submit"
+              disabled={loading || !artist.trim() || !song.trim()}
               className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi..." : "Envoyer au DJ"}
@@ -691,8 +679,8 @@ export default function GuestPage({ params }) {
       {notify.show && (
         <div key="toast-notification" className="fixed bottom-8 z-[100] animate-bounce">
           <div className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl border backdrop-blur-xl shadow-xl ${
-            darkMode 
-              ? 'border-[#D080A0] bg-[#170c2c]/95 text-white shadow-2xl' 
+            darkMode
+              ? 'border-[#D080A0] bg-[#170c2c]/95 text-white shadow-2xl'
               : 'border-[#D080A0] bg-white/95 text-slate-900 shadow-xl'
           }`}>
             <CheckCircle2 size={18} className="text-[#D080A0]" />
@@ -703,18 +691,18 @@ export default function GuestPage({ params }) {
 
       {/* MODAL QR CODE */}
       {showModalQR && (
-        <div 
+        <div
           key="modal-qr-overlay"
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md p-6" 
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md p-6"
           onClick={() => setShowModalQR(false)}
         >
-          <div 
+          <div
             className={`backdrop-blur-xl border p-8 rounded-3xl text-center relative max-w-sm w-full shadow-2xl transition-all ${
               darkMode ? 'bg-[#170c2c] border-white/10 text-white' : 'bg-white border-slate-300 text-slate-900'
-            }`} 
+            }`}
             onClick={e => e.stopPropagation()}
           >
-            <button 
+            <button
               onClick={() => setShowModalQR(false)}
               className={`absolute top-4 right-4 p-2.5 rounded-xl transition-all cursor-pointer border active:scale-95 ${
                 darkMode ? 'bg-white/10 hover:bg-white/20 border-white/10 text-slate-300 hover:text-white' : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
@@ -722,13 +710,11 @@ export default function GuestPage({ params }) {
             >
               <X size={16} />
             </button>
-            
             <h3 className={`text-xl font-black italic uppercase tracking-tight mb-6 ${
               darkMode ? 'text-white' : 'text-slate-900'
             }`}>
               Partager la soirée
             </h3>
-            
             <div className="bg-white p-6 rounded-2xl inline-block shadow-lg mb-6 border border-slate-200">
               {mounted && currentUrl ? (
                 <QRCodeSVG value={currentUrl} size={180} fgColor="#0f071e" />
@@ -736,7 +722,6 @@ export default function GuestPage({ params }) {
                 <div style={{ width: 180, height: 180 }} className="bg-slate-200 animate-pulse rounded-xl" />
               )}
             </div>
-            
             <p className={`text-[11px] font-bold uppercase tracking-wider leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
               Faites scanner ce code à vos invités
             </p>

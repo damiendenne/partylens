@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, onSnapshot, doc } from 'firebase/firestore';
@@ -18,22 +19,14 @@ export default function LiveWall({ params }) {
   const [eventData, setEventData] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [celebrationVideoOpen, setCelebrationVideoOpen] = useState(false);
   const [celebrationVideoError, setCelebrationVideoError] = useState(false);
   const celebrationVideoRef = useRef(null);
-  // Gestion du mode jour/nuit avec localStorage
-  useEffect(() => {
-    const savedMode = localStorage.getItem('partylens_dark_mode');
-    if (savedMode !== null) {
-      setDarkMode(JSON.parse(savedMode));
-    }
-  }, []);
 
   const toggleDarkMode = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
   };
 
   const launchCelebrationVideo = () => {

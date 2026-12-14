@@ -1,15 +1,12 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from 'react';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, Mic, QrCode, Download, Smartphone, Disc, Image as ImageIcon, UserPlus, Sliders } from 'lucide-react';
 
 export default function HomePage() {
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof document === 'undefined') return true;
-    const match = document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);
-    return match ? decodeURIComponent(match[1]) !== 'light' : true;
-  });
+  const [darkMode, setDarkMode] = useThemeMode();
   const [activeStep, setActiveStep] = useState(0);
 
   // Auto-défilement du tutoriel toutes les 6 secondes (sur 8 étapes)

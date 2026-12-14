@@ -1,4 +1,5 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
@@ -8,7 +9,7 @@ import { ArrowLeft, Star, Send, CheckCircle, MessageSquare, User, Loader2, Sun, 
 import { Logo } from '@/components/logo';
 
 export default function AvisPage() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [rating, setRating] = useState(5);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");

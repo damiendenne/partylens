@@ -70,13 +70,13 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={`h-full antialiased ${cookie.variable}`}>
+    <html lang="fr" className={`h-full antialiased ${cookie.variable}`} suppressHydrationWarning>
       <head>
         <meta httpEquiv="content-language" content="fr-FR" />
         <meta name="theme-color" content="#030005" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'dark';var apply=function(v){document.documentElement.dataset.theme=v;document.documentElement.style.colorScheme=v==='light'?'light':'dark';localStorage.setItem('partylens_dark_mode',JSON.stringify(v==='dark'));document.cookie='partylens_theme='+v+'; path=/; max-age=31536000; SameSite=Lax';};apply(t);document.addEventListener('click',function(e){var b=e.target.closest('[aria-label="Changer le mode d\\'affichage"]');if(!b)return;apply(document.documentElement.dataset.theme==='light'?'dark':'light');},true)}catch(e){document.documentElement.dataset.theme='dark';}})()`,
+            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='light'?'light':'dark';localStorage.setItem('partylens_dark_mode',JSON.stringify(t==='dark'));}catch(e){document.documentElement.dataset.theme='dark';}})()`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />

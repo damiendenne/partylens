@@ -1,4 +1,5 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
@@ -221,9 +222,9 @@ function LoginContent({ darkMode }) {
         type="button"
         onClick={handleGoogleAuth}
         disabled={googleLoading || loading}
-        className={`mb-5 flex w-full items-center justify-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-bold transition hover:brightness-110 disabled:opacity-60 ${darkMode ? 'border-white/15 bg-white text-slate-900' : 'border-slate-300 bg-white text-slate-900'}`}
+        className="google-auth-button mb-5 flex w-full items-center justify-center gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold transition disabled:opacity-60"
       >
-        {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <span aria-hidden="true" className="text-lg font-black text-[#4285F4]">G</span>}
+        {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <GoogleMark />}
         Continuer avec Google
       </button>
       <div className={`mb-5 flex items-center gap-3 text-xs ${darkMode ? 'text-slate-500' : 'text-slate-500'}`}><span className="h-px flex-1 bg-current opacity-30" />ou avec votre e-mail<span className="h-px flex-1 bg-current opacity-30" /></div>
@@ -397,10 +398,10 @@ function LoginContent({ darkMode }) {
 
 // 2. Page principale gérant l'état global du mode clair / sombre
 export default function LoginPage() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
 
   return (
-    <main className={`min-h-screen flex flex-col items-center justify-center px-6 py-16 font-sans relative transition-colors duration-300 ${
+    <main className={`login-page min-h-screen flex flex-col items-center justify-center px-6 py-16 font-sans relative transition-colors duration-300 ${
       darkMode 
         ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
@@ -450,5 +451,16 @@ export default function LoginPage() {
         }
       `}</style>
     </main>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z" />
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3C9.2 39.5 16 44 24 44z" />
+      <path fill="#FBBC05" d="M12.6 27.5a12.1 12.1 0 0 1 0-7.7v-5.3H5.8a20 20 0 0 0 0 18.3z" />
+      <path fill="#EA4335" d="M24 11.4c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.3 29.5 3.4 24 3.4 16 3.4 9.2 7.9 5.8 14.5l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z" />
+    </svg>
   );
 }

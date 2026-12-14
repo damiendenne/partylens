@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from "react";
 import { db, auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -11,7 +12,7 @@ export default function PlanSelection() {
   const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
 
   const [usbQtys, setUsbQtys] = useState({ unique: 0, pro: 0 });
   const [confirmModal, setConfirmModal] = useState({
@@ -23,18 +24,9 @@ export default function PlanSelection() {
   });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  // Gestion du mode jour/nuit avec localStorage
-  useEffect(() => {
-    const savedMode = localStorage.getItem('partylens_dark_mode');
-    if (savedMode !== null) {
-      setDarkMode(JSON.parse(savedMode));
-    }
-  }, []);
-
   const toggleDarkMode = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
   };
 
   useEffect(() => {

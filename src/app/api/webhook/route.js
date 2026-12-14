@@ -36,9 +36,15 @@ export async function POST(req) {
     const session = event.data.object;
     const eventMarker = adminDb.collection('stripeWebhookEvents').doc(event.id);
     const marker = await eventMarker.get();
-    const isPhotoboothPayment = session.metadata?.purchaseType === 'photobooth_rental';
-    if (marker.exists && !isPhotoboothPayment) return NextResponse.json({ received: true, duplicate: true });
-    if (!marker.exists) await eventMarker.create({ type: event.type, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    if (marker.exists && marker.data()?.status === 'completed') return NextResponse.json({ received: true, duplicate: true });
+    if (marker.exists && marker.data()?.status === 'processing') {
+      return NextResponse.json({ error: 'Événement Stripe déjà en cours de traitement.' }, { status: 500 });
+    }
+    if (!marker.exists) {
+      await eventMarker.create({ type: event.type, status: 'processing', usbCounted: false, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    } else {
+      await eventMarker.update({ status: 'processing', lastAttemptAt: admin.firestore.FieldValue.serverTimestamp() });
+    }
     const userId = session.client_reference_id;
     const customerEmail = session.customer_details?.email || session.customer_email;
 
@@ -85,9 +91,8 @@ export async function POST(req) {
           }, { merge: true });
         }
         if (customerEmail || reservationEmailFromMetadata(session)) {
-          try {
-            const reservation = (await reservationRef.get()).data();
-            if (reservation?.confirmationEmailSentAt) return NextResponse.json({ received: true, duplicate: true });
+          const reservation = (await reservationRef.get()).data();
+          if (!reservation?.confirmationEmailSentAt) try {
             const recipient = customerEmail || reservation?.email || reservationEmailFromMetadata(session);
             if (!recipient) throw new Error('Adresse e-mail client absente de la réservation.');
             const [logo, owner] = await Promise.all([readPublicImageData("logo-partylens.png"), readPublicImageData("signature-damien.png")]);
@@ -112,16 +117,22 @@ export async function POST(req) {
             });
             if (!mailProvider) throw new Error('Resend et Brevo ont refusé l’e-mail de confirmation.');
             await reservationRef.update({ confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(), confirmationEmailProvider: mailProvider });
-          } catch (emailError) { console.error('E-mail confirmation photobooth non envoyé :', emailError); }
+          } catch (emailError) {
+            console.error('E-mail confirmation photobooth non envoyé :', emailError);
+            throw emailError;
+          }
         }
+        await eventMarker.update({ status: 'completed', completedAt: admin.firestore.FieldValue.serverTimestamp() });
       } catch (error) {
         console.error('Erreur réservation photobooth après paiement :', error);
+        await eventMarker.update({ status: 'failed', lastError: String(error?.message || error).slice(0, 500), failedAt: admin.firestore.FieldValue.serverTimestamp() }).catch(() => {});
         return NextResponse.json({ error: 'Réservation photobooth non finalisée' }, { status: 500 });
       }
       return NextResponse.json({ received: true });
     }
 
     if (!userId) {
+      await eventMarker.update({ status: 'failed', lastError: "Pas d'ID utilisateur", failedAt: admin.firestore.FieldValue.serverTimestamp() }).catch(() => {});
       return NextResponse.json({ error: "Pas d'ID utilisateur" }, { status: 400 });
     }
 
@@ -162,13 +173,22 @@ export async function POST(req) {
         const hasShippingInfo = Object.values(shippingInfo).some(val => typeof val === 'string' && val.trim() !== '');
         if (hasShippingInfo) updateData.shippingInfo = shippingInfo;
 
-        await eventRef.update(updateData);
-
-        await adminDb.collection('users').doc(userId).set({
-          usedUsb: admin.firestore.FieldValue.increment(1),
-          lastUsbOrderDate: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        const userRef = adminDb.collection('users').doc(userId);
+        await adminDb.runTransaction(async (transaction) => {
+          const [currentMarker, currentEvent] = await Promise.all([
+            transaction.get(eventMarker),
+            transaction.get(eventRef),
+          ]);
+          if (!currentEvent.exists) throw new Error('Soirée introuvable pour la commande USB.');
+          const alreadyCounted = currentMarker.data()?.usbCounted === true;
+          transaction.set(eventRef, updateData, { merge: true });
+          transaction.set(userRef, {
+            ...(alreadyCounted ? {} : { usedUsb: admin.firestore.FieldValue.increment(1) }),
+            lastUsbOrderDate: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          transaction.update(eventMarker, { usbCounted: true });
+        });
 
         console.log(`✅ Soirée "${eventName}" mise à jour après paiement USB`);
       }
@@ -238,8 +258,11 @@ export async function POST(req) {
         }).catch(err => console.error("Erreur envoi email webhook :", err));
       }
 
+      await eventMarker.update({ status: 'completed', completedAt: admin.firestore.FieldValue.serverTimestamp() });
+
     } catch (error) {
       console.error("❌ Erreur Firebase lors du traitement Webhook :", error);
+      await eventMarker.update({ status: 'failed', lastError: String(error?.message || error).slice(0, 500), failedAt: admin.firestore.FieldValue.serverTimestamp() }).catch(() => {});
       return NextResponse.json({ error: "Erreur base de données" }, { status: 500 });
     }
   }
@@ -277,6 +300,7 @@ export async function POST(req) {
         }
       } catch (error) {
         console.error("❌ Erreur lors du renouvellement automatique :", error);
+        return NextResponse.json({ error: 'Renouvellement non traité.' }, { status: 500 });
       }
     }
   }

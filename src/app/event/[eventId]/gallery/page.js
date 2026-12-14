@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
@@ -12,7 +13,7 @@ export default function FinalGallery({ params }) {
   const unwrappedParams = use(params);
   const eventId = unwrappedParams.eventId;
 
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [photos, setPhotos] = useState([]);
   const [eventData, setEventData] = useState(null);
   const [passwordInput, setPasswordInput] = useState("");

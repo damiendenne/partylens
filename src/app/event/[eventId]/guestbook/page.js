@@ -1,25 +1,25 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, onSnapshot, doc, getDoc } from 'firebase/firestore';
 import HTMLFlipBook from 'react-pageflip';
 import { ArrowLeft, Loader2, Download, Mic, DownloadCloud, FileAudio, Sun, Moon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import Link from 'next/link';
 
 export default function GuestbookView({ params }) {
   const unwrappedParams = use(params);
   const eventId = unwrappedParams.eventId;
-  const router = useRouter();
 
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [messages, setMessages] = useState([]);
   const [eventData, setEventData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const bookRef = useRef();
-  const pdfExportRef = useRef(); 
+  const pdfExportRef = useRef();
 
   const pageWidth = 450;
   const pageHeight = 650;
@@ -116,8 +116,8 @@ export default function GuestbookView({ params }) {
 
   return (
     <main className={`min-h-screen flex flex-col items-center justify-center relative p-6 font-sans overflow-x-hidden pb-16 transition-colors duration-300 ${
-      darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+      darkMode
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white'
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
 
@@ -134,24 +134,23 @@ export default function GuestbookView({ params }) {
       <header className={`absolute top-0 left-0 w-full p-4 md:p-5 flex flex-wrap justify-between items-center z-40 gap-3 backdrop-blur-2xl border-b transition-colors duration-300 ${
         darkMode ? 'bg-[#170c2c]/80 border-white/10 shadow-2xl' : 'bg-white/80 border-slate-300/80 shadow-slate-200'
       }`}>
-        <button 
-          onClick={() => router.back()} 
+        <Link
+          href={`/event/${eventId}/gallery`}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border transition-all text-[11px] font-black uppercase tracking-wider cursor-pointer shadow-md active:scale-95 ${
-            darkMode 
-              ? 'text-white bg-white/10 hover:bg-white/20 border-white/20' 
+            darkMode
+              ? 'text-white bg-white/10 hover:bg-white/20 border-white/20'
               : 'text-slate-700 bg-[#eaeaea] hover:bg-[#dedede] border-slate-300'
           }`}
         >
           <ArrowLeft size={16} /> Retour Galerie
-        </button>
-        
+        </Link>
         <div className="flex flex-wrap items-center gap-2.5">
           {/* BOUTON SWITCH MODE CLAIR / SOMBRE */}
-          <button 
+          <button
             onClick={() => setDarkMode(!darkMode)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md border cursor-pointer active:scale-95 ${
-              darkMode 
-                ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
+              darkMode
+                ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20'
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
             aria-label="Changer le mode d'affichage"
@@ -161,11 +160,11 @@ export default function GuestbookView({ params }) {
           </button>
 
           {audioCount > 0 && (
-            <button 
+            <button
               onClick={downloadAllAudios}
               className={`flex items-center gap-2 backdrop-blur-xl px-4 py-2.5 rounded-2xl font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer border shadow-md active:scale-95 ${
-                darkMode 
-                  ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' 
+                darkMode
+                  ? 'bg-white/10 hover:bg-white/20 text-white border-white/20'
                   : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-700 border-slate-300'
               }`}
             >
@@ -173,12 +172,12 @@ export default function GuestbookView({ params }) {
             </button>
           )}
 
-          <button 
+          <button
             onClick={downloadPDF}
             disabled={exporting}
             className={`flex items-center gap-2 backdrop-blur-xl px-4 py-2.5 rounded-2xl font-black text-[10px] uppercase tracking-wider transition-all disabled:opacity-40 shadow-md cursor-pointer border active:scale-95 ${
-              darkMode 
-                ? 'bg-white/10 hover:bg-white/20 text-white border-white/20' 
+              darkMode
+                ? 'bg-white/10 hover:bg-white/20 text-white border-white/20'
                 : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-700 border-slate-300'
             }`}
           >
@@ -193,22 +192,21 @@ export default function GuestbookView({ params }) {
         <div className={`p-4 md:p-6 rounded-[40px] backdrop-blur-2xl shadow-2xl border transition-colors duration-300 ${
           darkMode ? 'bg-white/[0.08] border-white/20' : 'bg-white/60 border-slate-300'
         }`}>
-          <HTMLFlipBook 
-            width={pageWidth} 
-            height={pageHeight} 
+          <HTMLFlipBook
+            width={pageWidth}
+            height={pageHeight}
             size="fixed"
             minWidth={350}
             maxWidth={550}
             minHeight={500}
             maxHeight={750}
-            className="shadow-2xl mx-auto rounded-lg overflow-hidden" 
-            showCover={true} 
+            className="shadow-2xl mx-auto rounded-lg overflow-hidden"
+            showCover={true}
             usePortrait={false}
             maxShadowOpacity={0.6}
             mobileScrollSupport={true}
             ref={bookRef}
           >
-            
             {/* Couverture Avant */}
             <div className="cover-page">
               <div className="cover-inner">
@@ -249,7 +247,7 @@ export default function GuestbookView({ params }) {
                               <Mic size={16} className="text-[#8a4d0f] shrink-0 animate-pulse" />
                               <span className="text-[11px] font-black text-[#503214] uppercase tracking-wider">Mémo Vocal</span>
                             </div>
-                            <button 
+                            <button
                               onClick={() => downloadSingleAudio(m.audioUrl, `Vocal_${m.author || 'Invite'}_${index + 1}.webm`)}
                               className="flex items-center gap-1.5 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-[#D080A0]"
                             >
@@ -319,8 +317,7 @@ export default function GuestbookView({ params }) {
 
       <style jsx global>{`
         :root { --gold: #e6c547; --gold-light: #fff5bc; --gold-dark: #8f6c0a; }
-        
-        .cover-page { 
+        .cover-page {
           background-color: #1a140d;
           background-image: radial-gradient(circle at center, #3d3020 0%, #110d08 100%);
           box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(230,197,71,0.4);
@@ -328,10 +325,9 @@ export default function GuestbookView({ params }) {
           width: 100%;
           border: 2px solid var(--gold);
         }
-        
-        .old-page { 
+        .old-page {
           background-color: #fffaf0;
-          background-image: 
+          background-image:
             linear-gradient(90deg, rgba(0,0,0,0.04) 0%, rgba(255,255,255,0.7) 4%, transparent 12%),
             linear-gradient(45deg, rgba(184, 134, 11, 0.05) 25%, transparent 25%),
             linear-gradient(-45deg, rgba(184, 134, 11, 0.05) 25%, transparent 25%);
@@ -345,18 +341,14 @@ export default function GuestbookView({ params }) {
         .cover-inner { margin: 25px; height: calc(100% - 50px); border: 2px solid var(--gold); position: relative; border-radius: 4px; }
         .ornament { position: absolute; width: 60px; height: 60px; background: var(--gold); mask-size: contain; -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0 Q50 0 50 50 Q0 50 0 0' fill='black'/%3E%3C/svg%3E"); }
         .tl { top: 0; left: 0; } .tr { top: 0; right: 0; transform: rotate(90deg); } .bl { bottom: 0; left: 0; transform: rotate(-90deg); } .br { bottom: 0; right: 0; transform: rotate(180deg); }
-        
         .gold-title-main { font-family: serif; font-size: 3.2rem; background: linear-gradient(to bottom, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; font-style: italic; text-align: center; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .gold-label { color: var(--gold); letter-spacing: 0.5em; font-weight: 900; font-size: 12px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
         .gold-separator { width: 80px; height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); margin: 15px auto; }
-        
         .parchment-container { width: 100%; height: 100%; padding: 25px; display: flex; align-items: center; justify-content: center; }
         .gold-frame { width: 100%; height: 100%; border: 2px solid rgba(184, 134, 11, 0.6); background: rgba(255, 252, 245, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 20px; box-shadow: inset 0 0 25px rgba(160,64,112,0.1); border-radius: 6px; }
-        
         .folio-id { position: absolute; top: 15px; right: 20px; font-style: italic; color: #8f6c0a; font-weight: bold; font-size: 12px; opacity: 0.9; }
         .ink-message { color: #1a0f05; font-family: 'Georgia', serif; font-size: 1.2rem; text-align: center; font-style: italic; line-height: 1.5; font-weight: 600; text-shadow: 0 1px 1px rgba(255,255,255,0.9); }
         .author-sig { color: #503214; font-family: 'Georgia', serif; font-style: italic; font-weight: bold; font-size: 1.1rem; align-self: flex-end; margin-right: 15px; margin-top: 10px; }
-        
         .gold-brand { color: var(--gold); font-weight: 900; letter-spacing: 0.4em; font-size: 11px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
         .pdf-page { display: flex; flex-direction: column; position: relative; }
       `}</style>

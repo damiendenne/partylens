@@ -47,13 +47,10 @@ body {
 [class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-pink-500"], [class*="to-orange-500"], [class*="to-amber-500"] { --tw-gradient-to: var(--accent-light) !important; }
 [class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
-[class~="bg-emerald-500"], [class~="bg-green-500"], [class~="bg-red-500"], [class~="bg-rose-500"] { background-color: var(--accent) !important; }
 [class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-purple-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-fuchsia-"] { background-color: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 [class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
 [class*="text-amber-"], [class*="text-purple-"], [class*="text-blue-"], [class*="text-cyan-"], [class*="text-fuchsia-"] { color: var(--accent-light) !important; }
-[class*="text-red-"], [class*="text-green-"], [class*="text-emerald-"] { color: var(--accent-light) !important; }
 [class*="border-amber-"], [class*="border-purple-"], [class*="border-blue-"], [class*="border-cyan-"], [class*="border-fuchsia-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
-[class*="border-red-"], [class*="border-green-"], [class*="border-emerald-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
 [class*="from-purple-"], [class*="from-blue-"], [class*="from-amber-"] { --tw-gradient-from: var(--accent) !important; }
 [class*="to-purple-"], [class*="to-blue-"], [class*="to-cyan-"], [class*="to-amber-"] { --tw-gradient-to: var(--accent-light) !important; }
 [data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
@@ -78,33 +75,8 @@ html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !i
 /* Charte finale du nouveau logo : vieux rose, rose poudré, prune et crème. */
 html[data-theme="dark"] body { background-color: #100914 !important; color: #FFF3F8 !important; }
 html[data-theme="dark"] main { background-color: #100914 !important; color: #FFF3F8 !important; }
-html[data-theme="dark"] main [class*="text-orange-"],
-html[data-theme="dark"] main [class*="text-amber-"],
-html[data-theme="dark"] main [class*="text-purple-"],
-html[data-theme="dark"] main [class*="text-blue-"],
-html[data-theme="dark"] main [class*="text-green-"],
-html[data-theme="dark"] main [class*="text-emerald-"] { color: #F0A0C0 !important; }
-html[data-theme="dark"] main [class*="border-orange-"],
-html[data-theme="dark"] main [class*="border-amber-"],
-html[data-theme="dark"] main [class*="border-purple-"],
-html[data-theme="dark"] main [class*="border-blue-"],
-html[data-theme="dark"] main [class*="border-green-"],
-html[data-theme="dark"] main [class*="border-emerald-"] { border-color: #6E3D59 !important; }
-
 html[data-theme="light"] body { background-color: #F6F1F4 !important; color: #301927 !important; }
 html[data-theme="light"] main { background-color: #F6F1F4 !important; color: #301927 !important; }
-html[data-theme="light"] main [class*="text-orange-"],
-html[data-theme="light"] main [class*="text-amber-"],
-html[data-theme="light"] main [class*="text-purple-"],
-html[data-theme="light"] main [class*="text-blue-"],
-html[data-theme="light"] main [class*="text-green-"],
-html[data-theme="light"] main [class*="text-emerald-"] { color: #A04070 !important; }
-html[data-theme="light"] main [class*="border-orange-"],
-html[data-theme="light"] main [class*="border-amber-"],
-html[data-theme="light"] main [class*="border-purple-"],
-html[data-theme="light"] main [class*="border-blue-"],
-html[data-theme="light"] main [class*="border-green-"],
-html[data-theme="light"] main [class*="border-emerald-"] { border-color: #E9C5D6 !important; }
 html[data-theme="dark"] .bg-blobs { background: #100914 !important; }
 html[data-theme="dark"] .bg-blobs .blob { opacity: .16 !important; }
 html[data-theme="light"] .bg-blobs { background: #F6F1F4 !important; }
@@ -147,8 +119,8 @@ main[class*="bg-[#f4f4f6]"] [class*="bg-white"], main[class*="bg-[#eaeaea]"] [cl
 
 /* Boutons PartyLens : rose pour l'action, prune pour les surfaces, or pour
    les détails premium — jamais de bleu/vert/orange isolé. */
-main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"], main button[class*="bg-green-"], main button[class*="bg-emerald-"], main button[class*="bg-red-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
-main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"], main a[class*="bg-green-"], main a[class*="bg-emerald-"], main a[class*="bg-red-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
+main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
+main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
 main button[class*="bg-white"], main a[class*="bg-white"] { background-color: #211525 !important; border-color: #6E3D59 !important; color: #FFF3F8 !important; }
 html[data-theme="light"] main button[class*="bg-white"], html[data-theme="light"] main a[class*="bg-white"] { background-color: #FFFAFB !important; border-color: #E9C5D6 !important; color: #301927 !important; }
 main button[class*="bg-[#D080A0]"], main a[class*="bg-[#D080A0]"] { color: #FFFFFF !important; border-color: #D080A0 !important; }
@@ -169,13 +141,6 @@ html[data-theme="dark"] main [class*="text-white"] { color: #FFFFFF !important; 
 html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
 html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
 html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
-
-html[data-theme="dark"] [class*="bg-red-"],
-html[data-theme="dark"] [class*="bg-green-"],
-html[data-theme="dark"] [class*="bg-emerald-"] { background-color: #D080A0 !important; }
-html[data-theme="light"] [class*="bg-red-"],
-html[data-theme="light"] [class*="bg-green-"],
-html[data-theme="light"] [class*="bg-emerald-"] { background-color: #D080A0 !important; }
 
 /* Décor de fond conforme aux maquettes : sobre en sombre, pastilles rose pâle en clair. */
 html[data-theme="dark"] .bg-blobs { background: #0B0912 !important; }
@@ -221,6 +186,58 @@ html[data-theme="light"] main button[class*="bg-gradient"] { color: #FFFFFF !imp
 
 
 /* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
+.admin-dashboard-card { color: #241421 !important; }
+html[data-theme="dark"] main.admin-dashboard .admin-dashboard-card {
+  background-color: #211525 !important;
+  border-color: #4D3045 !important;
+  color: #FFF3F8 !important;
+}
+html[data-theme="light"] main.admin-dashboard .admin-dashboard-card {
+  background-color: #FFFFFF !important;
+  border-color: #E5CBD8 !important;
+  color: #301927 !important;
+}
+html[data-theme="dark"] main.admin-dashboard .admin-dashboard-options {
+  background-color: #180F1C !important;
+  border-color: #4D3045 !important;
+}
+html[data-theme="light"] main.admin-dashboard .admin-dashboard-options {
+  background-color: #FFF9FC !important;
+  border-color: #E5CBD8 !important;
+}
+html[data-theme="dark"] main.admin-dashboard .admin-dashboard-option-label { color: #F7EAF0 !important; }
+html[data-theme="light"] main.admin-dashboard .admin-dashboard-option-label { color: #493544 !important; }
+main.admin-dashboard .admin-dashboard-action { color: #FFFFFF !important; }
+main.admin-dashboard .admin-dashboard-action:hover { filter: brightness(.94); }
+html[data-theme="dark"] main.admin-dashboard button[class*="bg-white/"],
+html[data-theme="dark"] main.admin-dashboard a[class*="bg-white/"] { color: #FFF3F8 !important; }
+html[data-theme="light"] main.admin-dashboard button[class*="bg-white/"],
+html[data-theme="light"] main.admin-dashboard a[class*="bg-white/"] { color: #301927 !important; }
+
+/* Les champs d'authentification gardent leur contraste même après autofill Chrome. */
+html[data-theme="light"] .login-page .input-style,
+html[data-theme="light"] .register-page .input-style { color: #301927 !important; }
+html[data-theme="light"] .login-page .input-style::placeholder,
+html[data-theme="light"] .register-page .input-style::placeholder { color: #705568 !important; opacity: 1 !important; }
+html[data-theme="dark"] .login-page .input-style::placeholder,
+html[data-theme="dark"] .register-page .input-style::placeholder { color: #D7B5C7 !important; opacity: 1 !important; }
+.login-page input:-webkit-autofill,
+.register-page input:-webkit-autofill {
+  -webkit-text-fill-color: #301927 !important;
+  -webkit-box-shadow: 0 0 0 1000px #F1EAF0 inset !important;
+  caret-color: #301927;
+}
+html[data-theme="dark"] .login-page input:-webkit-autofill,
+html[data-theme="dark"] .register-page input:-webkit-autofill {
+  -webkit-text-fill-color: #FFF3F8 !important;
+  -webkit-box-shadow: 0 0 0 1000px #211525 inset !important;
+  caret-color: #FFF3F8;
+}
+
+/* Le bouton Google respecte le rendu officiel blanc et conserve son logo multicolore. */
+.google-auth-button { background: #FFFFFF !important; color: #3C4043 !important; border: 1px solid #DADCE0 !important; }
+.google-auth-button:hover { background: #F8F9FA !important; box-shadow: 0 1px 3px rgba(60,64,67,.25); }
+
 @media (max-width: 639px) {
   .contact-floating {
     display: none;

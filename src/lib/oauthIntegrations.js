@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { adminDb } from '@/lib/firebaseAdmin';
+import { admin, adminDb } from '@/lib/firebaseAdmin';
 
 const CONFIG = {
   youtube: {
@@ -34,7 +34,9 @@ export function getClientCredentials(provider) {
 }
 
 function signingKey() {
-  return process.env.OAUTH_STATE_SECRET || process.env.INTEGRATION_ENCRYPTION_KEY || 'change-this-oauth-secret';
+  const key = process.env.OAUTH_STATE_SECRET || process.env.INTEGRATION_ENCRYPTION_KEY;
+  if (!key || key.length < 32) throw new Error('OAUTH_STATE_SECRET doit être configuré avec au moins 32 caractères.');
+  return key;
 }
 
 export function createState(uid, provider) {
@@ -48,10 +50,12 @@ export function verifyState(state, provider) {
   const parts = state.split('.');
   if (parts.length !== 5 || parts[1] !== provider) return null;
   const [uid, expectedProvider, issuedAt, random, signature] = parts;
+  if (!uid || !/^\d+$/.test(issuedAt) || !/^[a-f0-9]{32}$/i.test(random) || !/^[a-f0-9]{64}$/i.test(signature)) return null;
   const payload = `${uid}.${expectedProvider}.${issuedAt}.${random}`;
   const expected = crypto.createHmac('sha256', signingKey()).update(payload).digest('hex');
-  if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
-  if (Date.now() - Number(issuedAt) > 10 * 60 * 1000) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
+  const age = Date.now() - Number(issuedAt);
+  if (age < 0 || age > 10 * 60 * 1000) return null;
   return uid;
 }
 

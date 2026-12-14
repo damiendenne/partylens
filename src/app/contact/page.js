@@ -1,6 +1,7 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -11,8 +12,7 @@ export default function ContactPage() {
   useEffect(() => {
     document.title = 'PartyLens France - Nous contacter';
   }, []);
-  const router = useRouter();
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [formData, setFormData] = useState({
@@ -24,7 +24,6 @@ export default function ContactPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return alert("Remplissez tous les champs");
-    
     setLoading(true);
     try {
       await ensureGuestSession();
@@ -52,12 +51,11 @@ export default function ContactPage() {
 
       if (response.ok) {
         setSuccess(true);
-        setFormData({ name: '', email: '', message: '' }); 
-        setTimeout(() => setSuccess(false), 5000); 
+        setFormData({ name: '', email: '', message: '' });
+        setTimeout(() => setSuccess(false), 5000);
       } else {
         throw new Error("Le service d'envoi d'email a échoué.");
       }
-      
     } catch (error) {
       alert("Erreur lors de l'envoi du message : " + error.message);
     } finally {
@@ -67,17 +65,16 @@ export default function ContactPage() {
 
   return (
     <main className={`min-h-screen flex flex-col items-center px-6 py-16 font-sans relative transition-colors duration-300 ${
-      darkMode 
-        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
+      darkMode
+        ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white'
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
-      
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
-      <button 
+      <button
         onClick={() => setDarkMode(!darkMode)}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
-          darkMode 
-            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
+          darkMode
+            ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20'
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
         }`}
         aria-label="Changer le mode d'affichage"
@@ -96,29 +93,26 @@ export default function ContactPage() {
       </div>
 
       <div className="relative z-10 w-full max-w-5xl flex flex-col items-center">
-        
         {/* EN-TÊTE AVEC BOUTON RETOUR ET LOGO */}
         <div className="w-full flex justify-start mb-6">
-          <button 
-            onClick={() => router.back()} 
+          <Link
+            href="/"
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm border cursor-pointer ${
-              darkMode 
-                ? 'bg-white/[0.04] text-white border-white/10 hover:bg-white/[0.08]' 
+              darkMode
+                ? 'bg-white/[0.04] text-white border-white/10 hover:bg-white/[0.08]'
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
           >
-            <ArrowLeft size={16} /> Retour
-          </button>
+            <ArrowLeft size={16} /> Accueil
+          </Link>
         </div>
 
         <Logo className="mb-6" classNameLogo="w-24 md:w-32" classNameText="text-3xl md:text-4xl mt-4" />
-        
         <h1 className={`text-2xl md:text-3xl font-extrabold tracking-tight text-center mb-10 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
           Contactez notre équipe
         </h1>
 
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          
           {/* INFORMATIONS DE CONTACT */}
           <div className="space-y-6">
             <div className={`p-6 rounded-2xl transition-all shadow-sm border ${
@@ -163,8 +157,8 @@ export default function ContactPage() {
 
           {/* FORMULAIRE DE CONTACT */}
           <div className={`w-full rounded-3xl p-8 md:p-10 backdrop-blur-xl shadow-xl ${
-            darkMode 
-              ? 'bg-[#170c2c]/90 border border-[#6E3D59] shadow-2xl' 
+            darkMode
+              ? 'bg-[#170c2c]/90 border border-[#6E3D59] shadow-2xl'
               : 'bg-[#FFFAFB]/95 border border-[#E9C5D6] shadow-[#D080A0]/20'
           }`}>
             {success ? (
@@ -175,56 +169,55 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                
                 <div className="relative">
                   <User className={`absolute left-4 top-3.5 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} size={18} />
-                  <input 
-                    required 
-                    type="text" 
-                    placeholder="Votre Nom complet" 
-                    value={formData.name} 
-                    onChange={e => setFormData({...formData, name: e.target.value})} 
+                  <input
+                    required
+                    type="text"
+                    placeholder="Votre Nom complet"
+                    value={formData.name}
+                    onChange={e => setFormData({...formData, name: e.target.value})}
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
-                      darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                      darkMode
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]'
                         : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
-                    }`} 
+                    }`}
                   />
                 </div>
 
                 <div className="relative">
                   <Mail className={`absolute left-4 top-3.5 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} size={18} />
-                  <input 
-                    required 
-                    type="email" 
-                    placeholder="Votre Email" 
-                    value={formData.email} 
-                    onChange={e => setFormData({...formData, email: e.target.value})} 
+                  <input
+                    required
+                    type="email"
+                    placeholder="Votre Email"
+                    value={formData.email}
+                    onChange={e => setFormData({...formData, email: e.target.value})}
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
-                      darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                      darkMode
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]'
                         : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
-                    }`} 
+                    }`}
                   />
                 </div>
 
                 <div className="relative">
-                  <textarea 
-                    required 
-                    placeholder="Votre message..." 
-                    rows={5} 
-                    value={formData.message} 
-                    onChange={e => setFormData({...formData, message: e.target.value})} 
+                  <textarea
+                    required
+                    placeholder="Votre message..."
+                    rows={5}
+                    value={formData.message}
+                    onChange={e => setFormData({...formData, message: e.target.value})}
                     className={`w-full p-4 rounded-xl outline-none transition-all resize-none text-xs font-medium border ${
-                      darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
+                      darkMode
+                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]'
                         : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
-                    }`} 
+                    }`}
                   />
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-3.5 px-6 rounded-xl font-bold tracking-wide text-xs shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >

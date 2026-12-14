@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, useMemo } from 'react';
 import ContractMailCheck from './ContractMailCheck';
 import { useRouter } from 'next/navigation';
@@ -137,7 +138,7 @@ const hasShippingInfo = (shipping) => {
 export default function SuperAdmin() {
   const router = useRouter();
   
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useThemeMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   

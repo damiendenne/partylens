@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useMemo, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -71,20 +72,11 @@ function CatalogueContent() {
   const [eventData, setEventData] = useState(null);
   const [filter, setFilter] = useState("all");
   const [loadingId, setLoadingId] = useState(null);
-  const [darkMode, setDarkMode] = useState(true);
-
-  // Gestion du mode jour/nuit avec localStorage
-  useEffect(() => {
-    const savedMode = localStorage.getItem('partylens_dark_mode');
-    if (savedMode !== null) {
-      setDarkMode(JSON.parse(savedMode));
-    }
-  }, []);
+  const [darkMode, setDarkMode] = useThemeMode();
 
   const toggleDarkMode = () => {
     const newMode = !darkMode;
     setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
   };
 
   useEffect(() => {

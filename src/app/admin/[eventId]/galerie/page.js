@@ -1,4 +1,5 @@
 "use client";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
@@ -18,18 +19,9 @@ export default function GaleriePage() {
   const [videos, setVideos] = useState([]);
   const [eventName, setEventName] = useState("");
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = localStorage.getItem('partylens_dark_mode');
-    return saved === null ? true : JSON.parse(saved);
-  });
+  const [darkMode, setDarkMode] = useThemeMode();
 
-  // Gestion du mode jour/nuit avec localStorage
-  const toggleDarkMode = () => {
-    const newMode = !darkMode;
-    setDarkMode(newMode);
-    localStorage.setItem('partylens_dark_mode', JSON.stringify(newMode));
-  };
+  const toggleDarkMode = () => setDarkMode((current) => !current);
 
   useEffect(() => {
     if (!eventId) return;

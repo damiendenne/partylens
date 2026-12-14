@@ -18,8 +18,6 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-    await adminDb.collection('photoboothEmails').doc(email.toLowerCase()).set({ email: email.toLowerCase(), eventId: eventId || null, createdAt: new Date() }, { merge: true });
-
     let parsedUrl;
     try { parsedUrl = new URL(photoUrl); } catch { return NextResponse.json({ error: "URL photo invalide" }, { status: 400 }); }
     const allowedHost = /(^|\.)firebasestorage\.app$|(^|\.)firebasestorage\.googleapis\.com$|(^|\.)storage\.googleapis\.com$|(^|\.)appspot\.com$/.test(parsedUrl.hostname);
@@ -32,10 +30,20 @@ export async function POST(request) {
       return NextResponse.json({ error: "Cette photo ne correspond pas à l’événement." }, { status: 403 });
     }
 
+    const eventSnap = await adminDb.collection('events').doc(eventId).get();
+    if (!eventSnap.exists) return NextResponse.json({ error: "Événement introuvable." }, { status: 404 });
+    const event = eventSnap.data();
+    if (event.userId !== user.uid && !event.collaborators?.includes(user.uid)) {
+      return NextResponse.json({ error: "Tu n’es pas autorisé à envoyer les photos de cet événement." }, { status: 403 });
+    }
+
     // 1. Télécharger l'image depuis la source (ex: Firebase Storage)
-    const imageResponse = await fetch(photoUrl);
+    const imageResponse = await fetch(photoUrl, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
     if (!imageResponse.ok) {
       throw new Error("Impossible de récupérer l'image depuis l'URL fournie");
+    }
+    if (!/^image\/(jpeg|png|webp)$/i.test(imageResponse.headers.get('content-type') || '')) {
+      return NextResponse.json({ error: "Le fichier fourni n’est pas une photo prise en charge." }, { status: 415 });
     }
     const contentLength = Number(imageResponse.headers.get('content-length') || 0);
     if (contentLength > 10 * 1024 * 1024) {
@@ -43,6 +51,11 @@ export async function POST(request) {
     }
     const arrayBuffer = await imageResponse.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    if (buffer.length === 0 || buffer.length > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: "Photo vide ou trop volumineuse" }, { status: 413 });
+    }
+
+    await adminDb.collection('photoboothEmails').doc(email.toLowerCase()).set({ email: email.toLowerCase(), eventId, createdAt: new Date() }, { merge: true });
 
     // 2. Envoi de l'e-mail via Resend
     const data = await new Resend(process.env.RESEND_API_KEY).emails.send({
