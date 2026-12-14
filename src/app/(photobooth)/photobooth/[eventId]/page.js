@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState, use, useCallback } from "react";
-import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal, Smile } from "lucide-react";
+import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -38,18 +38,56 @@ const PHOTO_FILTERS = [
   { id: "cinema", label: "Cinéma", css: "contrast(1.1) saturate(0.9) brightness(0.985)", swatch: "linear-gradient(135deg,#e1b273,#283a56)" },
   { id: "vibrant", label: "Vif", css: "saturate(1.2) contrast(1.035)", swatch: "linear-gradient(135deg,#fb7885,#5c83dd 55%,#5ed5ca)" },
   { id: "party", label: "Fête", css: "saturate(1.24) contrast(1.045)", swatch: "linear-gradient(135deg,#fe6686,#7862e8 55%,#5ed5ca)" },
+  { id: "1977", label: "1977", css: "contrast(1.08) saturate(1.18) sepia(0.08)", swatch: "linear-gradient(135deg,#f6bd92,#a75c5e)" },
+  { id: "aden", label: "Aden", css: "contrast(0.92) saturate(0.88) sepia(0.16) hue-rotate(335deg)", swatch: "linear-gradient(135deg,#e4c4a4,#718e86)" },
+  { id: "brannan", label: "Brannan", css: "contrast(1.18) sepia(0.18) saturate(0.82)", swatch: "linear-gradient(135deg,#d9bd9f,#414b55)" },
+  { id: "brooklyn", label: "Brooklyn", css: "contrast(0.9) brightness(1.08) sepia(0.12) saturate(1.08)", swatch: "linear-gradient(135deg,#edc9a7,#657b83)" },
+  { id: "clarendon", label: "Clarendon", css: "contrast(1.16) saturate(1.2)", swatch: "linear-gradient(135deg,#f2d0b1,#5278a0)" },
+  { id: "earlybird", label: "Earlybird", css: "contrast(0.92) sepia(0.22) saturate(0.88) brightness(1.04)", swatch: "linear-gradient(135deg,#efc498,#956e50)" },
+  { id: "gingham", label: "Gingham", css: "brightness(1.05) hue-rotate(350deg) saturate(0.88)", swatch: "linear-gradient(135deg,#e8d0c3,#839ba0)" },
+  { id: "hudson", label: "Hudson", css: "brightness(1.06) contrast(0.92) saturate(1.12) hue-rotate(8deg)", swatch: "linear-gradient(135deg,#d8d6d3,#546c94)" },
+  { id: "inkwell", label: "Inkwell", css: "grayscale(1) contrast(1.12) brightness(1.04)", swatch: "linear-gradient(135deg,#e5e5e5,#282828)" },
+  { id: "kelvin", label: "Kelvin", css: "sepia(0.28) saturate(1.28) contrast(1.08) brightness(1.04)", swatch: "linear-gradient(135deg,#ffdc83,#c45b38)" },
+  { id: "lark", label: "Lark", css: "brightness(1.06) saturate(0.82) contrast(0.96)", swatch: "linear-gradient(135deg,#efd4bb,#77909c)" },
+  { id: "lofi", label: "Lo-Fi", css: "contrast(1.2) saturate(1.16) brightness(0.98)", swatch: "linear-gradient(135deg,#f0bd95,#334f61)" },
+  { id: "maven", label: "Maven", css: "contrast(0.94) saturate(1.08) sepia(0.12) brightness(1.03)", swatch: "linear-gradient(135deg,#ebcdb0,#74817a)" },
+  { id: "mayfair", label: "Mayfair", css: "contrast(1.04) saturate(1.12) brightness(1.04)", swatch: "linear-gradient(135deg,#f3d0b8,#8b646e)" },
+  { id: "moon", label: "Moon", css: "grayscale(0.9) contrast(1.08) brightness(1.06)", swatch: "linear-gradient(135deg,#e5e3dd,#53606c)" },
+  { id: "nashville", label: "Nashville", css: "sepia(0.18) contrast(0.92) saturate(1.12) brightness(1.06)", swatch: "linear-gradient(135deg,#f1d0a6,#6f7381)" },
+  { id: "perpetua", label: "Perpetua", css: "contrast(1.02) saturate(1.16) hue-rotate(4deg)", swatch: "linear-gradient(135deg,#e7c7a8,#568b94)" },
+  { id: "reyes", label: "Reyes", css: "sepia(0.18) contrast(0.9) brightness(1.08) saturate(0.9)", swatch: "linear-gradient(135deg,#efd4b8,#82908a)" },
+  { id: "rise", label: "Rise", css: "brightness(1.06) contrast(0.94) saturate(1.12) sepia(0.08)", swatch: "linear-gradient(135deg,#f5c29f,#a66a69)" },
+  { id: "slumber", label: "Slumber", css: "saturate(0.72) brightness(1.06) sepia(0.12)", swatch: "linear-gradient(135deg,#e4c8b5,#7c818e)" },
+  { id: "stinson", label: "Stinson", css: "contrast(0.92) saturate(0.9) brightness(1.04) sepia(0.08)", swatch: "linear-gradient(135deg,#e9cdb5,#778286)" },
+  { id: "toaster", label: "Toaster", css: "contrast(1.12) sepia(0.12) saturate(1.4) brightness(0.98)", swatch: "linear-gradient(135deg,#f3c07d,#a84638)" },
+  { id: "valencia", label: "Valencia", css: "contrast(1.04) saturate(1.1) sepia(0.08) brightness(1.05)", swatch: "linear-gradient(135deg,#f4cba9,#a76e62)" },
+  { id: "walden", label: "Walden", css: "brightness(1.08) saturate(0.88) hue-rotate(350deg)", swatch: "linear-gradient(135deg,#f1d3b6,#6b8790)" },
+  { id: "willow", label: "Willow", css: "grayscale(0.62) contrast(0.96) brightness(1.06)", swatch: "linear-gradient(135deg,#dcd4c9,#777873)" },
+  { id: "xpro2", label: "X-Pro II", css: "contrast(1.18) saturate(1.24) sepia(0.08)", swatch: "linear-gradient(135deg,#f0b999,#345a79)" },
 ];
 const FACE_EFFECTS = [
-  { id: null, label: "Aucun", icon: "×" },
-  { id: "glasses", label: "Lunettes étoilées", icon: "✦" },
-  { id: "crown", label: "Couronne royale", icon: "♛" },
-  { id: "cat", label: "Chat", icon: "⌁" },
-  { id: "dog", label: "Oreilles de chien", icon: "♥" },
-  { id: "hearts", label: "Cœurs", icon: "♥" },
+  { id: null, label: "Aucun", asset: null, anchor: "none" },
+  { id: "heart-glasses", label: "Lunettes cœur", asset: "/photobooth-face-effects/heart-glasses.webp", anchor: "eyes" },
+  { id: "cat-eye-glasses", label: "Lunettes chic", asset: "/photobooth-face-effects/cat-eye-glasses.webp", anchor: "eyes" },
+  { id: "tiara", label: "Diadème", asset: "/photobooth-face-effects/tiara.webp", anchor: "top" },
+  { id: "bunny-ears", label: "Oreilles de lapin", asset: "/photobooth-face-effects/bunny-ears.webp", anchor: "top" },
+  { id: "puppy-ears", label: "Oreilles de chiot", asset: "/photobooth-face-effects/puppy-ears.webp", anchor: "top" },
+  { id: "flower-crown", label: "Couronne de fleurs", asset: "/photobooth-face-effects/flower-crown.webp", anchor: "top" },
+  { id: "halo", label: "Halo scintillant", asset: "/photobooth-face-effects/halo.webp", anchor: "top" },
+  { id: "devil-horns", label: "Cornes lumineuses", asset: "/photobooth-face-effects/devil-horns.webp", anchor: "top" },
 ];
 
-function drawFaceEffect(context, faces, width, height, effect) {
+function drawFaceEffect(context, faces, width, height, effect, imageCache) {
   if (!effect || !faces?.length) return;
+  const definition = FACE_EFFECTS.find((item) => item.id === effect);
+  if (!definition?.asset) return;
+  let image = imageCache.get(effect);
+  if (!image) {
+    image = new Image();
+    image.src = definition.asset;
+    imageCache.set(effect, image);
+  }
+  if (!image.complete || !image.naturalWidth) return;
 
   faces.forEach((face) => {
     if (!face || face.length < 455) return;
@@ -71,166 +109,14 @@ function drawFaceEffect(context, faces, width, height, effect) {
       return { x: dx * cosine + dy * sine, y: -dx * sine + dy * cosine };
     };
 
+    const eyePoints = [33, 133, 362, 263].map(localPoint);
+    const eyesY = eyePoints.reduce((total, point) => total + point.y, 0) / eyePoints.length;
+    const anchor = definition.anchor === "eyes" ? eyesY : localPoint(10).y - faceWidth * 0.08;
+    const boxSize = faceWidth * (definition.anchor === "eyes" ? 1.22 : 1.42);
     context.save();
     context.translate(centerX, centerY);
     context.rotate(angle);
-    context.lineJoin = "round";
-    context.lineCap = "round";
-
-    if (effect === "glasses") {
-      const eyeCenter = (outer, inner) => {
-        const a = localPoint(outer);
-        const b = localPoint(inner);
-        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      };
-      const eyes = [eyeCenter(33, 133), eyeCenter(362, 263)].sort((a, b) => a.x - b.x);
-      const lensWidth = faceWidth * 0.34;
-      const lensHeight = faceWidth * 0.17;
-      context.lineWidth = faceWidth * 0.022;
-      context.strokeStyle = "#f6c5ff";
-      context.fillStyle = "rgba(77, 42, 98, 0.38)";
-      eyes.forEach((eye) => {
-        context.beginPath();
-        const x = eye.x - lensWidth / 2;
-        const y = eye.y - lensHeight / 2;
-        const radius = lensHeight * 0.34;
-        if (context.roundRect) {
-          context.roundRect(x, y, lensWidth, lensHeight, radius);
-        } else {
-          context.moveTo(x + radius, y);
-          context.lineTo(x + lensWidth - radius, y);
-          context.quadraticCurveTo(x + lensWidth, y, x + lensWidth, y + radius);
-          context.lineTo(x + lensWidth, y + lensHeight - radius);
-          context.quadraticCurveTo(x + lensWidth, y + lensHeight, x + lensWidth - radius, y + lensHeight);
-          context.lineTo(x + radius, y + lensHeight);
-          context.quadraticCurveTo(x, y + lensHeight, x, y + lensHeight - radius);
-          context.lineTo(x, y + radius);
-          context.quadraticCurveTo(x, y, x + radius, y);
-        }
-        context.fill();
-        context.stroke();
-      });
-      context.beginPath();
-      context.moveTo(eyes[0].x + lensWidth / 2, eyes[0].y);
-      context.quadraticCurveTo(0, eyes[0].y - lensHeight * 0.12, eyes[1].x - lensWidth / 2, eyes[1].y);
-      context.stroke();
-      context.beginPath();
-      context.moveTo(eyes[0].x - lensWidth / 2, eyes[0].y);
-      context.lineTo(eyes[0].x - lensWidth * 0.72, eyes[0].y - lensHeight * 0.12);
-      context.moveTo(eyes[1].x + lensWidth / 2, eyes[1].y);
-      context.lineTo(eyes[1].x + lensWidth * 0.72, eyes[1].y - lensHeight * 0.12);
-      context.stroke();
-      context.fillStyle = "#fff1c8";
-      eyes.forEach((eye) => {
-        context.beginPath();
-        context.arc(eye.x, eye.y - lensHeight * 0.18, faceWidth * 0.023, 0, Math.PI * 2);
-        context.fill();
-      });
-    } else if (effect === "crown") {
-      const top = localPoint(10);
-      const crownWidth = faceWidth * 0.88;
-      const crownHeight = faceWidth * 0.32;
-      const base = top.y - faceWidth * 0.015;
-      const gradient = context.createLinearGradient(0, base - crownHeight, 0, base);
-      gradient.addColorStop(0, "#fff0a5");
-      gradient.addColorStop(0.5, "#e9ad35");
-      gradient.addColorStop(1, "#a9600f");
-      context.beginPath();
-      context.moveTo(-crownWidth * 0.5, base);
-      context.lineTo(-crownWidth * 0.48, base - crownHeight * 0.68);
-      context.lineTo(-crownWidth * 0.22, base - crownHeight * 0.43);
-      context.lineTo(-crownWidth * 0.1, base - crownHeight);
-      context.lineTo(0, base - crownHeight * 0.48);
-      context.lineTo(crownWidth * 0.12, base - crownHeight * 0.96);
-      context.lineTo(crownWidth * 0.24, base - crownHeight * 0.42);
-      context.lineTo(crownWidth * 0.5, base - crownHeight * 0.7);
-      context.lineTo(crownWidth * 0.48, base);
-      context.closePath();
-      context.fillStyle = gradient;
-      context.strokeStyle = "#fff0bd";
-      context.lineWidth = faceWidth * 0.018;
-      context.fill();
-      context.stroke();
-      [-0.29, -0.1, 0.12, 0.31].forEach((x, index) => {
-        context.beginPath();
-        context.arc(crownWidth * x, base - crownHeight * (index % 2 ? 0.12 : 0.16), faceWidth * 0.025, 0, Math.PI * 2);
-        context.fillStyle = index % 2 ? "#9eeaff" : "#ff8cc4";
-        context.fill();
-      });
-    } else if (effect === "cat" || effect === "dog") {
-      const top = localPoint(10);
-      const earHeight = faceWidth * (effect === "dog" ? 0.38 : 0.3);
-      const earWidth = faceWidth * 0.28;
-      [-1, 1].forEach((side) => {
-        const anchorX = side * faceWidth * 0.34;
-        const anchorY = top.y + faceWidth * 0.09;
-        context.beginPath();
-        if (effect === "cat") {
-          context.moveTo(anchorX - side * earWidth * 0.44, anchorY + earHeight * 0.42);
-          context.quadraticCurveTo(anchorX - side * earWidth * 0.58, anchorY - earHeight * 0.12, anchorX, anchorY - earHeight * 0.58);
-          context.quadraticCurveTo(anchorX + side * earWidth * 0.62, anchorY - earHeight * 0.15, anchorX + side * earWidth * 0.48, anchorY + earHeight * 0.42);
-          context.closePath();
-          context.fillStyle = "#37233c";
-          context.fill();
-          context.beginPath();
-          context.moveTo(anchorX - side * earWidth * 0.2, anchorY + earHeight * 0.22);
-          context.lineTo(anchorX, anchorY - earHeight * 0.34);
-          context.lineTo(anchorX + side * earWidth * 0.22, anchorY + earHeight * 0.22);
-          context.closePath();
-          context.fillStyle = "#f5a6bf";
-          context.fill();
-        } else {
-          context.moveTo(anchorX - side * earWidth * 0.42, anchorY - earHeight * 0.35);
-          context.bezierCurveTo(anchorX - side * earWidth * 1.15, anchorY - earHeight * 0.1, anchorX - side * earWidth * 0.9, anchorY + earHeight * 0.82, anchorX - side * earWidth * 0.16, anchorY + earHeight * 0.67);
-          context.bezierCurveTo(anchorX + side * earWidth * 0.2, anchorY + earHeight * 0.42, anchorX + side * earWidth * 0.08, anchorY - earHeight * 0.05, anchorX - side * earWidth * 0.42, anchorY - earHeight * 0.35);
-          context.fillStyle = "#a96745";
-          context.fill();
-          context.strokeStyle = "#f4c095";
-          context.lineWidth = faceWidth * 0.018;
-          context.stroke();
-        }
-      });
-      if (effect === "cat") {
-        const nose = localPoint(1);
-        context.strokeStyle = "rgba(255,255,255,0.94)";
-        context.lineWidth = faceWidth * 0.012;
-        [-1, 1].forEach((side) => {
-          for (let whisker = 0; whisker < 2; whisker += 1) {
-            const y = nose.y + faceWidth * (0.08 + whisker * 0.06);
-            context.beginPath();
-            context.moveTo(nose.x + side * faceWidth * 0.16, y);
-            context.lineTo(nose.x + side * faceWidth * 0.58, y + faceWidth * (whisker ? 0.08 : -0.035));
-            context.stroke();
-          }
-        });
-        context.beginPath();
-        context.moveTo(nose.x - faceWidth * 0.06, nose.y + faceWidth * 0.025);
-        context.lineTo(nose.x + faceWidth * 0.06, nose.y + faceWidth * 0.025);
-        context.lineTo(nose.x, nose.y + faceWidth * 0.09);
-        context.closePath();
-        context.fillStyle = "#f58bad";
-        context.fill();
-      }
-    } else if (effect === "hearts") {
-      const top = localPoint(10);
-      const heartSize = faceWidth * 0.13;
-      [-1, 1].forEach((side) => {
-        const x = side * faceWidth * 0.39;
-        const y = top.y + faceWidth * 0.12;
-        context.save();
-        context.translate(x, y);
-        context.scale(heartSize, heartSize);
-        context.beginPath();
-        context.moveTo(0, 0.4);
-        context.bezierCurveTo(-0.9, -0.15, -0.45, -0.8, 0, -0.36);
-        context.bezierCurveTo(0.45, -0.8, 0.9, -0.15, 0, 0.4);
-        context.fillStyle = "#ff6d9d";
-        context.shadowColor = "rgba(255, 91, 147, 0.72)";
-        context.shadowBlur = heartSize * 0.35;
-        context.fill();
-        context.restore();
-      });
-    }
+    context.drawImage(image, -boxSize / 2, anchor - boxSize / 2, boxSize, boxSize);
     context.restore();
   });
 }
@@ -474,6 +360,7 @@ export default function PhotoboothPage({ params }) {
   const faceOverlayCanvasRef = useRef(null);
   const faceLandmarksRef = useRef([]);
   const faceEffectRef = useRef(null);
+  const faceEffectImagesRef = useRef(new Map());
   const faceWorkerRef = useRef(null);
   const segmenterWorkerRef = useRef(null);
   const latestMaskRef = useRef(null);
@@ -494,8 +381,8 @@ export default function PhotoboothPage({ params }) {
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
   const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
+  const [filterPanelTab, setFilterPanelTab] = useState("photo");
   const [selectedFaceEffect, setSelectedFaceEffect] = useState(null);
-  const [showFaceEffectSelector, setShowFaceEffectSelector] = useState(false);
   const [isFaceFilterReady, setIsFaceFilterReady] = useState(false);
   const [faceFilterError, setFaceFilterError] = useState("");
   const [trackedFaceCount, setTrackedFaceCount] = useState(0);
@@ -703,8 +590,23 @@ export default function PhotoboothPage({ params }) {
         workerReady = true;
         setIsFaceFilterReady(true);
       } else if (data.type === "faces") {
-        faceLandmarksRef.current = data.faces || [];
-        setTrackedFaceCount(data.faces?.length || 0);
+        const detectedFaces = data.faces || [];
+        const previousFaces = faceLandmarksRef.current;
+        faceLandmarksRef.current = detectedFaces.map((face, faceIndex) => {
+          const previousFace = previousFaces[faceIndex];
+          if (!previousFace || previousFace.length !== face.length) return face;
+          return face.map(([x, y, z], pointIndex) => {
+            const previousPoint = previousFace[pointIndex];
+            if (!previousPoint) return [x, y, z];
+            const smoothing = 0.38;
+            return [
+              previousPoint[0] + (x - previousPoint[0]) * smoothing,
+              previousPoint[1] + (y - previousPoint[1]) * smoothing,
+              previousPoint[2] + (z - previousPoint[2]) * smoothing,
+            ];
+          });
+        });
+        setTrackedFaceCount(detectedFaces.length);
         inferencePending = false;
       } else if (data.type === "error") {
         inferencePending = false;
@@ -727,7 +629,7 @@ export default function PhotoboothPage({ params }) {
         overlay.height = viewHeight;
       }
       context?.clearRect(0, 0, overlay.width, overlay.height);
-      if (context) drawFaceEffect(context, faceLandmarksRef.current, overlay.width, overlay.height, faceEffectRef.current);
+      if (context) drawFaceEffect(context, faceLandmarksRef.current, overlay.width, overlay.height, faceEffectRef.current, faceEffectImagesRef.current);
 
       if (workerReady && video.readyState >= 2 && video.videoWidth && !inferencePending && now - lastInferenceAt >= 100) {
         lastInferenceAt = now;
@@ -1302,7 +1204,7 @@ export default function PhotoboothPage({ params }) {
     setFlash(false);
 
     if (selectedFaceEffect) {
-      drawFaceEffect(ctx, faceLandmarksRef.current, canvas.width, canvas.height, selectedFaceEffect);
+      drawFaceEffect(ctx, faceLandmarksRef.current, canvas.width, canvas.height, selectedFaceEffect, faceEffectImagesRef.current);
     }
 
     if (frameUrl) {
@@ -1626,7 +1528,6 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowFrameSelector(false);
                 setShowPhotoFilterSelector(false);
-                setShowFaceEffectSelector(false);
                 setShowBackgroundSelector(!showBackgroundSelector);
               }}
               disabled={isLoadingSegmenter}
@@ -1645,7 +1546,6 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowBackgroundSelector(false);
                 setShowPhotoFilterSelector(false);
-                setShowFaceEffectSelector(false);
                 setShowFrameSelector(!showFrameSelector);
               }}
               aria-label="Choisir un cadre"
@@ -1663,7 +1563,7 @@ export default function PhotoboothPage({ params }) {
               onClick={() => {
                 setShowBackgroundSelector(false);
                 setShowFrameSelector(false);
-                setShowFaceEffectSelector(false);
+                setFilterPanelTab("photo");
                 setShowPhotoFilterSelector(!showPhotoFilterSelector);
               }}
               aria-label="Choisir un filtre photo"
@@ -1676,90 +1576,57 @@ export default function PhotoboothPage({ params }) {
               <SlidersHorizontal size={20} className="text-[#D080A0]" />
               <span className="hidden sm:inline">Filtres</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowBackgroundSelector(false);
-                setShowFrameSelector(false);
-                setShowPhotoFilterSelector(false);
-                setShowFaceEffectSelector(!showFaceEffectSelector);
-              }}
-              aria-label="Choisir un effet visage"
-              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
-                darkMode
-                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
-                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
-              }`}
-            >
-              <Smile size={20} className="text-[#D080A0]" />
-              <span className="hidden sm:inline">Effets visage</span>
-            </button>
           </div>
 
-          {showFaceEffectSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[65vh] overflow-y-auto">
-              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
-                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
-              }`}>
-                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Effets visage</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {FACE_EFFECTS.map((effect) => (
-                    <button
-                      key={effect.id || "no-face-effect"}
-                      type="button"
-                      onClick={() => {
-                        setSelectedFaceEffect(effect.id);
-                        setFaceFilterError("");
-                        if (!effect.id) setShowFaceEffectSelector(false);
-                      }}
-                      aria-pressed={selectedFaceEffect === effect.id}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${
-                        selectedFaceEffect === effect.id
-                          ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]"
-                          : "border-white/20 hover:border-[#D080A0]"
-                      }`}
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D080A0]/20 text-lg text-[#D080A0]">{effect.icon}</span>
-                      {effect.label}
-                    </button>
-                  ))}
-                </div>
-                {selectedFaceEffect && !isFaceFilterReady && !faceFilterError && (
-                  <p className="mt-3 text-[11px] opacity-75">Chargement du suivi visage…</p>
-                )}
-                {selectedFaceEffect && isFaceFilterReady && !trackedFaceCount && (
-                  <p className="mt-3 text-[11px] opacity-75">Place ton visage devant la caméra pour voir l’effet.</p>
-                )}
-                {faceFilterError && <p role="alert" className="mt-3 text-xs text-pink-300">{faceFilterError}</p>}
-              </div>
-            </div>
-          )}
-
           {showPhotoFilterSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[65vh] overflow-y-auto">
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(420px,calc(100vw-2rem))] max-h-[min(70vh,680px)] overflow-y-auto">
               <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
                 darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
               }`}>
-                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles photo</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {PHOTO_FILTERS.map((filter) => (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      onClick={() => setSelectedPhotoFilter(filter.id)}
-                      aria-pressed={selectedPhotoFilter === filter.id}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${
-                        selectedPhotoFilter === filter.id
-                          ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]"
-                          : "border-white/20 hover:border-[#D080A0]"
-                      }`}
-                    >
-                      <span className="h-7 w-7 shrink-0 rounded-full border border-white/30" style={{ background: filter.swatch }} />
-                      {filter.label}
+                <div className="mb-3 flex rounded-xl border border-white/15 bg-black/15 p-1" role="tablist" aria-label="Type de filtre">
+                  {[{ id: "photo", label: "Filtres photo" }, { id: "face", label: "Effets visage" }].map((tab) => (
+                    <button key={tab.id} type="button" role="tab" aria-selected={filterPanelTab === tab.id}
+                      onClick={() => setFilterPanelTab(tab.id)}
+                      className={`flex-1 rounded-lg px-3 py-2 text-xs font-black transition-colors ${filterPanelTab === tab.id ? "bg-[#D080A0] text-[#170c2c]" : "opacity-80 hover:opacity-100"}`}>
+                      {tab.label}
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] opacity-75">Le style choisi s’applique à l’aperçu et à la photo.</p>
+                {filterPanelTab === "photo" ? (
+                  <>
+                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles et filtres couleur</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {PHOTO_FILTERS.map((filter) => (
+                        <button key={filter.id} type="button" onClick={() => setSelectedPhotoFilter(filter.id)}
+                          aria-pressed={selectedPhotoFilter === filter.id}
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${selectedPhotoFilter === filter.id ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
+                          <span className="h-7 w-7 shrink-0 rounded-full border border-white/30" style={{ background: filter.swatch }} />
+                          {filter.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[11px] opacity-75">Inspirés des rendus photo classiques, ils s’appliquent à l’aperçu et à la photo.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Lentilles suivies par le visage</p>
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {FACE_EFFECTS.map((effect) => (
+                        <button key={effect.id || "no-face-effect"} type="button"
+                          onClick={() => { setSelectedFaceEffect(effect.id); setFaceFilterError(""); }}
+                          aria-pressed={selectedFaceEffect === effect.id}
+                          className={`flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition-all active:scale-95 ${selectedFaceEffect === effect.id ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
+                          {effect.asset ? <img src={effect.asset} alt="" className="h-12 w-full object-contain" /> : <span className="flex h-12 items-center text-2xl">×</span>}
+                          {effect.label}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedFaceEffect && !isFaceFilterReady && !faceFilterError && <p className="mt-3 text-[11px] opacity-75">Chargement du suivi visage…</p>}
+                    {selectedFaceEffect && isFaceFilterReady && !trackedFaceCount && <p className="mt-3 text-[11px] opacity-75">Place ton visage devant la caméra pour voir l’effet.</p>}
+                    {faceFilterError && <p role="alert" className="mt-3 text-xs text-pink-300">{faceFilterError}</p>}
+                    <p className="mt-3 text-[11px] opacity-75">Les accessoires sont des autocollants AR qui suivent la position et l’inclinaison du visage.</p>
+                  </>
+                )}
               </div>
             </div>
           )}
