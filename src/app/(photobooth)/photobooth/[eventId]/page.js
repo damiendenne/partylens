@@ -10,6 +10,7 @@ import { moderateImage } from "@/lib/moderateImage";
 
 const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
 const PHOTO_QUEUE_STORE = "photos";
+const SNAP_SAMPLE_WEB_LENS_GROUP_ID = "4fac156d-dc30-42e8-bfbf-ff8b13e0ac54";
 const PHOTO_BACKDROP_ASSETS = {
   "birthday-rose": { src: "/photobooth-backgrounds/anniversaire-plum.jpg", title: "JOYEUX ANNIVERSAIRE" },
   "birthday-pastel": { src: "/photobooth-backgrounds/anniversaire-pastel.jpg", title: "JOYEUX ANNIVERSAIRE" },
@@ -656,6 +657,9 @@ export default function PhotoboothPage({ params }) {
   const eventId = resolvedParams.eventId;
 
   const videoRef = useRef(null);
+  const snapCanvasRef = useRef(null);
+  const snapCaptureCanvasRef = useRef(null);
+  const snapSessionRef = useRef(null);
   const virtualCanvasRef = useRef(null);
   const faceOverlayCanvasRef = useRef(null);
   const faceLandmarksRef = useRef([]);
@@ -671,6 +675,7 @@ export default function PhotoboothPage({ params }) {
   const [flash, setFlash] = useState(false);
   const [countdown, setCountdown] = useState(null);
   const [eventData, setEventData] = useState(null);
+  const [cameraStream, setCameraStream] = useState(null);
 
   const [selectedFrameNumber, setSelectedFrameNumber] = useState(0);
   const [frameUrl, setFrameUrl] = useState(null);
@@ -682,6 +687,11 @@ export default function PhotoboothPage({ params }) {
   const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
   const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
   const [filterPanelTab, setFilterPanelTab] = useState("photo");
+  const [snapLenses, setSnapLenses] = useState([]);
+  const [selectedSnapLensId, setSelectedSnapLensId] = useState(null);
+  const [snapLensStatus, setSnapLensStatus] = useState("idle");
+  const [snapLensActive, setSnapLensActive] = useState(false);
+  const [snapLensError, setSnapLensError] = useState("");
   const [selectedFaceEffect, setSelectedFaceEffect] = useState(null);
   const [isFaceFilterReady, setIsFaceFilterReady] = useState(false);
   const [faceFilterError, setFaceFilterError] = useState("");
@@ -847,6 +857,7 @@ export default function PhotoboothPage({ params }) {
         });
 
         activeStream = stream;
+        setCameraStream(stream);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
@@ -858,6 +869,111 @@ export default function PhotoboothPage({ params }) {
     startCamera();
     return () => activeStream?.getTracks().forEach((track) => track.stop());
   }, []);
+
+  const shouldInitializeSnap = (showPhotoFilterSelector && filterPanelTab === "snap") || Boolean(selectedSnapLensId);
+
+  useEffect(() => {
+    if (!shouldInitializeSnap || !cameraStream) return;
+
+    const apiToken = process.env.NEXT_PUBLIC_SNAP_CAMERA_KIT_API_TOKEN;
+    const lensGroupId = process.env.NEXT_PUBLIC_SNAP_CAMERA_KIT_LENS_GROUP_ID || SNAP_SAMPLE_WEB_LENS_GROUP_ID;
+    let active = true;
+    let cameraKit;
+    let session;
+    setSnapLensError("");
+
+    if (!apiToken) {
+      setSnapLensStatus("error");
+      setSnapLensError("Camera Kit n’est pas configuré. Ajoute NEXT_PUBLIC_SNAP_CAMERA_KIT_API_TOKEN dans l’environnement, puis redéploie.");
+      return;
+    }
+
+    setSnapLensStatus("loading");
+    setSnapLenses([]);
+
+    (async () => {
+      try {
+        const { bootstrapCameraKit, createMediaStreamSource, Transform2D } = await import("@snap/camera-kit");
+        cameraKit = await bootstrapCameraKit({ apiToken });
+        if (!active || !snapCanvasRef.current) {
+          await cameraKit.destroy();
+          return;
+        }
+
+        session = await cameraKit.createSession({ liveRenderTarget: snapCanvasRef.current });
+        const source = createMediaStreamSource(cameraStream, {
+          transform: Transform2D.MirrorX,
+          cameraType: "user",
+        });
+        await session.setSource(source);
+        if (!active) {
+          await cameraKit.destroy();
+          return;
+        }
+
+        snapSessionRef.current = session;
+        snapCaptureCanvasRef.current = session.output.capture;
+        session.events.addEventListener("error", (event) => {
+          console.error("Erreur Camera Kit :", event.detail?.error);
+          if (active) setSnapLensError("Une lens Snap a rencontré une erreur. Essaie une autre lens ou reviens à la caméra normale.");
+        });
+
+        const { lenses, errors } = await cameraKit.lensRepository.loadLensGroups([lensGroupId]);
+        if (!active) return;
+        setSnapLenses(lenses || []);
+        if (!lenses?.length) {
+          throw errors?.[0] || new Error("Aucune lens disponible dans ce groupe.");
+        }
+        setSnapLensStatus("ready");
+        await session.play("live");
+        await session.play("capture");
+      } catch (error) {
+        console.error("Impossible de démarrer Camera Kit :", error);
+        if (active) {
+          setSnapLensStatus("error");
+          setSnapLensError("Camera Kit n’a pas pu démarrer. Vérifie le token Staging, le Lens Group ID et l’accès réseau, puis réessaie.");
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+      const currentKit = cameraKit;
+      const currentSession = session;
+      snapSessionRef.current = null;
+      snapCaptureCanvasRef.current = null;
+      if (currentSession) void currentSession.pause();
+      if (currentKit) void currentKit.destroy().catch(() => {});
+    };
+  }, [cameraStream, shouldInitializeSnap]);
+
+  useEffect(() => {
+    const session = snapSessionRef.current;
+    if (!session || snapLensStatus !== "ready") return;
+
+    let active = true;
+    if (!selectedSnapLensId) {
+      setSnapLensActive(false);
+      void session.removeLens().catch(() => {});
+      return () => { active = false; };
+    }
+
+    const lens = snapLenses.find((item) => item.id === selectedSnapLensId);
+    if (!lens) return;
+    setSnapLensError("");
+    setSnapLensActive(false);
+    session.applyLens(lens).then(async (applied) => {
+      if (!active || !applied) return;
+      await session.play("live");
+      await session.play("capture");
+      if (active) setSnapLensActive(true);
+    }).catch((error) => {
+      console.error("Impossible d’appliquer la lens Snap :", error);
+      if (active) setSnapLensError("Cette lens n’a pas pu être appliquée. Essaie une autre lens.");
+    });
+
+    return () => { active = false; };
+  }, [selectedSnapLensId, snapLensStatus, snapLenses]);
 
   useEffect(() => () => {
     segmenterWorkerRef.current?.terminate();
@@ -1323,6 +1439,10 @@ export default function PhotoboothPage({ params }) {
       alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
       return;
     }
+    if (selectedSnapLensId && !snapLensActive) {
+      alert("La lens Snap est en cours de chargement. Réessaie dans un instant.");
+      return;
+    }
     let timeLeft = 10;
 
     setCountdown(timeLeft);
@@ -1347,6 +1467,10 @@ export default function PhotoboothPage({ params }) {
     }
     if (selectedFaceEffect && !isFaceFilterReady) {
       alert("L’effet visage est en cours de chargement. Réessaie dans un instant.");
+      return;
+    }
+    if (selectedSnapLensId && !snapLensActive) {
+      alert("La lens Snap est en cours de chargement. Réessaie dans un instant.");
       return;
     }
     const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % FUN_CHALLENGES.length;
@@ -1381,6 +1505,13 @@ export default function PhotoboothPage({ params }) {
   };
 
   const chooseVirtualBackground = async (background) => {
+    if (background && selectedSnapLensId) {
+      setSnapLensError("Désactive la lens Snap avant de choisir un fond virtuel.");
+      setShowBackgroundSelector(false);
+      setFilterPanelTab("snap");
+      setShowPhotoFilterSelector(true);
+      return;
+    }
     setVirtualBackgroundError("");
     if (background && background === selectedVirtualBackground) {
       setShowBackgroundSelector(false);
@@ -1457,6 +1588,10 @@ export default function PhotoboothPage({ params }) {
       alert("L’effet visage est en cours de chargement. Attends un instant puis réessaie.");
       return;
     }
+    if (selectedSnapLensId && !snapLensActive) {
+      alert("La lens Snap est en cours de chargement. Attends un instant puis réessaie.");
+      return;
+    }
 
     // Flash écran : sur mobile, la lumière blanche doit apparaître avant la
     // capture pour éclairer le visage avec la caméra frontale.
@@ -1473,27 +1608,33 @@ export default function PhotoboothPage({ params }) {
     const canvas = document.createElement("canvas");
 
     const virtualCanvas = virtualCanvasRef.current;
+    const snapCaptureCanvas = snapLensActive ? snapCaptureCanvasRef.current : null;
+    const hasSnapLens = Boolean(snapCaptureCanvas?.width && snapCaptureCanvas?.height);
     const faceOverlay = faceOverlayCanvasRef.current;
-    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
+    const hasVirtualBackground = !hasSnapLens && Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
     const useFaceViewport = Boolean(selectedFaceEffect && !hasVirtualBackground && faceOverlay?.width && faceOverlay?.height);
-    canvas.width = hasVirtualBackground ? virtualCanvas.width : useFaceViewport ? faceOverlay.width : video.videoWidth;
-    canvas.height = hasVirtualBackground ? virtualCanvas.height : useFaceViewport ? faceOverlay.height : video.videoHeight;
+    canvas.width = hasSnapLens ? snapCaptureCanvas.width : hasVirtualBackground ? virtualCanvas.width : useFaceViewport ? faceOverlay.width : video.videoWidth;
+    canvas.height = hasSnapLens ? snapCaptureCanvas.height : hasVirtualBackground ? virtualCanvas.height : useFaceViewport ? faceOverlay.height : video.videoHeight;
 
     const ctx = canvas.getContext("2d");
 
     if (!ctx) return;
 
-    const photoSource = hasVirtualBackground ? virtualCanvas : video;
+    const photoSource = hasSnapLens ? snapCaptureCanvas : hasVirtualBackground ? virtualCanvas : video;
 
     // Le retour caméra avant est inversé pour suivre le mouvement de la personne.
     // Le canevas du fond virtuel est déjà miroir ; la vidéo brute doit l’être ici.
     const activePhotoFilter = PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter);
-    ctx.filter = selectedPhotoFilter === "natural"
+    ctx.filter = hasSnapLens
+      ? activePhotoFilter?.css || "none"
+      : selectedPhotoFilter === "natural"
         ? hasVirtualBackground
           ? "brightness(1.12) contrast(1.04) saturate(1.06)"
           : "brightness(4) contrast(1) saturate(1.1)"
         : activePhotoFilter?.css || "none";
-    if (useFaceViewport) {
+    if (hasSnapLens) {
+      ctx.drawImage(photoSource, 0, 0, canvas.width, canvas.height);
+    } else if (useFaceViewport) {
       const sourceAspect = video.videoWidth / video.videoHeight;
       const targetAspect = canvas.width / canvas.height;
       let cropX = 0;
@@ -1674,13 +1815,19 @@ export default function PhotoboothPage({ params }) {
         playsInline
         muted
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
-        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${snapLensActive || (selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
       <canvas
         ref={virtualCanvasRef}
         aria-label="Aperçu de la caméra avec fond virtuel"
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
         className={`absolute inset-0 w-full h-full object-fill z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+      />
+      <canvas
+        ref={snapCanvasRef}
+        aria-label="Aperçu caméra avec lens Snap"
+        style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
+        className={`absolute inset-0 h-full w-full object-cover z-0 ${!snapLensActive || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
       <canvas
         ref={faceOverlayCanvasRef}
@@ -1902,7 +2049,7 @@ export default function PhotoboothPage({ params }) {
                 darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
               }`}>
                 <div className="mb-3 flex rounded-xl border border-white/15 bg-black/15 p-1" role="tablist" aria-label="Type de filtre">
-                  {[{ id: "photo", label: "Filtres photo" }, { id: "face", label: "Effets visage" }].map((tab) => (
+                  {[{ id: "photo", label: "Filtres photo" }, { id: "face", label: "Effets visage" }, { id: "snap", label: "Lenses Snap" }].map((tab) => (
                     <button key={tab.id} type="button" role="tab" aria-selected={filterPanelTab === tab.id}
                       onClick={() => setFilterPanelTab(tab.id)}
                       className={`flex-1 rounded-lg px-3 py-2 text-xs font-black transition-colors ${filterPanelTab === tab.id ? "bg-[#D080A0] text-[#170c2c]" : "opacity-80 hover:opacity-100"}`}>
@@ -1910,7 +2057,43 @@ export default function PhotoboothPage({ params }) {
                     </button>
                   ))}
                 </div>
-                {filterPanelTab === "photo" ? (
+                {filterPanelTab === "snap" ? (
+                  <>
+                    <p className="mb-2 text-xs font-black uppercase tracking-widest text-[#D080A0]">Lenses AR Camera Kit</p>
+                    <p className="mb-3 text-[11px] opacity-75">Ces lenses de démonstration Snap servent à vérifier le moteur AR. Le groupe de test peut être remplacé par ton propre groupe Lens.</p>
+                    {snapLensStatus === "loading" && <p className="mb-3 text-xs opacity-80">Connexion à Camera Kit et chargement des lenses…</p>}
+                    {snapLensError && <p role="alert" className="mb-3 text-xs text-pink-300">{snapLensError}</p>}
+                    {snapLensStatus === "ready" && (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        <button type="button" onClick={() => { setSelectedSnapLensId(null); setSnapLensError(""); }}
+                          aria-pressed={!selectedSnapLensId}
+                          className={`min-h-[64px] rounded-xl border px-3 py-2 text-xs font-bold ${!selectedSnapLensId ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
+                          Caméra sans lens
+                        </button>
+                        {snapLenses.map((lens) => {
+                          const lensId = lens.id || lens.identifier;
+                          return (
+                            <button key={lensId} type="button"
+                            onClick={() => {
+                                if (selectedVirtualBackground) {
+                                  setSnapLensError("Désactive le fond virtuel avant de choisir une lens Snap.");
+                                  return;
+                                }
+                                setSelectedFaceEffect(null);
+                                setSelectedSnapLensId(lensId);
+                                setSnapLensError("");
+                              }}
+                              aria-pressed={selectedSnapLensId === lensId}
+                              className={`min-h-[64px] rounded-xl border px-3 py-2 text-xs font-bold ${selectedSnapLensId === lensId ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
+                              {lens.name || lensId}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <p className="mt-3 text-[11px] opacity-75">Le mode staging Snap affiche son filigrane. Les fonds virtuels ne se combinent pas encore avec les lenses Camera Kit.</p>
+                  </>
+                ) : filterPanelTab === "photo" ? (
                   <>
                     <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles et filtres couleur</p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1931,7 +2114,7 @@ export default function PhotoboothPage({ params }) {
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                       {FACE_EFFECTS.map((effect) => (
                         <button key={effect.id || "no-face-effect"} type="button"
-                          onClick={() => { setSelectedFaceEffect(effect.id); setFaceFilterError(""); }}
+                          onClick={() => { setSelectedSnapLensId(null); setSelectedFaceEffect(effect.id); setFaceFilterError(""); }}
                           aria-pressed={selectedFaceEffect === effect.id}
                           className={`flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition-all active:scale-95 ${selectedFaceEffect === effect.id ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
                           {effect.asset ? <img src={effect.asset} alt="" className="h-12 w-full object-contain" /> : <span className="flex h-12 items-center text-2xl">{effect.icon || "✨"}</span>}
