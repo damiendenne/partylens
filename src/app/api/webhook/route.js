@@ -5,9 +5,6 @@ import { Resend } from 'resend';
 import { buildRentalInvoicePdf, buildSignedRentalContractPdf, readPublicImageData } from '@/lib/photoboothDocuments.mjs';
 import { sendTransactionalMail } from '@/lib/contractMail.mjs';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
@@ -17,6 +14,7 @@ function reservationEmailFromMetadata(session) {
 }
 
 export async function POST(req) {
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const body = await req.text();
   const signature = req.headers.get('stripe-signature');
 
@@ -227,7 +225,7 @@ export async function POST(req) {
 
       // --- ENVOI OPTIONNEL D'UN EMAIL DE CONFIRMATION AVEC RESEND ---
       if (customerEmail) {
-        await resend.emails.send({
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: 'PartyLens <contact@partylens.fr>',
           to: [customerEmail],
           subject: '🎉 Confirmation de votre commande PartyLens !',

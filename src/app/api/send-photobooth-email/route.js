@@ -4,8 +4,6 @@ import { adminDb } from '@/lib/firebaseAdmin';
 import { rateLimit } from '@/lib/rateLimit';
 import { requireUser, unauthorized } from '@/lib/apiAuth';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request) {
   try {
     const user = await requireUser(request);
@@ -47,7 +45,7 @@ export async function POST(request) {
     const buffer = Buffer.from(arrayBuffer);
 
     // 2. Envoi de l'e-mail via Resend
-    const data = await resend.emails.send({
+    const data = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'PartyLens <contact@partylens.fr>',
       to: [email],
       subject: '📸 Votre souvenir photo PartyLens !',

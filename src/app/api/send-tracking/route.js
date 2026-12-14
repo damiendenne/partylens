@@ -3,8 +3,6 @@ import { Resend } from 'resend';
 import { rateLimit } from '@/lib/rateLimit';
 import { isAdminUser, requireUser, unauthorized } from '@/lib/apiAuth';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req) {
   try {
     const user = await requireUser(req);
@@ -23,7 +21,7 @@ export async function POST(req) {
     const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const safeEventName = escapeHtml(eventName || 'Votre Événement');
     const safeTrackingNumber = escapeHtml(trackingNumber);
-    const result = await resend.emails.send({
+    const result = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'PartyLens <contact@partylens.fr>',
       to: [email],
       subject: `🚚 Expédition Clé USB : ${String(eventName || 'Votre Événement').slice(0, 200)}`,

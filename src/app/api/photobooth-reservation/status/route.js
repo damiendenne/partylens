@@ -4,9 +4,6 @@ import { Resend } from "resend";
 import { admin, adminDb } from "@/lib/firebaseAdmin";
 import { isAdminUser, requireUser, unauthorized } from "@/lib/apiAuth";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
 function safe(value) {
   return String(value || "")
     .replaceAll("&", "&amp;")
@@ -19,6 +16,7 @@ function safe(value) {
 export async function POST(request) {
   const user = await requireUser(request);
   if (!isAdminUser(user)) return unauthorized();
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
   try {
     const { reservationId, status, paymentStatus, depositAction } = await request.json();
@@ -78,7 +76,7 @@ export async function POST(request) {
       const confirmed = status === "confirmed";
       const cancelledConfirmed = status === "cancelled" && reservation.status === "confirmed";
       try {
-        const result = await resend.emails.send({
+        const result = await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: "PartyLens <contact@partylens.fr>",
           to: [reservation.email],
           subject: confirmed ? `Réservation photobooth confirmée — ${reservation.date}` : cancelledConfirmed ? `Annulation de votre réservation photobooth — ${reservation.date}` : `Demande photobooth non retenue — ${reservation.date}`,
