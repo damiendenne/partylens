@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, auth } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from 'firebase/firestore';
-import { onAuthStateChanged, signOut, deleteUser, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, multiFactor, PhoneAuthProvider, PhoneMultiFactorGenerator, RecaptchaVerifier } from 'firebase/auth';
+import { onAuthStateChanged, signOut, deleteUser } from 'firebase/auth';
 import { User, Mail, MapPin, Phone, CreditCard, ArrowLeft, Save, Loader2, CheckCircle2, ShieldAlert, AlertTriangle, X, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -15,15 +15,6 @@ export default function ProfilPage() {
   const [saving, setSaving] = useState(false);
   const [notify, setNotify] = useState({ show: false, msg: "", type: "success" });
   const [darkMode, setDarkMode] = useState(true);
-  const [mfaFactors, setMfaFactors] = useState([]);
-  const [mfaPhone, setMfaPhone] = useState('');
-  const [mfaPassword, setMfaPassword] = useState('');
-  const [mfaCode, setMfaCode] = useState('');
-  const [mfaVerificationId, setMfaVerificationId] = useState('');
-  const [mfaConsent, setMfaConsent] = useState(false);
-  const [mfaBusy, setMfaBusy] = useState(false);
-  const [mfaStatus, setMfaStatus] = useState('');
-  const mfaRecaptchaRef = useRef(null);
   
   // ÉTATS DE LA MODALE DE SUPPRESSION
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -64,7 +55,6 @@ export default function ProfilPage() {
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        setMfaFactors(currentUser.multiFactor?.enrolledFactors || []);
         try {
           const userDoc = await getDoc(doc(db, "users", currentUser.uid));
           if (userDoc.exists()) {
@@ -96,60 +86,6 @@ export default function ProfilPage() {
 
     return () => unsub();
   }, [router]);
-
-  const prepareMfaSession = async () => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) throw new Error('Reconnecte-toi avant de configurer la sécurité du compte.');
-    const providers = currentUser.providerData.map((item) => item.providerId);
-    if (providers.includes('password')) {
-      if (!mfaPassword) throw new Error('Saisis ton mot de passe actuel pour confirmer ton identité.');
-      await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, mfaPassword));
-    } else if (providers.includes('google.com')) {
-      await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
-    } else {
-      throw new Error('Reconnecte-toi avec ton fournisseur habituel avant d’activer le SMS.');
-    }
-    return auth.currentUser;
-  };
-
-  const handleSendMfaCode = async () => {
-    if (!mfaConsent) { setMfaStatus('Confirme ton accord pour recevoir un SMS de vérification.'); return; }
-    if (!/^\+[1-9]\d{7,14}$/.test(mfaPhone.trim())) { setMfaStatus('Saisis un numéro au format international, par exemple +33612345678.'); return; }
-    setMfaBusy(true);
-    setMfaStatus('');
-    try {
-      const currentUser = await prepareMfaSession();
-      mfaRecaptchaRef.current?.clear();
-      mfaRecaptchaRef.current = new RecaptchaVerifier(auth, 'profile-mfa-recaptcha', { size: 'invisible' });
-      const session = await multiFactor(currentUser).getSession();
-      const verificationId = await new PhoneAuthProvider(auth).verifyPhoneNumber({ phoneNumber: mfaPhone.trim(), session }, mfaRecaptchaRef.current);
-      setMfaVerificationId(verificationId);
-      setMfaStatus('Code envoyé par SMS. Il expire après quelques minutes.');
-    } catch (error) {
-      mfaRecaptchaRef.current?.clear();
-      mfaRecaptchaRef.current = null;
-      setMfaStatus(error.message || 'Impossible d’envoyer le code SMS.');
-    } finally { setMfaBusy(false); }
-  };
-
-  const handleEnrollMfa = async (event) => {
-    event.preventDefault();
-    if (!mfaVerificationId || !/^\d{6}$/.test(mfaCode)) return;
-    setMfaBusy(true);
-    try {
-      const credential = PhoneAuthProvider.credential(mfaVerificationId, mfaCode);
-      await multiFactor(auth.currentUser).enroll(PhoneMultiFactorGenerator.assertion(credential), 'Téléphone');
-      setMfaFactors(auth.currentUser.multiFactor.enrolledFactors);
-      setMfaStatus('Authentification SMS activée pour ce compte.');
-      setMfaVerificationId('');
-      setMfaCode('');
-      setMfaPassword('');
-      mfaRecaptchaRef.current?.clear();
-      mfaRecaptchaRef.current = null;
-    } catch (error) {
-      setMfaStatus(error.message || 'Code incorrect ou activation impossible.');
-    } finally { setMfaBusy(false); }
-  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -208,8 +144,6 @@ export default function ProfilPage() {
   const cardBg = darkMode 
     ? 'bg-[#170c2c] border border-white/10 text-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]' 
     : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg';
-  const phoneMfaFactor = mfaFactors.find((factor) => factor.factorId === PhoneMultiFactorGenerator.FACTOR_ID);
-  const hasPasswordProvider = user?.providerData?.some((provider) => provider.providerId === 'password');
 
   if (loading) {
     return (
@@ -317,37 +251,6 @@ export default function ProfilPage() {
                 </button>
               </form>
             </div>
-
-            <section className={`p-8 sm:p-10 rounded-[45px] ${cardBg}`}>
-              <h2 className="mb-3 text-xl font-black uppercase italic tracking-widest text-[#D080A0]">Sécurité du compte</h2>
-              <p className="mb-6 text-sm opacity-80">Ajoute un code SMS après ton mot de passe ou ta connexion Google. Ce réglage concerne ton compte ; les autres utilisateurs pourront l’activer depuis leur profil.</p>
-              <div id="profile-mfa-recaptcha" />
-              {phoneMfaFactor ? (
-                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5">
-                  <p className="font-bold text-emerald-300">Authentification SMS activée</p>
-                  <p className="mt-1 text-sm opacity-80">Numéro associé : {phoneMfaFactor.phoneNumber}</p>
-                  <p className="mt-3 text-xs opacity-70">Un code sera demandé lors des prochaines connexions.</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {hasPasswordProvider && <input type="password" autoComplete="current-password" value={mfaPassword} onChange={(event) => setMfaPassword(event.target.value)} placeholder="MOT DE PASSE ACTUEL" className={`w-full rounded-xl border px-4 py-3 ${darkMode ? 'border-white/10 bg-black/30 text-white' : 'border-slate-300 bg-white text-slate-900'}`} />}
-                  <input type="tel" autoComplete="tel" value={mfaPhone} onChange={(event) => setMfaPhone(event.target.value)} placeholder="+33612345678" className={`w-full rounded-xl border px-4 py-3 ${darkMode ? 'border-white/10 bg-black/30 text-white' : 'border-slate-300 bg-white text-slate-900'}`} />
-                  <label className="flex items-start gap-3 text-xs leading-relaxed opacity-85">
-                    <input type="checkbox" checked={mfaConsent} onChange={(event) => setMfaConsent(event.target.checked)} className="mt-0.5 accent-[#D080A0]" />
-                    <span>J’accepte de recevoir un SMS de vérification sur ce numéro pour activer la double authentification. Des frais opérateur peuvent s’appliquer.</span>
-                  </label>
-                  {!mfaVerificationId ? (
-                    <button type="button" onClick={handleSendMfaCode} disabled={mfaBusy} className="w-full rounded-xl bg-[#D080A0] px-4 py-3 font-bold text-white disabled:opacity-50">{mfaBusy ? 'Envoi en cours…' : 'Recevoir le code SMS'}</button>
-                  ) : (
-                    <form onSubmit={handleEnrollMfa} className="space-y-3">
-                      <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="CODE SMS À 6 CHIFFRES" className={`w-full rounded-xl border px-4 py-3 ${darkMode ? 'border-white/10 bg-black/30 text-white' : 'border-slate-300 bg-white text-slate-900'}`} />
-                      <button type="submit" disabled={mfaBusy || mfaCode.length !== 6} className="w-full rounded-xl bg-[#D080A0] px-4 py-3 font-bold text-white disabled:opacity-50">{mfaBusy ? 'Vérification…' : 'Activer la double authentification'}</button>
-                    </form>
-                  )}
-                  {mfaStatus && <p role="status" className="rounded-xl border border-[#D080A0]/40 p-4 text-sm">{mfaStatus}</p>}
-                </div>
-              )}
-            </section>
           </div>
 
           {/* COLONNE DROITE (Abonnement + Suppression) */}
