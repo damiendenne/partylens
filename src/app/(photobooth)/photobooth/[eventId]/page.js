@@ -24,12 +24,20 @@ const PHOTO_BACKDROP_ASSETS = {
 };
 const PHOTO_FILTERS = [
   { id: "natural", label: "Naturel", css: "none", swatch: "linear-gradient(135deg,#d9a783,#5c7184)" },
-  { id: "glow", label: "Éclat", css: "brightness(1.08) contrast(0.94) saturate(1.18)", swatch: "linear-gradient(135deg,#ffe4bb,#ef9da5)" },
-  { id: "warm", label: "Chaud", css: "sepia(0.18) saturate(1.22) brightness(1.04)", swatch: "linear-gradient(135deg,#f9c46b,#d87055)" },
-  { id: "rose", label: "Rosé", css: "sepia(0.12) hue-rotate(315deg) saturate(1.25)", swatch: "linear-gradient(135deg,#f6a9c5,#9062a8)" },
-  { id: "vintage", label: "Vintage", css: "sepia(0.42) contrast(1.08) saturate(0.82)", swatch: "linear-gradient(135deg,#c59b68,#77624d)" },
-  { id: "mono", label: "Noir et blanc", css: "grayscale(1) contrast(1.12)", swatch: "linear-gradient(135deg,#e4e4e4,#303030)" },
-  { id: "party", label: "Fête", css: "saturate(1.42) contrast(1.08)", swatch: "linear-gradient(135deg,#fe6686,#7862e8 55%,#5ed5ca)" },
+  { id: "clean", label: "Net", css: "brightness(1.025) contrast(1.035) saturate(1.035)", swatch: "linear-gradient(135deg,#f2d1b3,#6b91a4)" },
+  { id: "portrait", label: "Portrait doux", css: "brightness(1.035) contrast(0.94) saturate(0.96)", swatch: "linear-gradient(135deg,#f3c4a8,#c78391)" },
+  { id: "glow", label: "Éclat", css: "brightness(1.055) contrast(0.97) saturate(1.1)", swatch: "linear-gradient(135deg,#ffe4bb,#ef9da5)" },
+  { id: "warm", label: "Chaud", css: "sepia(0.1) saturate(1.12) brightness(1.025)", swatch: "linear-gradient(135deg,#f9c46b,#d87055)" },
+  { id: "golden", label: "Heure dorée", css: "sepia(0.16) saturate(1.12) brightness(1.025)", swatch: "linear-gradient(135deg,#ffe08a,#d9844c)" },
+  { id: "rose", label: "Rosé", css: "sepia(0.08) hue-rotate(325deg) saturate(1.08)", swatch: "linear-gradient(135deg,#f6a9c5,#9062a8)" },
+  { id: "cool", label: "Frais", css: "saturate(0.96) hue-rotate(5deg) brightness(1.02)", swatch: "linear-gradient(135deg,#c6e5f1,#637ea8)" },
+  { id: "vintage", label: "Vintage", css: "sepia(0.2) contrast(0.96) saturate(0.9)", swatch: "linear-gradient(135deg,#c59b68,#77624d)" },
+  { id: "film", label: "Film doux", css: "contrast(1.04) saturate(0.88) brightness(1.015)", swatch: "linear-gradient(135deg,#bd9a74,#394e54)" },
+  { id: "matte", label: "Mat", css: "contrast(0.9) brightness(1.035) saturate(0.92)", swatch: "linear-gradient(135deg,#d7b49b,#79878b)" },
+  { id: "mono", label: "Noir et blanc doux", css: "grayscale(1) contrast(1.04) brightness(1.025)", swatch: "linear-gradient(135deg,#e4e4e4,#303030)" },
+  { id: "cinema", label: "Cinéma", css: "contrast(1.1) saturate(0.9) brightness(0.985)", swatch: "linear-gradient(135deg,#e1b273,#283a56)" },
+  { id: "vibrant", label: "Vif", css: "saturate(1.2) contrast(1.035)", swatch: "linear-gradient(135deg,#fb7885,#5c83dd 55%,#5ed5ca)" },
+  { id: "party", label: "Fête", css: "saturate(1.24) contrast(1.045)", swatch: "linear-gradient(135deg,#fe6686,#7862e8 55%,#5ed5ca)" },
 ];
 
 function openPhotoQueue() {
@@ -1314,11 +1322,11 @@ export default function PhotoboothPage({ params }) {
           </div>
 
           {showPhotoFilterSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))]">
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[65vh] overflow-y-auto">
               <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
                 darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
               }`}>
-                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Filtres photo</p>
+                <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles photo</p>
                 <div className="grid grid-cols-2 gap-2">
                   {PHOTO_FILTERS.map((filter) => (
                     <button
@@ -1337,7 +1345,7 @@ export default function PhotoboothPage({ params }) {
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] opacity-75">Le filtre choisi s’applique à l’aperçu et à la photo.</p>
+                <p className="mt-3 text-[11px] opacity-75">Le style choisi s’applique à l’aperçu et à la photo.</p>
               </div>
             </div>
           )}
