@@ -106,6 +106,7 @@ export default function DJDashboard() {
   }, [eventId, router]);
 
   const handleEndEvent = async () => {
+    if (eventData?.plan === 'DEMO') return;
     if (!confirm("Voulez-vous vraiment clôturer cette soirée ? L'organisateur pourra télécharger les photos.")) return;
     try {
       await updateDoc(doc(db, "events", eventId), { status: "terminé", closedAt: serverTimestamp() });
@@ -114,27 +115,33 @@ export default function DJDashboard() {
   };
 
   const handleDeleteRequest = async (id) => {
+    if (eventData?.plan === 'DEMO') return;
     try { await deleteDoc(doc(db, "events", eventId, "musicRequests", id)); } catch (e) { console.error(e); }
   };
 
   const handleDeleteKaraokeRequest = async (id) => {
+    if (eventData?.plan === 'DEMO') return;
     try { await deleteDoc(doc(db, "events", eventId, "karaokeRequests", id)); } catch (e) { console.error(e); }
   };
 
   const handleApprovePhoto = async (id) => {
+    if (eventData?.plan === 'DEMO') return;
     try { await updateDoc(doc(db, "events", eventId, "photos", id), { moderationStatus: "approved", moderatedAt: serverTimestamp() }); } catch (e) { console.error(e); }
   };
 
   const handleDeletePhoto = async (id) => {
+    if (eventData?.plan === 'DEMO') return;
     if (!confirm("Supprimer cette photo ?")) return;
     try { await deleteDoc(doc(db, "events", eventId, "photos", id)); } catch (e) { console.error(e); }
   };
 
   const handleResolvePhotoReport = async (id) => {
+    if (eventData?.plan === 'DEMO') return;
     try { await updateDoc(doc(db, "photoReports", id), { status: "traité", resolvedAt: serverTimestamp() }); } catch (e) { console.error(e); }
   };
 
   const handleAddRequest = async (request, provider) => {
+    if (eventData?.plan === 'DEMO') return;
     setAddingRequest(`${request.id}-${provider}`);
     try {
       const token = await auth.currentUser?.getIdToken();
@@ -163,6 +170,9 @@ export default function DJDashboard() {
   );
 
   const isBronze = userData?.plan === "BRONZE";
+  const isDemo = eventData?.plan === 'DEMO';
+  const demoExpiry = eventData?.demoExpiresAt?.toDate?.() || (eventData?.demoExpiresAt ? new Date(eventData.demoExpiresAt) : null);
+  const isDemoExpired = Boolean(isDemo && demoExpiry && demoExpiry.getTime() <= Date.now());
   const isFinished = eventData?.status === "terminé";
 
   return (
@@ -242,7 +252,7 @@ export default function DJDashboard() {
               <Star size={15} /> AVIS
             </Link>
 
-            {!isFinished && (
+            {!isFinished && !isDemo && (
               <button 
                 onClick={handleEndEvent} 
                 className="flex items-center justify-center gap-2 bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-[#D080A0] cursor-pointer"
@@ -251,7 +261,7 @@ export default function DJDashboard() {
               </button>
             )}
 
-            {isBronze ? (
+            {isBronze || isDemo ? (
               <button 
                 onClick={() => alert("🔒 Le catalogue de cadres (Design) est réservé aux packs Silver et VIP Gold.")} 
                 className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-not-allowed border opacity-60 ${
@@ -271,7 +281,7 @@ export default function DJDashboard() {
               </Link>
             )}
 
-            {isBronze ? (
+            {isBronze || isDemo ? (
               <button 
                 onClick={() => alert("🔒 Passez au pack Silver ou VIP Gold pour débloquer le Diaporama.")} 
                 className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-not-allowed border opacity-60 ${
@@ -292,6 +302,12 @@ export default function DJDashboard() {
           </div>
         </header>
 
+        {isDemo && <div className={`mb-6 w-full rounded-2xl border px-5 py-4 text-sm font-semibold ${darkMode ? 'border-[#D080A0]/40 bg-[#D080A0]/10 text-pink-100' : 'border-pink-200 bg-white text-slate-700'}`}>
+          {isDemoExpired
+            ? "Essai terminé. Ta soirée reste consultable ici, en lecture seule. Choisis un forfait pour réactiver les fonctions invitées ou créer une autre soirée."
+            : "Régie en lecture seule pendant l’essai gratuit. Les actions de gestion et le diaporama sont réservés à un forfait."}
+        </div>}
+
         {/* CONTENU PRINCIPAL */}
         <div className="mb-6 flex w-full flex-wrap gap-2">
           {[
@@ -305,7 +321,7 @@ export default function DJDashboard() {
           ))}
         </div>
 
-        <div className="w-full">
+        <div className={`w-full ${isDemo ? 'pointer-events-none select-none' : ''}`}>
 
           
           {/* SECTION DEMANDES MUSICALES */}
@@ -333,9 +349,10 @@ export default function DJDashboard() {
                         <span className={`text-[10px] font-semibold ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>{formatTime(req.createdAt)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button disabled={!youtubePlaylistId || addingRequest === `${req.id}-youtube`} onClick={() => handleAddRequest(req, 'youtube')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-youtube` ? '...' : 'ACCEPTER'}</button>
-                        <button onClick={() => handleRejectRequest(req.id)} className="rounded-xl border border-red-400/40 px-3 py-2 text-[9px] font-black text-red-300 hover:bg-red-400/10">REFUSER</button>
+                        <button disabled={isDemo || !youtubePlaylistId || addingRequest === `${req.id}-youtube`} onClick={() => handleAddRequest(req, 'youtube')} className="rounded-xl bg-[#D080A0] px-3 py-2 text-[9px] font-black text-white disabled:opacity-50">{addingRequest === `${req.id}-youtube` ? '...' : 'ACCEPTER'}</button>
+                        <button disabled={isDemo} onClick={() => handleRejectRequest(req.id)} className="rounded-xl border border-red-400/40 px-3 py-2 text-[9px] font-black text-red-300 hover:bg-red-400/10 disabled:opacity-40">REFUSER</button>
                         <button 
+                        disabled={isDemo}
                         onClick={() => handleDeleteRequest(req.id)} 
                         className={`p-2 rounded-xl transition-all border-none cursor-pointer ${
                           darkMode ? 'text-slate-400 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent' : 'text-slate-500 hover:text-[#D080A0] hover:bg-[#D080A0] bg-transparent'

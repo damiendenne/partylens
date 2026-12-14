@@ -19,6 +19,7 @@ export default function GaleriePage() {
   const [photos, setPhotos] = useState([]);
   const [videos, setVideos] = useState([]);
   const [eventName, setEventName] = useState("");
+  const [isDemo, setIsDemo] = useState(false);
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
   const [darkMode, setDarkMode] = useThemeMode();
 
@@ -40,6 +41,7 @@ export default function GaleriePage() {
         const event = snap.data();
         if (!event || !(event.userId === user.uid || event.collaborators?.includes(user.uid))) return router.replace('/admin');
         setEventName(event.eventName);
+        setIsDemo(event.plan === 'DEMO');
         const pending = new Set(['photos', 'videos']);
         const subscribe = (name, update) => onSnapshot(collection(db, 'events', eventId, name), snapshot => {
           update(snapshot.docs.map(d => ({ id: d.id, isVideo: name === 'videos', ...d.data() }))
@@ -64,6 +66,7 @@ export default function GaleriePage() {
     }), [photos, videos]);
 
   const downloadSingleMedia = async (url, index, isVideo) => {
+    if (isDemo) return;
     try {
       const response = await fetch(url);
       const blob = await response.blob();
@@ -82,6 +85,7 @@ export default function GaleriePage() {
   };
 
   const downloadAllMedia = async () => {
+    if (isDemo) return;
     setIsDownloadingAll(true);
     
     try {
@@ -202,23 +206,23 @@ export default function GaleriePage() {
           </div>
 
           <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
-            <Link 
+            {!isDemo && <Link
               href={`/event/${eventId}/guestbook`}
               className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 darkMode ? 'bg-white/[0.04] text-[#D080A0] border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-[#D080A0] border-slate-300 hover:bg-[#dedede]'
               }`}
             >
               <BookOpen size={16} /> LIVRE D'OR
-            </Link>
+            </Link>}
 
-            <button 
+            {!isDemo && <button
               onClick={downloadAllMedia} 
               disabled={isDownloadingAll || mediaItems.length === 0}
               className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:brightness-105 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#D080A0]/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isDownloadingAll ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />} 
               {isDownloadingAll ? "CRÉATION DU ZIP..." : "TOUT TÉLÉCHARGER (.ZIP)"}
-            </button>
+            </button>}
           </div>
         </header>
 
@@ -261,7 +265,7 @@ export default function GaleriePage() {
                   )}
 
                   {/* OVERLAY TÉLÉCHARGEMENT */}
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                  {!isDemo && <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                     <button 
                       onClick={() => downloadSingleMedia(item.url, index, item.isVideo)}
                       className="p-3 bg-gradient-to-r from-[#D080A0] to-[#D080A0] rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
@@ -269,7 +273,7 @@ export default function GaleriePage() {
                     >
                       <Download size={16} />
                     </button>
-                  </div>
+                  </div>}
                 </div>
               ))}
             </div>

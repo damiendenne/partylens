@@ -173,7 +173,7 @@ export default function PlanSelection() {
                 Découvre PartyLens sans carte bancaire. L’essai dure 7 jours après la création de la soirée.
               </p>
               <div className="space-y-3 mb-8">
-                {["1 soirée pendant 7 jours", "Photobooth et 5 photos maximum", "Galerie, livre d’or et demandes invités désactivés", "Aucun paiement demandé"].map((item) => (
+                {["1 soirée pendant 7 jours", "Photobooth avec 5 photos maximum, sans vidéo", "Galerie, livre d’or et demandes invités désactivés", "Régie en lecture seule, sans diaporama ni téléchargement", "Aucun paiement demandé"].map((item) => (
                   <div key={item} className={`flex items-start gap-3 text-xs font-bold ${darkMode ? 'text-white/90' : 'text-slate-800'}`}>
                     <Check size={16} className="text-[#D080A0] shrink-0 mt-0.5" strokeWidth={3} /> {item}
                   </div>

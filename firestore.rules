@@ -20,6 +20,18 @@ service cloud.firestore {
     function eventExists(eventId) {
       return exists(/databases/$(database)/documents/events/$(eventId));
     }
+    function eventData(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId)).data;
+    }
+    function trialActive(eventId) {
+      return eventData(eventId).plan != 'DEMO'
+        || (eventData(eventId).get('demoExpiresAt', null) is timestamp
+          && eventData(eventId).demoExpiresAt > request.time);
+    }
+    function guestFeatureEnabled(eventId, feature) {
+      return eventData(eventId).get('guestOptions', {}).get(feature, eventData(eventId).plan != 'DEMO') == true
+        && trialActive(eventId);
+    }
     function shortText(value, max) {
       return value is string && value.size() <= max;
     }
@@ -40,26 +52,56 @@ service cloud.firestore {
         ])) || (signedIn() && request.auth.uid == userId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
           && (!('plan' in resource.data) || resource.data.plan == '')
-          && request.resource.data.plan == 'DEMO');
+          && request.resource.data.plan == 'DEMO') || (signedIn() && request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['demoEventId'])
+            && !('demoEventId' in resource.data)
+            && request.resource.data.demoEventId is string
+            && existsAfter(/databases/$(database)/documents/events/$(request.resource.data.demoEventId))
+            && getAfter(/databases/$(database)/documents/events/$(request.resource.data.demoEventId)).data.userId == userId
+            && getAfter(/databases/$(database)/documents/events/$(request.resource.data.demoEventId)).data.plan == 'DEMO');
       allow delete: if (signedIn() && request.auth.uid == userId) || isAdmin();
     }
     match /events/{eventId} {
       allow read: if true;
       allow create: if signedIn()
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
-        && request.resource.data.userId == request.auth.uid;
-      allow update: if isAdmin() || (ownsEvent(eventId)
+        && request.resource.data.userId == request.auth.uid
+        && (request.resource.data.plan != 'DEMO'
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.demoEventId == eventId)
+        && ((request.resource.data.plan == 'DEMO'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('plan', '') == 'DEMO')
+          || (request.resource.data.plan != 'DEMO'
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('plan', '') != 'DEMO'))
+        && (request.resource.data.plan != 'DEMO' || (
+          request.resource.data.get('demoPhotoCount', 0) == 0
+          && request.resource.data.get('demoExpiresAt', null) is timestamp
+          && request.resource.data.demoExpiresAt > request.time
+          && request.resource.data.demoExpiresAt <= request.time + duration.value(7, 'd')
+          && request.resource.data.get('guestOptions', {}).get('gallery', false) == false
+          && request.resource.data.get('guestOptions', {}).get('guestbook', false) == false
+          && request.resource.data.get('guestOptions', {}).get('mediaUpload', false) == false
+          && request.resource.data.get('guestOptions', {}).get('musicRequests', false) == false
+          && request.resource.data.get('guestOptions', {}).get('karaokeRequests', false) == false
+        ));
+      allow update: if isAdmin() || (signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['demoPhotoCount'])
         && resource.data.plan == 'DEMO'
+        && trialActive(eventId)
         && request.resource.data.get('demoPhotoCount', 0) == resource.data.get('demoPhotoCount', 0) + 1
         && request.resource.data.demoPhotoCount <= 5)
         || (ownsEvent(eventId)
+          && resource.data.plan != 'DEMO'
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['demoPhotoCount']));
-      allow delete: if ownsEvent(eventId) || isAdmin();
+      allow delete: if isAdmin() || (ownsEvent(eventId) && resource.data.plan != 'DEMO');
       match /{subcollection}/{itemId} {
-        allow read: if true;
+        allow read: if ownsEvent(eventId) || isAdmin()
+          || ((subcollection == 'photos' || subcollection == 'videos') && guestFeatureEnabled(eventId, 'gallery'))
+          || ((subcollection == 'guestbook' || subcollection == 'audioGuestbook') && guestFeatureEnabled(eventId, 'guestbook'))
+          || (subcollection == 'musicRequests' && guestFeatureEnabled(eventId, 'musicRequests'))
+          || (subcollection == 'karaokeRequests' && guestFeatureEnabled(eventId, 'karaokeRequests'));
         allow create: if signedIn() && eventExists(eventId) && (
           (subcollection == 'photos'
+            && guestFeatureEnabled(eventId, 'photobooth')
             && request.resource.data.keys().hasOnly(['url', 'createdAt', 'frameNumber', 'type', 'moderationStatus'])
             && shortText(request.resource.data.url, 2000)
             && (get(/databases/$(database)/documents/events/$(eventId)).data.plan != 'DEMO'
@@ -69,22 +111,27 @@ service cloud.firestore {
                 && getAfter(/databases/$(database)/documents/events/$(eventId)).data.demoPhotoCount <= 5))
             && (!('moderationStatus' in request.resource.data) || request.resource.data.moderationStatus in ['approved', 'blocked'])) ||
           (subcollection == 'videos'
+            && guestFeatureEnabled(eventId, 'mediaUpload')
             && request.resource.data.keys().hasOnly(['url', 'createdAt'])
             && shortText(request.resource.data.url, 2000)) ||
           (subcollection == 'guestbook'
+            && guestFeatureEnabled(eventId, 'guestbook')
             && request.resource.data.keys().hasOnly(['author', 'message', 'audioUrl', 'createdAt'])
             && shortText(request.resource.data.author, 120)
             && shortText(request.resource.data.message, 3000)
             && (!('audioUrl' in request.resource.data) || shortText(request.resource.data.audioUrl, 2000))) ||
           (subcollection == 'audioGuestbook'
+            && guestFeatureEnabled(eventId, 'guestbook')
             && request.resource.data.keys().hasOnly(['author', 'url', 'message', 'createdAt'])
             && shortText(request.resource.data.author, 120)
             && shortText(request.resource.data.url, 2000)
             && shortText(request.resource.data.message, 3000)) ||
           (subcollection == 'musicRequests'
+            && guestFeatureEnabled(eventId, 'musicRequests')
             && request.resource.data.keys().hasOnly(['song', 'createdAt'])
             && shortText(request.resource.data.song, 240)) ||
           (subcollection == 'karaokeRequests'
+            && guestFeatureEnabled(eventId, 'karaokeRequests')
             && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'title', 'artist', 'note', 'createdAt'])
             && shortText(request.resource.data.firstName, 80)
             && shortText(request.resource.data.lastName, 80)
@@ -92,7 +139,8 @@ service cloud.firestore {
             && shortText(request.resource.data.artist, 160)
             && shortText(request.resource.data.note, 1000))
         );
-        allow update, delete: if ownsEvent(eventId) || isAdmin();
+        allow update, delete: if isAdmin() || (ownsEvent(eventId)
+          && eventData(eventId).plan != 'DEMO');
       }
     }
     match /feedbacks/{feedbackId} {

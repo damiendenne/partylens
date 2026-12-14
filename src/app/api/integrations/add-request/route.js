@@ -13,6 +13,7 @@ export async function POST(request) {
   const eventSnap = await adminDb.collection('events').doc(eventId).get();
   if (!eventSnap.exists) return Response.json({ error: 'Événement introuvable.' }, { status: 404 });
   const event = eventSnap.data();
+  if (event.plan === 'DEMO') return Response.json({ error: 'Cette action nécessite un forfait actif.' }, { status: 403 });
   const allowed = event.userId === user.uid || (Array.isArray(event.collaborators) && event.collaborators.includes(user.uid));
   if (!allowed) return Response.json({ error: 'Accès refusé.' }, { status: 403 });
   const ownerUid = event.userId;

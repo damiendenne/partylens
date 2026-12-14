@@ -14,7 +14,8 @@ import {
   onSnapshot,
   orderBy,
   doc,
-  updateDoc
+  updateDoc,
+  runTransaction
 } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import Link from 'next/link';
@@ -211,11 +212,26 @@ function AdminContent() {
         photobooth: true,
         gallery: userData?.plan !== 'DEMO',
         guestbook: userData?.plan !== 'DEMO',
-        mediaUpload: true,
+        mediaUpload: userData?.plan !== 'DEMO',
         musicRequests: userData?.plan !== 'DEMO',
         karaokeRequests: false
       }
     };
+  };
+
+  const createEventRecord = async (eventPayload) => {
+    if (eventPayload.plan !== 'DEMO') return addDoc(collection(db, 'events'), eventPayload);
+    const userRef = doc(db, 'users', user.uid);
+    const eventRef = doc(collection(db, 'events'));
+    await runTransaction(db, async (transaction) => {
+      const userSnapshot = await transaction.get(userRef);
+      if (!userSnapshot.exists() || userSnapshot.data().plan !== 'DEMO' || userSnapshot.data().demoEventId) {
+        throw new Error("L’essai gratuit a déjà été utilisé pour une soirée.");
+      }
+      transaction.set(eventRef, eventPayload);
+      transaction.update(userRef, { demoEventId: eventRef.id });
+    });
+    return eventRef;
   };
 
   const handleStartCreate = () => {
@@ -255,7 +271,7 @@ function AdminContent() {
       const eventPayload = buildEventPayload();
 
       // Reuse the pending event if the network failed before checkout opened.
-      const docRef = activeEventId ? doc(db, "events", activeEventId) : await addDoc(collection(db, "events"), {
+      const docRef = activeEventId ? doc(db, "events", activeEventId) : await createEventRecord({
         ...eventPayload,
         paymentStatus: "pending",
         usbPaid: false
@@ -295,7 +311,7 @@ function AdminContent() {
 
     try {
       const eventPayload = buildEventPayload();
-      const docRef = activeEventId ? doc(db, "events", activeEventId) : await addDoc(collection(db, "events"), eventPayload);
+      const docRef = activeEventId ? doc(db, "events", activeEventId) : await createEventRecord(eventPayload);
       if (activeEventId) await updateDoc(docRef, { eventName: formData.eventName, paymentStatus: 'not_required' });
 
       setActiveEventId(docRef.id);
@@ -510,6 +526,7 @@ function AdminContent() {
             <div className="flex flex-col gap-6">
               {visibleEvents.map((event) => {
                 const canManage = canManageEvent(event, user.uid);
+                const isDemoEvent = event.plan === 'DEMO';
                 const gallery = canManage ? `/admin/${event.id}/galerie` : `/event/${event.id}/gallery`;
                 return (
                 <div
@@ -562,12 +579,12 @@ function AdminContent() {
                       <ImageIcon size={12} /> GALERIE
                     </Link>
 
-                    <Link
+                    {!isDemoEvent && event.guestOptions?.guestbook !== false && <Link
                       href={`/event/${event.id}/guestbook`}
                       className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <BookOpen size={12} /> LIVRE D'OR
-                    </Link>
+                    </Link>}
 
                     {/* Bouton FOND DIAPO relié au catalogue de cadres avec transmission de l'eventId */}
                     {canManage && <Link
@@ -578,12 +595,12 @@ function AdminContent() {
                     </Link>}
 
                     {/* Bouton DIAPORAMA relié à la vue live / diaporama de l'événement */}
-                    <Link
+                    {!isDemoEvent && event.guestOptions?.slideshow !== false && <Link
                       href={`/admin/${event.id}/live`}
                       className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Presentation size={12} /> DIAPORAMA
-                    </Link>
+                    </Link>}
 
                     {/* Bouton PHOTOBOOTH mis à jour */}
                     <Link
@@ -593,7 +610,7 @@ function AdminContent() {
                       <Camera size={12} /> PHOTOBOOTH
                     </Link>
 
-                    {event.status === 'terminé' && userData?.role !== 'dj' && (
+                    {!isDemoEvent && event.status === 'terminé' && userData?.role !== 'dj' && (
                       <Link
                         href={gallery}
                         className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all"
@@ -602,7 +619,7 @@ function AdminContent() {
                       </Link>
                     )}
 
-                    {canManage && userData?.role === 'dj' && (
+                    {canManage && !isDemoEvent && userData?.role === 'dj' && (
                       <button
                         onClick={() => handleHideEvent(event.id)}
                         className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] border border-[#D080A0] cursor-pointer flex items-center gap-1.5 transition-all"
@@ -612,7 +629,7 @@ function AdminContent() {
                     )}
                   </div>
 
-                  {canManage && <div className={`admin-dashboard-options w-full lg:max-w-[42%] rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
+                  {canManage && !isDemoEvent && <div className={`admin-dashboard-options w-full lg:max-w-[42%] rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
                     <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-[#D080A0]">Options page invités</p>
                     <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                       {[
@@ -629,6 +646,7 @@ function AdminContent() {
                             <input
                               type="checkbox"
                               checked={checked}
+                              disabled={isDemoEvent}
                               onChange={(e) => handleToggleGuestOption(event.id, key, e.target.checked)}
                               className="h-4 w-4 accent-[#D080A0]"
                             />

@@ -5,7 +5,7 @@ import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db, storage } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
-import { collection, addDoc, serverTimestamp, getDocs, query } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Camera, Music, Share2, ArrowLeft, CheckCircle2, BookOpen, Image as ImageIcon, QrCode, X, Sparkles, Loader2, Sun, Moon, Mic, Square } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -187,10 +187,16 @@ export default function GuestPage({ params }) {
     try {
       await ensureGuestSession();
       if (eventData?.plan === "DEMO") {
-        const photosSnapshot = await getDocs(query(collection(db, "events", eventId, "photos")));
-        const remaining = Math.max(0, 5 - (eventData.demoPhotoCount ?? photosSnapshot.size));
+        const remaining = Math.max(0, 5 - (eventData.demoPhotoCount ?? 0));
         if (remaining === 0 || selectedFiles.filter((file) => !file.type.startsWith('video/')).length > remaining) {
           alert(`Limite de 5 photos pour la version démo ! Il en reste ${remaining}.`);
+          setFile(null);
+          fileInput.value = "";
+          setLoading(false);
+          return;
+        }
+        if (selectedFiles.some((file) => file.type.startsWith('video/'))) {
+          alert("Les vidéos ne sont pas incluses dans l’essai gratuit.");
           setFile(null);
           fileInput.value = "";
           setLoading(false);
