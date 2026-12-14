@@ -82,7 +82,7 @@ function LoginContent({ darkMode }) {
         const isStandalone = role === 'dj' || (role === 'organisateur' && !djCodeInput);
 
         const res = await createUserWithEmailAndPassword(auth, email, password);
-        const finalPlan = isDemo ? "DEMO" : "";
+        const finalPlan = "";
 
         await setDoc(doc(db, "users", res.user.uid), {
           email, 
@@ -103,18 +103,14 @@ function LoginContent({ darkMode }) {
           body: JSON.stringify({ email, name: '' })
         }).catch(() => {});
 
-        if (redirectAfterAuth) {
+        if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
+          window.location.href = '/admin';
+        } else if (isStandalone) {
+          window.location.href = `/admin/plan-selection${isDemo ? '?trial=1' : ''}`;
+        } else if (redirectAfterAuth) {
           window.location.href = redirectAfterAuth;
-        } else if (role === 'dj') {
-          window.location.href = '/admin';
-        } else if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-          window.location.href = '/admin';
         } else {
-          if (isDemo) {
-            window.location.href = '/admin';
-          } else {
-            window.location.href = isStandalone ? '/admin/plan-selection' : '/admin';
-          }
+          window.location.href = '/admin';
         }
       } else {
         const res = await signInWithEmailAndPassword(auth, email, password);

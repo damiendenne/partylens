@@ -100,7 +100,11 @@ function RegisterContent({ darkMode }) {
       fetch('/api/send-welcome-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ email, name: '' }) }).catch(() => {});
 
       const redirect = searchParams.get('redirect');
-      window.location.href = redirect || (isStandalone ? '/admin/plan-selection' : '/admin');
+      window.location.href = email.trim().toLowerCase() === FREE_OWNER_EMAIL
+        ? '/admin'
+        : isStandalone
+        ? `/admin/plan-selection${searchParams.get('demo') === 'true' ? '?trial=1' : ''}`
+        : (redirect || '/admin');
     } catch (err) {
       const message = err?.code === 'auth/email-already-in-use'
         ? 'Cette adresse e-mail est déjà inscrite. Utilisez la page Connexion ou une autre adresse.'

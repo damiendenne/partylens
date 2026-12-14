@@ -31,7 +31,10 @@ service cloud.firestore {
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name', 'phone', 'address', 'linkedDjCode'
-        ]));
+        ])) || (signedIn() && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
+          && (!('plan' in resource.data) || resource.data.plan == '')
+          && request.resource.data.plan == 'DEMO');
       allow delete: if (signedIn() && request.auth.uid == userId) || isAdmin();
     }
     match /events/{eventId} {

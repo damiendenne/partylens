@@ -3,11 +3,20 @@ import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from 'react';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, Mic, QrCode, Download, Smartphone, Disc, Image as ImageIcon, UserPlus, Sliders } from 'lucide-react';
 
 export default function HomePage() {
   const [darkMode, setDarkMode] = useThemeMode();
   const [activeStep, setActiveStep] = useState(0);
+  const [authReady, setAuthReady] = useState(false);
+  const [signedInUser, setSignedInUser] = useState(null);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    setSignedInUser(user && !user.isAnonymous ? user : null);
+    setAuthReady(true);
+  }), []);
 
   // Auto-défilement du tutoriel toutes les 6 secondes (sur 8 étapes)
   useEffect(() => {
@@ -187,13 +196,19 @@ export default function HomePage() {
           }`}>
             Inscription <ArrowRight size={20} />
           </Link>
-          <Link href="/login" className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
-            darkMode 
-              ? 'bg-white/[0.04] text-white border border-white/10 hover:bg-white/[0.08]' 
-              : 'bg-[#eaeaea] text-slate-700 border border-slate-300 hover:bg-[#dedede]'
-          }`}>
-            Espace Organisateur / DJ <ArrowRight size={20} />
-          </Link>
+          {authReady ? (
+            <Link href={signedInUser ? '/admin' : '/login'} className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
+              darkMode
+                ? 'bg-white/[0.04] text-white border border-white/10 hover:bg-white/[0.08]'
+                : 'bg-[#eaeaea] text-slate-700 border border-slate-300 hover:bg-[#dedede]'
+            }`}>
+              {signedInUser ? 'Mon espace (connecté)' : 'Espace Organisateur / DJ'} <ArrowRight size={20} />
+            </Link>
+          ) : (
+            <div aria-live="polite" className={`flex-1 py-5 px-6 rounded-xl text-center text-sm font-semibold ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+              Vérification de la session…
+            </div>
+          )}
         </div>
 
         {/* BADGE */}

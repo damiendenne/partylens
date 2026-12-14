@@ -4,6 +4,7 @@ import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from "react";
 import { db, auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { Check, Plus, Minus, Loader2, X, ArrowRight, ShieldCheck, Sun, Moon, Mic } from "lucide-react";
 
@@ -12,6 +13,8 @@ export default function PlanSelection() {
   const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
+  const [trialAvailable, setTrialAvailable] = useState(false);
+  const [trialChecking, setTrialChecking] = useState(true);
   const [darkMode, setDarkMode] = useThemeMode();
 
   const [usbQtys, setUsbQtys] = useState({ unique: 0, pro: 0 });
@@ -37,6 +40,13 @@ export default function PlanSelection() {
           return;
         }
         setUser(currentUser);
+        getDoc(doc(db, "users", currentUser.uid)).then((snapshot) => {
+          const plan = snapshot.data()?.plan;
+          setTrialAvailable(snapshot.exists() && (!plan || plan === ""));
+        }).catch((error) => {
+          console.error("Impossible de vérifier l’essai gratuit :", error);
+          setTrialAvailable(false);
+        }).finally(() => setTrialChecking(false));
       }
       else router.push("/login");
     });
@@ -45,6 +55,25 @@ export default function PlanSelection() {
 
   const updateQty = (id, delta) => {
     setUsbQtys((prev) => ({ ...prev, [id]: Math.max(0, prev[id] + delta) }));
+  };
+
+  const activateFreeTrial = async () => {
+    if (!user || loading) return;
+    setLoading(true);
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const userSnapshot = await getDoc(userRef);
+      const currentPlan = userSnapshot.data()?.plan;
+      if (!userSnapshot.exists() || (currentPlan && currentPlan !== "")) {
+        setTrialAvailable(false);
+        throw new Error("L’essai gratuit a déjà été utilisé ou un forfait est déjà actif.");
+      }
+      await updateDoc(userRef, { plan: "DEMO" });
+      router.push("/admin");
+    } catch (error) {
+      alert(error.message || "Impossible d’activer l’essai gratuit.");
+      setLoading(false);
+    }
   };
 
   const openConfirmModal = (planId, planName, basePrice, billingCycle) => {
@@ -125,7 +154,43 @@ export default function PlanSelection() {
         </div>
 
         {/* Grille de cartes */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 max-w-7xl mx-auto items-stretch">
+
+          {/* ESSAI GRATUIT */}
+          <div className={`p-8 sm:p-10 rounded-[45px] flex flex-col justify-between relative transition-all duration-300 ${cardBg}`}>
+            <div>
+              <h3 className="text-2xl font-black italic mb-4 text-[#D080A0] uppercase tracking-tight">
+                ESSAI GRATUIT
+              </h3>
+              <div className="flex items-baseline gap-2 mb-4">
+                <span className="text-5xl font-black tracking-tighter">0€</span>
+                <span className={`text-[10px] font-black uppercase ${darkMode ? 'text-white/70' : 'text-slate-600'}`}>
+                  / 1 SOIRÉE TEST
+                </span>
+              </div>
+              <p className={`text-sm leading-relaxed mb-8 ${darkMode ? 'text-white/80' : 'text-slate-700'}`}>
+                Découvre PartyLens et teste la création d’un événement gratuitement, sans saisir de carte bancaire.
+              </p>
+              <div className="space-y-3 mb-8">
+                {["1 événement de test", "Accès aux outils de régie", "Aucun paiement demandé"].map((item) => (
+                  <div key={item} className={`flex items-start gap-3 text-xs font-bold ${darkMode ? 'text-white/90' : 'text-slate-800'}`}>
+                    <Check size={16} className="text-[#D080A0] shrink-0 mt-0.5" strokeWidth={3} /> {item}
+                  </div>
+                ))}
+              </div>
+              <p className={`text-xs leading-relaxed mb-6 ${darkMode ? 'text-white/60' : 'text-slate-600'}`}>
+                Après cet événement de test, un forfait sera nécessaire pour en créer un autre.
+              </p>
+            </div>
+            <button
+              onClick={activateFreeTrial}
+              disabled={loading || trialChecking || !trialAvailable}
+              className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg border border-[#D080A0] transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {trialChecking ? <Loader2 className="animate-spin" size={18} /> : trialAvailable ? "COMMENCER L’ESSAI GRATUIT" : "ESSAI DÉJÀ UTILISÉ"}
+              {!trialChecking && trialAvailable && <ArrowRight size={16} />}
+            </button>
+          </div>
           
           {/* FORFAIT UNIQUE */}
           <div className={`p-8 sm:p-10 rounded-[45px] flex flex-col justify-between relative transition-all duration-300 ${cardBg}`}>
