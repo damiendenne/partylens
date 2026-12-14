@@ -17,9 +17,9 @@ self.onmessage = async (event) => {
         },
         runningMode: "VIDEO",
         numFaces: 4,
-        minFaceDetectionConfidence: 0.45,
-        minFacePresenceConfidence: 0.45,
-        minTrackingConfidence: 0.45,
+        minFaceDetectionConfidence: 0.5,
+        minFacePresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
         outputFaceBlendshapes: false,
       });
       self.postMessage({ type: "ready" });
