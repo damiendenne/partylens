@@ -186,16 +186,20 @@ export default function HomePage() {
 
         {/* DOUBLE APPEL À L'ACTION (CTA) */}
         <div className="w-full max-w-2xl flex flex-col sm:flex-row gap-4 mb-8">
-          <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-            <Sparkles size={20} /> Créer un test gratuit
-          </Link>
-          <Link href="/register" className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
-            darkMode
-              ? 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
-              : 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
-          }`}>
-            Inscription <ArrowRight size={20} />
-          </Link>
+          {authReady && !signedInUser && (
+            <>
+              <Link href="/register?demo=true" className="flex-1 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white py-5 px-6 rounded-xl font-bold tracking-wide text-base shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <Sparkles size={20} /> Créer un test gratuit
+              </Link>
+              <Link href="/register" className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
+                darkMode
+                  ? 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
+                  : 'bg-[#D080A0] text-[#D080A0] border border-[#D080A0] hover:bg-[#D080A0]'
+              }`}>
+                Inscription <ArrowRight size={20} />
+              </Link>
+            </>
+          )}
           {authReady ? (
             <Link href={signedInUser ? '/admin' : '/login'} className={`flex-1 py-5 px-6 rounded-xl font-bold tracking-wide text-base transition-all flex items-center justify-center gap-2 shadow-sm ${
               darkMode
