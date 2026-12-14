@@ -519,11 +519,14 @@ export default function PhotoboothPage({ params }) {
 
     if (!ctx) return;
 
-    // Les caméras de téléphone sous-exposent souvent les soirées sombres.
-    // On corrige légèrement la lumière de la photo finale, sans appliquer
-    // le filtre au cadre qui sera ajouté ensuite.
+    // Le retour caméra avant est inversé horizontalement pour que le mouvement
+    // à l’écran suive celui de la personne. On applique le même miroir à la
+    // photo enregistrée, puis on remet le contexte droit avant de dessiner le cadre.
     ctx.filter = "brightness(4) contrast(1) saturate(1.1)";
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = "none";
     setFlash(false);
 
@@ -675,7 +678,7 @@ export default function PhotoboothPage({ params }) {
         autoPlay
         playsInline
         muted
-        className={`absolute inset-0 w-full h-full object-cover z-0 ${step !== 'live' && countdown === null && challengeTimer === null ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${step !== 'live' && countdown === null && challengeTimer === null ? 'hidden' : ''}`}
       />
 
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
