@@ -455,6 +455,7 @@ export default function PhotoboothPage({ params }) {
     const alphaCanvas = document.createElement("canvas");
     const maskSourceCanvas = document.createElement("canvas");
     const backdropCanvas = document.createElement("canvas");
+    const segmentationInputCanvas = document.createElement("canvas");
     const motionCanvas = document.createElement("canvas");
     motionCanvas.width = 32;
     motionCanvas.height = 18;
@@ -464,6 +465,26 @@ export default function PhotoboothPage({ params }) {
     const maskSourceContext = maskSourceCanvas.getContext("2d");
     const backdropContext = backdropCanvas.getContext("2d");
     const motionContext = motionCanvas.getContext("2d", { willReadFrequently: true });
+    const segmentationInputContext = segmentationInputCanvas.getContext("2d", { alpha: false });
+
+    const drawCameraCover = (context, targetWidth, targetHeight) => {
+      const sourceWidth = video.videoWidth;
+      const sourceHeight = video.videoHeight;
+      const targetAspect = targetWidth / targetHeight;
+      const sourceAspect = sourceWidth / sourceHeight;
+      let cropX = 0;
+      let cropY = 0;
+      let cropWidth = sourceWidth;
+      let cropHeight = sourceHeight;
+      if (sourceAspect > targetAspect) {
+        cropWidth = sourceHeight * targetAspect;
+        cropX = (sourceWidth - cropWidth) / 2;
+      } else {
+        cropHeight = sourceWidth / targetAspect;
+        cropY = (sourceHeight - cropHeight) / 2;
+      }
+      context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, targetWidth, targetHeight);
+    };
 
     const drawBackground = (context, width, height, background) => {
       const themes = {
@@ -507,9 +528,25 @@ export default function PhotoboothPage({ params }) {
         return;
       }
 
-      if (!inferencePendingRef.current && segmenterWorkerRef.current && now - lastInferenceAt >= 100) {
+      const viewWidth = output.clientWidth || window.innerWidth;
+      const viewHeight = output.clientHeight || window.innerHeight;
+      const viewScale = Math.min(1, 960 / Math.max(viewWidth, viewHeight));
+      const width = Math.max(1, Math.round(viewWidth * viewScale));
+      const height = Math.max(1, Math.round(viewHeight * viewScale));
+      if (segmentationInputCanvas.width !== width || segmentationInputCanvas.height !== height) {
+        segmentationInputCanvas.width = width;
+        segmentationInputCanvas.height = height;
+        output.width = width;
+        output.height = height;
+        personCanvas.width = width;
+        personCanvas.height = height;
+        lastBackgroundKey = "";
+      }
+      drawCameraCover(segmentationInputContext, width, height);
+
+      if (!inferencePendingRef.current && segmenterWorkerRef.current && now - lastInferenceAt >= 50) {
         lastInferenceAt = now;
-        motionContext.drawImage(video, 0, 0, motionCanvas.width, motionCanvas.height);
+        motionContext.drawImage(segmentationInputCanvas, 0, 0, motionCanvas.width, motionCanvas.height);
         const pixels = motionContext.getImageData(0, 0, motionCanvas.width, motionCanvas.height).data;
         const thumbnail = new Uint8Array(motionCanvas.width * motionCanvas.height);
         let motionScore = 255;
@@ -526,7 +563,7 @@ export default function PhotoboothPage({ params }) {
         }
         previousThumbnail = thumbnail;
         inferencePendingRef.current = true;
-        createImageBitmap(video)
+        createImageBitmap(segmentationInputCanvas)
           .then((bitmap) => {
             if (!segmenterWorkerRef.current) {
               bitmap.close();
@@ -541,17 +578,6 @@ export default function PhotoboothPage({ params }) {
           });
       }
 
-      const sourceWidth = video.videoWidth;
-      const scale = Math.min(1, 1280 / sourceWidth);
-      const width = Math.round(sourceWidth * scale);
-      const height = Math.round(video.videoHeight * scale);
-      if (output.width !== width || output.height !== height) {
-        output.width = width;
-        output.height = height;
-        personCanvas.width = width;
-        personCanvas.height = height;
-        lastBackgroundKey = "";
-      }
       const backgroundKey = `${selectedVirtualBackground}:${width}x${height}`;
       if (backgroundKey !== lastBackgroundKey) {
         backdropCanvas.width = width;
@@ -578,7 +604,7 @@ export default function PhotoboothPage({ params }) {
         } else {
           // On filtre fortement les petites variations quand la personne est immobile,
           // et on suit plus vite le masque quand l’image montre un mouvement réel.
-          const previousWeight = motionScore > 5 ? 0.28 : 0.78;
+          const previousWeight = motionScore > 2.5 ? 0.08 : 0.68;
           for (let index = 0; index < values.length; index += 1) {
             smoothedConfidence[index] = smoothedConfidence[index] * previousWeight + values[index] * (1 - previousWeight);
           }
@@ -605,7 +631,7 @@ export default function PhotoboothPage({ params }) {
         setIsVirtualFrameReady(true);
       }
 
-      if (processedMask && now - lastRenderAt >= 66) {
+      if (processedMask && now - lastRenderAt >= 50) {
         lastRenderAt = now;
         outputContext.clearRect(0, 0, width, height);
         outputContext.drawImage(backdropCanvas, 0, 0);
@@ -613,7 +639,7 @@ export default function PhotoboothPage({ params }) {
         personContext.clearRect(0, 0, width, height);
         personContext.translate(width, 0);
         personContext.scale(-1, 1);
-        personContext.drawImage(video, 0, 0, width, height);
+        personContext.drawImage(segmentationInputCanvas, 0, 0, width, height);
         personContext.restore();
         personContext.globalCompositeOperation = "destination-in";
         personContext.drawImage(alphaCanvas, 0, 0, width, height);
@@ -783,15 +809,15 @@ export default function PhotoboothPage({ params }) {
 
     const canvas = document.createElement("canvas");
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    const virtualCanvas = virtualCanvasRef.current;
+    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
+    canvas.width = hasVirtualBackground ? virtualCanvas.width : video.videoWidth;
+    canvas.height = hasVirtualBackground ? virtualCanvas.height : video.videoHeight;
 
     const ctx = canvas.getContext("2d");
 
     if (!ctx) return;
 
-    const virtualCanvas = virtualCanvasRef.current;
-    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
     const photoSource = hasVirtualBackground ? virtualCanvas : video;
 
     // Le retour caméra avant est inversé pour suivre le mouvement de la personne.
@@ -961,7 +987,7 @@ export default function PhotoboothPage({ params }) {
       <canvas
         ref={virtualCanvasRef}
         aria-label="Aperçu de la caméra avec fond virtuel"
-        className={`absolute inset-0 w-full h-full object-cover z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-fill z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
 
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
