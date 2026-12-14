@@ -147,8 +147,6 @@ export default function HomePage() {
         onClick={() => {
           const next = !darkMode;
           setDarkMode(next);
-          document.cookie = `partylens_theme=${next ? 'dark' : 'light'}; path=/; max-age=31536000; SameSite=Lax`;
-          document.documentElement.dataset.theme = next ? 'dark' : 'light';
         }}
         className={`absolute top-6 right-6 z-50 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border ${
           darkMode 

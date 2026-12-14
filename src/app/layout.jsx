@@ -76,7 +76,7 @@ export default function RootLayout({ children }) {
         <meta name="theme-color" content="#030005" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )partylens_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='light'?'light':'dark';localStorage.setItem('partylens_dark_mode',JSON.stringify(t==='dark'));}catch(e){document.documentElement.dataset.theme='dark';}})()`,
+            __html: `(function(){var root=document.documentElement;function apply(t){root.dataset.theme=t;root.style.colorScheme=t==='light'?'light':'dark';window.dispatchEvent(new CustomEvent('partylens:theme-change',{detail:{isDark:t==='dark'}}));}try{var p=localStorage.getItem('partylens_theme_preference');var media=window.matchMedia('(prefers-color-scheme: dark)');apply(p==='dark'||p==='light'?p:(media.matches?'dark':'light'));media.addEventListener('change',function(e){if(!localStorage.getItem('partylens_theme_preference'))apply(e.matches?'dark':'light');});}catch(e){apply('dark');}})()`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
