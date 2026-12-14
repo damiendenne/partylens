@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef } from 'react';
 import { db, storage } from '@/lib/firebase';
+import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Mic, Square, Send, Loader2, CheckCircle2, BookOpen } from 'lucide-react';
@@ -93,6 +94,7 @@ export default function AudioGuestbook({ eventId }) {
 
     setLoading(true);
     try {
+      await ensureGuestSession();
       const fileName = `audio_${Date.now()}.webm`;
       const storageRef = ref(storage, `events/${eventId}/audio/${fileName}`);
       

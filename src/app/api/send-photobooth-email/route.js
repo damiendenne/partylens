@@ -2,16 +2,19 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { rateLimit } from '@/lib/rateLimit';
+import { requireUser, unauthorized } from '@/lib/apiAuth';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request) {
   try {
+    const user = await requireUser(request);
+    if (!user) return unauthorized();
     const limited = rateLimit(request, 'photobooth-email', 10);
     if (limited) return limited;
     const { email, photoUrl, eventId } = await request.json();
 
-    if (!email || !photoUrl || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254) {
+    if (!email || !photoUrl || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || !/^[A-Za-z0-9_-]{1,150}$/.test(eventId || '')) {
       return NextResponse.json(
         { error: "Paramètres manquants (email ou photoUrl)" }, 
         { status: 400 }
@@ -24,6 +27,11 @@ export async function POST(request) {
     const allowedHost = /(^|\.)firebasestorage\.app$|(^|\.)firebasestorage\.googleapis\.com$|(^|\.)storage\.googleapis\.com$|(^|\.)appspot\.com$/.test(parsedUrl.hostname);
     if (parsedUrl.protocol !== 'https:' || !allowedHost) {
       return NextResponse.json({ error: "Source photo non autorisée" }, { status: 400 });
+    }
+    let decodedPath;
+    try { decodedPath = decodeURIComponent(parsedUrl.pathname); } catch { return NextResponse.json({ error: "URL photo invalide" }, { status: 400 }); }
+    if (!decodedPath.includes(`/o/events/${eventId}/`)) {
+      return NextResponse.json({ error: "Cette photo ne correspond pas à l’événement." }, { status: 403 });
     }
 
     // 1. Télécharger l'image depuis la source (ex: Firebase Storage)

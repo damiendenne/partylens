@@ -5,8 +5,10 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn() && (
         request.auth.token.admin == true ||
-        request.auth.token.email == 'damiendenne.nicolastual@outlook.fr' ||
-        request.auth.token.email == 'contact@partylens.fr'
+        (request.auth.token.email_verified == true && (
+          request.auth.token.email == 'damiendenne.nicolastual@outlook.fr' ||
+          request.auth.token.email == 'contact@partylens.fr'
+        ))
       );
     }
     function ownsEvent(eventId) {
@@ -38,7 +40,7 @@ service cloud.firestore {
       allow update, delete: if ownsEvent(eventId) || isAdmin();
       match /{subcollection}/{itemId} {
         allow read: if true;
-        allow create: if eventExists(eventId) && (
+        allow create: if signedIn() && eventExists(eventId) && (
           (subcollection == 'photos'
             && request.resource.data.keys().hasOnly(['url', 'createdAt', 'frameNumber', 'type', 'moderationStatus'])
             && shortText(request.resource.data.url, 2000)
@@ -71,12 +73,22 @@ service cloud.firestore {
       }
     }
     match /feedbacks/{feedbackId} {
+      allow read, write: if isAdmin();
+    }
+    match /publicFeedbacks/{feedbackId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'message', 'rating', 'createdAt'])
+        && shortText(request.resource.data.name, 120)
+        && shortText(request.resource.data.message, 3000)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
       allow update, delete: if isAdmin();
     }
     match /photoReports/{reportId} {
-      allow create: if request.resource.data.keys().hasOnly(['eventId', 'photoId', 'photoUrl', 'reason', 'status', 'createdAt'])
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['eventId', 'photoId', 'photoUrl', 'reason', 'status', 'createdAt'])
         && shortText(request.resource.data.eventId, 120)
         && shortText(request.resource.data.photoId, 200)
         && shortText(request.resource.data.photoUrl, 2000)
@@ -86,7 +98,13 @@ service cloud.firestore {
       allow update, delete: if isAdmin() || ownsEvent(resource.data.eventId);
     }
     match /messages/{messageId} {
-      allow create: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'email', 'message', 'createdAt', 'status'])
+        && shortText(request.resource.data.name, 120)
+        && shortText(request.resource.data.email, 254)
+        && request.resource.data.email.matches('^\\S+@\\S+\\.\\S+$')
+        && shortText(request.resource.data.message, 5000)
+        && request.resource.data.status == 'nouveau';
       allow read, update, delete: if isAdmin();
     }
 
@@ -101,7 +119,7 @@ service cloud.firestore {
     }
 
     match /productRequests/{requestId} {
-      allow create: if true;
+      allow create: if isAdmin();
       allow read, update, delete: if isAdmin();
     }
 

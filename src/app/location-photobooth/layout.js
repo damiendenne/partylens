@@ -15,7 +15,7 @@ const serviceJsonLd = {
   provider: {
     "@type": "LocalBusiness",
     name: "PartyLens France",
-    url: "https://partylens.fr",
+    url: "https://www.partylens.fr",
     telephone: "+33787016077",
     email: "contact@partylens.fr",
     address: {
@@ -29,7 +29,7 @@ const serviceJsonLd = {
   areaServed: { "@type": "Place", name: "Fégréac et alentours, selon le temps de trajet calculé lors de la réservation" },
   offers: {
     "@type": "Offer",
-    url: "https://partylens.fr/location-photobooth",
+    url: "https://www.partylens.fr/location-photobooth",
     price: "159",
     priceCurrency: "EUR",
     description: "Tarif de base pour 24 heures, hors frais de trajet et options.",

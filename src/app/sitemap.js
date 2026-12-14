@@ -1,5 +1,5 @@
 export default function sitemap() {
-  const base = "https://partylens.fr";
+  const base = "https://www.partylens.fr";
   const pages = [
     { path: "/", priority: 1, changeFrequency: "weekly", images: [`${base}/photobooth-location-1.jpg`] },
     { path: "/location-photobooth", priority: 0.9, changeFrequency: "weekly", images: [`${base}/photobooth-location-1.jpg`, `${base}/photobooth-location-2.jpg`] },
@@ -13,7 +13,7 @@ export default function sitemap() {
 
   return pages.map(({ path, ...page }) => ({
     url: `${base}${path}`,
-    lastModified: new Date("2026-12-14T00:00:00.000Z"),
+    lastModified: new Date(),
     ...page,
   }));
 }

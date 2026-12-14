@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, Edit3, Sun, Moon } from 'lucide-react';
@@ -17,6 +17,7 @@ function LoginContent({ darkMode }) {
 
   const [isRegister, setIsRegister] = useState(false); 
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [role, setRole] = useState('organisateur');
 
   // Formulaire base
@@ -138,6 +139,35 @@ function LoginContent({ darkMode }) {
     } catch (err) { alert(err.message); } finally { setLoading(false); }
   };
 
+  const handleGoogleAuth = async () => {
+    setGoogleLoading(true);
+    try {
+      await setPersistence(auth, browserLocalPersistence);
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      const userDoc = await getDoc(doc(db, "users", credential.user.uid));
+      if (!userDoc.exists()) {
+        const next = new URLSearchParams({ completeProfile: "google" });
+        if (redirectAfterAuth) next.set("redirect", redirectAfterAuth);
+        window.location.href = `/register?${next.toString()}`;
+        return;
+      }
+
+      const data = userDoc.data();
+      if (redirectAfterAuth) {
+        window.location.href = redirectAfterAuth;
+      } else if (data.role === "dj" || credential.user.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) {
+        window.location.href = "/admin";
+      } else if (data.isStandalone && !data.plan) {
+        window.location.href = "/admin/plan-selection";
+      } else {
+        window.location.href = "/admin";
+      }
+    } catch (error) {
+      if (error.code !== "auth/popup-closed-by-user") alert(error.message || "La connexion Google a échoué.");
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <div className={`w-full max-w-xl p-8 md:p-12 rounded-3xl backdrop-blur-xl shadow-xl relative z-10 transition-all ${
       darkMode 
@@ -186,6 +216,17 @@ function LoginContent({ darkMode }) {
           </button>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={handleGoogleAuth}
+        disabled={googleLoading || loading}
+        className={`mb-5 flex w-full items-center justify-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-bold transition hover:brightness-110 disabled:opacity-60 ${darkMode ? 'border-white/15 bg-white text-slate-900' : 'border-slate-300 bg-white text-slate-900'}`}
+      >
+        {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <span aria-hidden="true" className="text-lg font-black text-[#4285F4]">G</span>}
+        Continuer avec Google
+      </button>
+      <div className={`mb-5 flex items-center gap-3 text-xs ${darkMode ? 'text-slate-500' : 'text-slate-500'}`}><span className="h-px flex-1 bg-current opacity-30" />ou avec votre e-mail<span className="h-px flex-1 bg-current opacity-30" /></div>
 
       <form onSubmit={handleAuth} className="space-y-4">
         <div className="relative">

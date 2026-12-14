@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
+import { ensureGuestSession } from '@/lib/guestAuth';
 import { doc, onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
 import { Logo } from '@/components/logo';
@@ -23,6 +24,7 @@ export default function FinalGallery({ params }) {
   const reportPhoto = async () => {
     if (!selectedPhoto || !window.confirm("Signaler cette photo comme contenu inapproprié ?")) return;
     try {
+      await ensureGuestSession();
       await addDoc(collection(db, "photoReports"), {
         eventId,
         photoId: selectedPhoto.photo.id,

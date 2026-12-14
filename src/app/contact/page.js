@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
+import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Mail, User, Send, Loader2, Phone, ArrowLeft, CheckCircle, Sun, Moon } from 'lucide-react';
 import { Logo } from '@/components/logo';
@@ -26,6 +27,7 @@ export default function ContactPage() {
     
     setLoading(true);
     try {
+      await ensureGuestSession();
       await addDoc(collection(db, "messages"), {
         ...formData,
         createdAt: serverTimestamp(),

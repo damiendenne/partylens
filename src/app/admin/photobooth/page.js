@@ -65,7 +65,7 @@ export default function PhotoboothAdminPage() {
 
   useEffect(() => onAuthStateChanged(auth, (current) => {
     if (!current) router.replace(`/login?redirect=${encodeURIComponent('/agenda')}`);
-    else if (current.email?.toLowerCase() !== OWNER_EMAIL) router.replace("/admin");
+    else if (!current.emailVerified || current.email?.toLowerCase() !== OWNER_EMAIL) router.replace("/admin");
     else { setUser(current); setLoading(false); }
   }), [router]);
 

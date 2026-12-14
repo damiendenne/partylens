@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, updateProfile } from 'firebase/auth';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, ArrowRight, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -11,7 +11,10 @@ import { Logo } from '@/components/logo';
 // 1. Contenu du formulaire recevant l'état darkMode
 function RegisterContent({ darkMode }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleUser, setGoogleUser] = useState(null);
   const [role, setRole] = useState('organisateur'); 
 
   const [email, setEmail] = useState('');
@@ -25,6 +28,22 @@ function RegisterContent({ darkMode }) {
   const [zip, setZip] = useState('');
   const [city, setCity] = useState('');
   const [suggestions, setSuggestions] = useState([]);
+
+  useEffect(() => {
+    if (searchParams.get('completeProfile') !== 'google') return undefined;
+    return onAuthStateChanged(auth, async (user) => {
+      if (!user?.providerData?.some((provider) => provider.providerId === 'google.com')) return;
+      const existing = await getDoc(doc(db, 'users', user.uid));
+      if (existing.exists()) {
+        const data = existing.data();
+        const redirect = searchParams.get('redirect');
+        window.location.href = redirect || (data.isStandalone && !data.plan ? '/admin/plan-selection' : '/admin');
+        return;
+      }
+      setGoogleUser(user);
+      setEmail(user.email || '');
+    });
+  }, [searchParams]);
 
   useEffect(() => {
     if (addressSearch.length > 5 && street === '') {
@@ -53,12 +72,15 @@ function RegisterContent({ darkMode }) {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (password !== confirmPassword) return alert("Les mots de passe ne sont pas identiques !");
+    if (!googleUser && password !== confirmPassword) return alert("Les mots de passe ne sont pas identiques !");
     if (!city) return alert("Veuillez choisir une adresse valide dans la liste déroulante !");
 
     setLoading(true);
     try {
-      const res = await createUserWithEmailAndPassword(auth, email, password);
+      const res = googleUser
+        ? { user: googleUser }
+        : await createUserWithEmailAndPassword(auth, email, password);
+      if (googleUser && googleUser.displayName) await updateProfile(googleUser, { displayName: googleUser.displayName });
       
       const isStandalone = role === 'dj' || (role === 'organisateur' && !djCodeInput);
 
@@ -75,7 +97,8 @@ function RegisterContent({ darkMode }) {
       const idToken = await auth.currentUser?.getIdToken();
       fetch('/api/send-welcome-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ email, name: '' }) }).catch(() => {});
 
-      window.location.href = isStandalone ? '/admin/plan-selection' : '/admin';
+      const redirect = searchParams.get('redirect');
+      window.location.href = redirect || (isStandalone ? '/admin/plan-selection' : '/admin');
     } catch (err) {
       const message = err?.code === 'auth/email-already-in-use'
         ? 'Cette adresse e-mail est déjà inscrite. Utilisez la page Connexion ou une autre adresse.'
@@ -87,6 +110,26 @@ function RegisterContent({ darkMode }) {
       alert("Erreur lors de l'inscription : " + message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleRegister = async () => {
+    setGoogleLoading(true);
+    try {
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      const existing = await getDoc(doc(db, 'users', credential.user.uid));
+      if (existing.exists()) {
+        const data = existing.data();
+        const redirect = searchParams.get('redirect');
+        window.location.href = redirect || (data.isStandalone && !data.plan ? '/admin/plan-selection' : '/admin');
+        return;
+      }
+      setGoogleUser(credential.user);
+      setEmail(credential.user.email || '');
+    } catch (error) {
+      if (error.code !== 'auth/popup-closed-by-user') alert(error.message || "La création du compte Google a échoué.");
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -138,6 +181,17 @@ function RegisterContent({ darkMode }) {
         </button>
       </div>}
 
+      {!googleUser && (
+        <>
+          <button type="button" onClick={handleGoogleRegister} disabled={googleLoading || loading} className="mb-5 flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white px-4 py-4 text-sm font-bold text-slate-900 transition hover:brightness-95 disabled:opacity-60">
+            {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <span aria-hidden="true" className="text-lg font-black text-[#4285F4]">G</span>}
+            Continuer avec Google
+          </button>
+          <div className="mb-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-current opacity-30" />ou créer un compte avec votre e-mail<span className="h-px flex-1 bg-current opacity-30" /></div>
+        </>
+      )}
+      {googleUser && <p className="mb-5 rounded-xl border border-[#D080A0]/40 bg-[#D080A0]/10 p-4 text-sm text-white">Google connecté : {googleUser.email}. Complète tes coordonnées pour finaliser ton compte PartyLens.</p>}
+
       {/* Formulaire */}
       <form onSubmit={handleRegister} className="space-y-4">
         
@@ -148,6 +202,7 @@ function RegisterContent({ darkMode }) {
             type="email" 
             placeholder="EMAIL" 
             required 
+            readOnly={!!googleUser}
             className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
             value={email} 
             onChange={(e) => setEmail(e.target.value)} 
@@ -161,7 +216,8 @@ function RegisterContent({ darkMode }) {
             <input 
               type="password" 
               placeholder="MOT DE PASSE" 
-              required 
+              required={!googleUser}
+              disabled={!!googleUser}
               className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
@@ -172,7 +228,8 @@ function RegisterContent({ darkMode }) {
             <input 
               type="password" 
               placeholder="CONFIRMATION" 
-              required 
+              required={!googleUser}
+              disabled={!!googleUser}
               className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
               value={confirmPassword} 
               onChange={(e) => setConfirmPassword(e.target.value)} 
@@ -269,7 +326,7 @@ function RegisterContent({ darkMode }) {
             <Loader2 className="animate-spin" size={20} />
           ) : (
             <>
-              CRÉER MON COMPTE
+              {googleUser ? 'FINALISER MON COMPTE' : 'CRÉER MON COMPTE'}
               <ArrowRight size={16} />
             </>
           )}
@@ -326,7 +383,9 @@ export default function RegisterPage() {
         )}
       </div>
 
-      <RegisterContent darkMode={darkMode} />
+      <Suspense fallback={<Loader2 className="relative z-10 animate-spin text-[#D080A0]" size={32} />}>
+        <RegisterContent darkMode={darkMode} />
+      </Suspense>
 
       <style jsx global>{`
         .input-style {

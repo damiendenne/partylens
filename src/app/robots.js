@@ -7,7 +7,7 @@ export default function robots() {
         disallow: ["/api/"],
       },
     ],
-    sitemap: "https://partylens.fr/sitemap.xml",
-    host: "https://partylens.fr",
+    sitemap: "https://www.partylens.fr/sitemap.xml",
+    host: "https://www.partylens.fr",
   };
 }

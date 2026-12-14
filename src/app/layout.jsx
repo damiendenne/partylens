@@ -3,7 +3,7 @@ import "./lyjy-ad.css";
 import SiteChrome from "@/components/SiteChrome";
 import { cookie } from "@/config/fonts";
 
-const siteUrl = "https://partylens.fr";
+const siteUrl = "https://www.partylens.fr";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

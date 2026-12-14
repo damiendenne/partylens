@@ -196,7 +196,7 @@ export default function SuperAdmin() {
     );
 
     const unsubFeedbacks = onSnapshot(
-      query(collection(db, "feedbacks"), orderBy("createdAt", "desc")),
+      query(collection(db, "publicFeedbacks"), orderBy("createdAt", "desc")),
       (snap) => {
         setFeedbacks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       }
@@ -431,7 +431,7 @@ export default function SuperAdmin() {
   const deleteFeedback = async (id) => {
     if (!confirm("Supprimer cet avis ?")) return;
     try {
-      await deleteDoc(doc(db, "feedbacks", id));
+      await deleteDoc(doc(db, "publicFeedbacks", id));
       setNotify({ show: true, msg: "AVIS SUPPRIMÉ" });
       setTimeout(() => setNotify({ show: false, msg: "" }), 3000);
     } catch (e) {
@@ -472,14 +472,18 @@ export default function SuperAdmin() {
       if (newStatus === "envoyé" && (trackingNumber || eventData.trackingNumber)) {
         const email = shipping.email;
         if (email) {
-          await fetch('/api/send-tracking', {
+          const idToken = await auth.currentUser?.getIdToken();
+          if (!idToken) throw new Error("Session administrateur expirée.");
+          const response = await fetch('/api/send-tracking', {
             method: 'POST',
+            headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
               email,
               eventName: eventData.eventName,
               trackingNumber: trackingNumber || eventData.trackingNumber
             })
           });
+          if (!response.ok) throw new Error("L’e-mail de suivi n’a pas pu être envoyé.");
         }
       }
 

@@ -1,4 +1,4 @@
-const SITE = "https://partylens.fr";
+const SITE = "https://www.partylens.fr";
 
 export function pageMetadata({ title, description, path, image = "/photobooth-location-1.jpg" }) {
   const url = `${SITE}${path}`;

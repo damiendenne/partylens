@@ -180,13 +180,13 @@ export async function POST(req) {
     const purchaseType = planId === 'usb_only' ? 'extra_usb_event' : 'subscription_upgrade';
 
     // Gestion dynamique des URLs de redirection
-    let finalSuccessUrl = `https://partylens.fr/admin?success=true&session_id={CHECKOUT_SESSION_ID}`;
-    let finalCancelUrl = `https://partylens.fr/admin?canceled=true`;
+    let finalSuccessUrl = `https://www.partylens.fr/admin?success=true&session_id={CHECKOUT_SESSION_ID}`;
+    let finalCancelUrl = `https://www.partylens.fr/admin?canceled=true`;
     
-    if (customSuccessUrl && customSuccessUrl.startsWith('https://partylens.fr/')) {
+    if (customSuccessUrl && customSuccessUrl.startsWith('https://www.partylens.fr/')) {
       finalSuccessUrl = customSuccessUrl + (customSuccessUrl.includes('?') ? '&' : '?') + "session_id={CHECKOUT_SESSION_ID}";
     }
-    if (customCancelUrl && customCancelUrl.startsWith('https://partylens.fr/')) {
+    if (customCancelUrl && customCancelUrl.startsWith('https://www.partylens.fr/')) {
       finalCancelUrl = customCancelUrl;
     }
 

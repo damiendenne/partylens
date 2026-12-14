@@ -2,22 +2,22 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
+import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, limit } from 'firebase/firestore';
-import { ArrowLeft, Star, Send, CheckCircle, MessageSquare, Mail, User, Loader2, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Star, Send, CheckCircle, MessageSquare, User, Loader2, Sun, Moon } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
 export default function AvisPage() {
   const [darkMode, setDarkMode] = useState(true);
   const [rating, setRating] = useState(5);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("idle");
   const [feedbacks, setFeedbacks] = useState([]);
 
   // Lecture des avis en temps réel (limité aux 10 derniers)
   useEffect(() => {
-    const q = query(collection(db, "feedbacks"), orderBy("createdAt", "desc"), limit(10));
+    const q = query(collection(db, "publicFeedbacks"), orderBy("createdAt", "desc"), limit(10));
     const unsub = onSnapshot(q, (snap) => {
       setFeedbacks(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     });
@@ -26,18 +26,18 @@ export default function AvisPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!message.trim() || !email.trim()) return;
+    if (!message.trim()) return;
     setStatus("loading");
     try {
-      await addDoc(collection(db, "feedbacks"), {
+      await ensureGuestSession();
+      await addDoc(collection(db, "publicFeedbacks"), {
         name: name || "Anonyme",
-        email: email.trim().toLowerCase(),
         message: message,
         rating: rating,
         createdAt: serverTimestamp()
       });
       setStatus("success");
-      setName(""); setEmail(""); setMessage("");
+      setName(""); setMessage("");
       setTimeout(() => setStatus("idle"), 5000);
     } catch (error) {
       setStatus("idle");
@@ -130,22 +130,6 @@ export default function AvisPage() {
                       />
                     ))}
                   </div>
-                </div>
-
-                <div className="relative">
-                  <Mail className={`absolute left-4 top-3.5 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`} size={18} />
-                  <input 
-                    required 
-                    type="email" 
-                    placeholder="Votre Email (Obligatoire)" 
-                    value={email} 
-                    onChange={e => setEmail(e.target.value)} 
-                    className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
-                      darkMode 
-                        ? 'bg-white/[0.02] border-white/10 text-white placeholder-slate-400 focus:border-[#D080A0]' 
-                        : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder-slate-500 focus:border-[#D080A0]'
-                    }`} 
-                  />
                 </div>
 
                 <div className="relative">

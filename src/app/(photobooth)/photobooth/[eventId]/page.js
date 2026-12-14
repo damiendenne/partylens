@@ -3,6 +3,7 @@
 import { useRef, useEffect, useState, use, useCallback } from "react";
 import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
+import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { setDoc, serverTimestamp, doc, onSnapshot } from "firebase/firestore";
 import { moderateImage } from "@/lib/moderateImage";
@@ -280,6 +281,7 @@ export default function PhotoboothPage({ params }) {
   const flushPhotoQueue = useCallback(async () => {
     if (!eventId || !navigator.onLine) return;
     try {
+      await ensureGuestSession();
       const queuedPhotos = await getQueuedPhotos(eventId);
       for (const queuedPhoto of queuedPhotos) {
         const storageRef = ref(storage, `events/${eventId}/photos/${queuedPhoto.id}.jpg`);
@@ -550,6 +552,7 @@ export default function PhotoboothPage({ params }) {
 
       setIsUploading(true);
       try {
+        await ensureGuestSession();
         const photoId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         await savePhotoLocally({
           id: photoId,
@@ -630,9 +633,11 @@ export default function PhotoboothPage({ params }) {
     setIsSendingEmail(true);
 
     try {
+      const user = await ensureGuestSession();
+      const idToken = await user.getIdToken();
       const response = await fetch('/api/send-photobooth-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
         body: JSON.stringify({ email: emailInput, photoUrl: capturedPhotoUrl, eventId }),
       });
 

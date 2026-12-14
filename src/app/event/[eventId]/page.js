@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use, useRef } from 'react';
 import { db, storage } from '@/lib/firebase';
+import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp, doc, getDoc, getDocs, query } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Camera, Music, Share2, ArrowLeft, CheckCircle2, BookOpen, Image as ImageIcon, QrCode, X, Sparkles, Loader2, Sun, Moon, Mic, Square } from 'lucide-react';
@@ -196,6 +197,7 @@ export default function GuestPage({ params }) {
     const selectedFiles = Array.from(fileInput.files);
     
     try {
+      await ensureGuestSession();
       if (eventData?.plan === "DEMO") {
         const photosSnapshot = await getDocs(query(collection(db, "events", eventId, "photos")));
         if (photosSnapshot.size >= 5 || (photosSnapshot.size + selectedFiles.length) > 5) {
@@ -268,6 +270,7 @@ export default function GuestPage({ params }) {
     
     setLoading(true);
     try {
+      await ensureGuestSession();
       await addDoc(collection(db, "events", eventId, "musicRequests"), { 
         song: `${artist.trim()} - ${song.trim()}`, 
         createdAt: serverTimestamp() 
@@ -286,6 +289,7 @@ export default function GuestPage({ params }) {
     if (!karaokeFirstName.trim() || !karaokeLastName.trim() || !karaokeTitle.trim() || !karaokeArtist.trim()) return;
     setLoading(true);
     try {
+      await ensureGuestSession();
       await addDoc(collection(db, "events", eventId, "karaokeRequests"), {
         firstName: karaokeFirstName.trim(), lastName: karaokeLastName.trim(),
         title: karaokeTitle.trim(), artist: karaokeArtist.trim(), note: karaokeNote.trim(),
@@ -306,6 +310,7 @@ export default function GuestPage({ params }) {
     
     setLoading(true);
     try {
+      await ensureGuestSession();
       let uploadedAudioUrl = null;
 
       if (audioBlob) {

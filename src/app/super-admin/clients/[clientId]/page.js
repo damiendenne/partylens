@@ -24,7 +24,7 @@ export default function SuperAdminClientPage() {
 
   useEffect(() => onAuthStateChanged(auth, async (user) => {
     const claims = user ? await user.getIdTokenResult() : null;
-    if (!user || !(claims?.claims?.admin === true || user.email === 'damiendenne.nicolastual@outlook.fr')) {
+    if (!user || !(claims?.claims?.admin === true || (user.emailVerified && user.email === 'damiendenne.nicolastual@outlook.fr'))) {
       router.replace('/super-admin');
       return;
     }
