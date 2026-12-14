@@ -262,6 +262,7 @@ export default function PhotoboothPage({ params }) {
   const [frameUrls, setFrameUrls] = useState([]);
   const [showFrameSelector, setShowFrameSelector] = useState(false);
   const [selectedVirtualBackground, setSelectedVirtualBackground] = useState(null);
+  const [physicalBackdropColor, setPhysicalBackdropColor] = useState("auto");
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
   const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
@@ -457,6 +458,7 @@ export default function PhotoboothPage({ params }) {
     const backdropCanvas = document.createElement("canvas");
     const segmentationInputCanvas = document.createElement("canvas");
     const motionCanvas = document.createElement("canvas");
+    const keyFrameCanvas = document.createElement("canvas");
     motionCanvas.width = 32;
     motionCanvas.height = 18;
     const personContext = personCanvas.getContext("2d");
@@ -466,6 +468,7 @@ export default function PhotoboothPage({ params }) {
     const backdropContext = backdropCanvas.getContext("2d");
     const motionContext = motionCanvas.getContext("2d", { willReadFrequently: true });
     const segmentationInputContext = segmentationInputCanvas.getContext("2d", { alpha: false });
+    const keyFrameContext = keyFrameCanvas.getContext("2d", { willReadFrequently: true, alpha: false });
 
     const drawCameraCover = (context, targetWidth, targetHeight) => {
       const sourceWidth = video.videoWidth;
@@ -609,14 +612,47 @@ export default function PhotoboothPage({ params }) {
             smoothedConfidence[index] = smoothedConfidence[index] * previousWeight + values[index] * (1 - previousWeight);
           }
         }
+        if (physicalBackdropColor !== "auto") {
+          if (keyFrameCanvas.width !== maskWidth || keyFrameCanvas.height !== maskHeight) {
+            keyFrameCanvas.width = maskWidth;
+            keyFrameCanvas.height = maskHeight;
+          }
+          keyFrameContext.drawImage(segmentationInputCanvas, 0, 0, maskWidth, maskHeight);
+        }
+        const keyFramePixels = physicalBackdropColor === "auto"
+          ? null
+          : keyFrameContext.getImageData(0, 0, maskWidth, maskHeight).data;
+        const smooth = (value, low, high) => {
+          const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
+          return t * t * (3 - 2 * t);
+        };
         const maskImage = new ImageData(maskWidth, maskHeight);
         for (let index = 0; index < smoothedConfidence.length; index += 1) {
           const pixel = index * 4;
           maskImage.data[pixel] = 255;
           maskImage.data[pixel + 1] = 255;
           maskImage.data[pixel + 2] = 255;
-          const confidence = Math.max(0, Math.min(1, (smoothedConfidence[index] - 0.28) / 0.5));
-          const featheredConfidence = confidence * confidence * (3 - 2 * confidence);
+          const rawConfidence = smoothedConfidence[index];
+          const confidence = Math.max(0, Math.min(1, (rawConfidence - 0.28) / 0.5));
+          let keyedBackground = 0;
+          if (keyFramePixels) {
+            const red = keyFramePixels[pixel];
+            const green = keyFramePixels[pixel + 1];
+            const blue = keyFramePixels[pixel + 2];
+            if (physicalBackdropColor === "white") {
+              const minChannel = Math.min(red, green, blue);
+              const spread = Math.max(red, green, blue) - minChannel;
+              keyedBackground = smooth(minChannel, 145, 220) * (1 - smooth(spread, 28, 72));
+            } else if (physicalBackdropColor === "green") {
+              keyedBackground = smooth(Math.min(green - red, green - blue), 18, 74) * smooth(green, 65, 130);
+            } else if (physicalBackdropColor === "blue") {
+              keyedBackground = smooth(Math.min(blue - red, blue - green), 16, 70) * smooth(blue, 65, 130);
+            }
+            // L’IA protège les zones qu’elle reconnaît nettement comme faisant partie de la personne.
+            const personProtection = smooth(rawConfidence, 0.42, 0.88);
+            keyedBackground *= 1 - personProtection * 0.94;
+          }
+          const featheredConfidence = confidence * confidence * (3 - 2 * confidence) * (1 - keyedBackground);
           maskImage.data[pixel + 3] = Math.round(featheredConfidence * 255);
         }
         maskSourceContext.putImageData(maskImage, 0, 0);
@@ -651,7 +687,7 @@ export default function PhotoboothPage({ params }) {
 
     animationFrame = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(animationFrame);
-  }, [selectedVirtualBackground]);
+  }, [selectedVirtualBackground, physicalBackdropColor]);
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
@@ -1203,6 +1239,28 @@ export default function PhotoboothPage({ params }) {
                       style={{ background: background.style }}
                     >
                       {background.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mb-2 mt-4 text-xs font-black uppercase tracking-widest text-[#D080A0]">Couleur du fond physique</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: "auto", label: "Auto (IA)" },
+                    { id: "white", label: "Blanc" },
+                    { id: "green", label: "Vert" },
+                    { id: "blue", label: "Bleu" },
+                  ].map((color) => (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => setPhysicalBackdropColor(color.id)}
+                      className={`rounded-xl border px-3 py-2 text-xs font-bold transition-all active:scale-95 ${
+                        physicalBackdropColor === color.id
+                          ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]"
+                          : "border-white/20 hover:border-[#D080A0]"
+                      }`}
+                    >
+                      {color.label}
                     </button>
                   ))}
                 </div>
