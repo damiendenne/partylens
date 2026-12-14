@@ -77,6 +77,9 @@ service cloud.firestore {
           && request.resource.data.get('demoExpiresAt', null) is timestamp
           && request.resource.data.demoExpiresAt > request.time
           && request.resource.data.demoExpiresAt <= request.time + duration.value(7, 'd')
+          && request.resource.data.get('eventDate', null) is timestamp
+          && request.resource.data.eventDate + duration.value(1, 'd') > request.time
+          && request.resource.data.eventDate <= request.time + duration.value(7, 'd')
           && request.resource.data.get('guestOptions', {}).get('gallery', false) == false
           && request.resource.data.get('guestOptions', {}).get('guestbook', false) == false
           && request.resource.data.get('guestOptions', {}).get('mediaUpload', false) == false

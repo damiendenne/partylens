@@ -44,6 +44,8 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
+const toLocalDateInput = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 function AdminContent() {
   const router = useRouter();
   const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
@@ -53,7 +55,7 @@ function AdminContent() {
   const [userData, setUserData] = useState(null);
   const [myEvents, setMyEvents] = useState([]);
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState({ eventName: "", includeUsb: false });
+  const [formData, setFormData] = useState({ eventName: "", eventDate: "", includeUsb: false });
   const [loading, setLoading] = useState(true);
   const [activeEventId, setActiveEventId] = useState("");
   const [activeEventData, setActiveEventData] = useState(null);
@@ -196,6 +198,7 @@ function AdminContent() {
 
   const buildEventPayload = () => {
     const djCode = "DJ-" + Math.floor(100 + Math.random() * 900);
+    const trialDate = formData.eventDate ? new Date(`${formData.eventDate}T00:00:00`) : null;
 
     return {
       userId: user.uid,
@@ -204,6 +207,7 @@ function AdminContent() {
       plan: userData?.plan || 'BRONZE',
       createdAt: serverTimestamp(),
       ...(userData?.plan === 'DEMO' ? { demoExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) } : {}),
+      ...(userData?.plan === 'DEMO' && trialDate ? { eventDate: trialDate } : {}),
       ...(userData?.plan === 'DEMO' ? { demoPhotoCount: 0 } : {}),
       status: "active",
       frameUrl: "",
@@ -241,7 +245,7 @@ function AdminContent() {
     }
 
     setActiveEventId("");
-    setFormData({ eventName: "", includeUsb: false });
+    setFormData({ eventName: "", eventDate: "", includeUsb: false });
     setShippingData({ name: "", address: "", zip: "", city: "", phone: "" });
 
     if (userData?.role === 'organisateur' && userData?.isStandalone === false) {
@@ -254,6 +258,17 @@ function AdminContent() {
 
   const handleCheckBeforeCreate = () => {
     if (!formData.eventName) return;
+    if (userData?.plan === 'DEMO') {
+      const selectedDate = formData.eventDate ? new Date(`${formData.eventDate}T00:00:00`) : null;
+      const now = new Date();
+      const latestDate = new Date(now);
+      latestDate.setDate(latestDate.getDate() + 7);
+      latestDate.setHours(23, 59, 59, 999);
+      if (!selectedDate || selectedDate < new Date(now.getFullYear(), now.getMonth(), now.getDate()) || selectedDate > latestDate) {
+        alert("Pour l’essai gratuit, choisis une date comprise entre aujourd’hui et les 7 prochains jours.");
+        return;
+      }
+    }
 
     if (formData.includeUsb) {
       setStep(5);
@@ -677,6 +692,19 @@ function AdminContent() {
               value={formData.eventName}
               onChange={(e) => setFormData({ ...formData, eventName: e.target.value })}
             />
+            {userData?.plan === 'DEMO' && <div className="mt-6 text-left">
+              <label htmlFor="trial-event-date" className={`mb-2 block text-xs font-black uppercase tracking-wider ${darkMode ? 'text-white/80' : 'text-slate-700'}`}>Date de la soirée (dans les 7 prochains jours)</label>
+              <input
+                id="trial-event-date"
+                type="date"
+                required
+                min={toLocalDateInput(new Date())}
+                max={(() => { const date = new Date(); date.setDate(date.getDate() + 7); return toLocalDateInput(date); })()}
+                value={formData.eventDate}
+                onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                className={`w-full rounded-2xl border p-5 font-bold outline-none ${inputBg}`}
+              />
+            </div>}
             <div
               onClick={() => setFormData({ ...formData, includeUsb: !formData.includeUsb })}
               className={`mt-6 w-full p-6 rounded-[30px] border transition-all cursor-pointer flex items-center justify-between ${
