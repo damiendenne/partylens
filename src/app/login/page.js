@@ -1,7 +1,7 @@
 "use client";
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useRef } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence, GoogleAuthProvider, signInWithPopup, getMultiFactorResolver, PhoneAuthProvider, PhoneMultiFactorGenerator, RecaptchaVerifier } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, Edit3, Sun, Moon } from 'lucide-react';
@@ -18,6 +18,12 @@ function LoginContent({ darkMode }) {
   const [isRegister, setIsRegister] = useState(false); 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [mfaResolver, setMfaResolver] = useState(null);
+  const [mfaVerificationId, setMfaVerificationId] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaStatus, setMfaStatus] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const recaptchaRef = useRef(null);
   const [role, setRole] = useState('organisateur');
 
   // Formulaire base
@@ -34,6 +40,48 @@ function LoginContent({ darkMode }) {
   const [zip, setZip] = useState('');
   const [city, setCity] = useState('');
   const [suggestions, setSuggestions] = useState([]);
+
+  const finishSignIn = async (signedInUser) => {
+    const userDoc = await getDoc(doc(db, 'users', signedInUser.uid));
+    if (!userDoc.exists()) {
+      if (signedInUser.providerData.some((provider) => provider.providerId === 'google.com')) {
+        const next = new URLSearchParams({ completeProfile: 'google' });
+        if (redirectAfterAuth) next.set('redirect', redirectAfterAuth);
+        window.location.href = `/register?${next.toString()}`;
+      } else {
+        alert('Le profil de ce compte est introuvable. Contacte PartyLens pour le rétablir.');
+      }
+      return;
+    }
+    const data = userDoc.data();
+    if (redirectAfterAuth) window.location.href = redirectAfterAuth;
+    else if (data.role === 'dj' || signedInUser.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) window.location.href = '/admin';
+    else if (data.isStandalone && !data.plan) window.location.href = '/admin/plan-selection';
+    else window.location.href = '/admin';
+  };
+
+  const beginMfaChallenge = async (error) => {
+    if (error?.code !== 'auth/multi-factor-auth-required') throw error;
+    const resolver = getMultiFactorResolver(auth, error);
+    setMfaResolver(resolver);
+    const phoneHint = resolver.hints.find((hint) => hint.factorId === PhoneMultiFactorGenerator.FACTOR_ID);
+    if (!phoneHint) throw new Error('Aucun facteur SMS compatible n’est configuré pour ce compte.');
+    try {
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = new RecaptchaVerifier(auth, 'login-mfa-recaptcha', { size: 'invisible' });
+      const verificationId = await new PhoneAuthProvider(auth).verifyPhoneNumber(
+        { multiFactorHint: phoneHint, session: resolver.session },
+        recaptchaRef.current
+      );
+      setMfaStatus(`Code envoyé au ${phoneHint.phoneNumber}.`);
+      setMfaVerificationId(verificationId);
+    } catch (sendError) {
+      setMfaResolver(null);
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+      throw sendError;
+    }
+  };
 
   useEffect(() => {
     if (isRegister && !isManualAddress && addressSearch.length > 5 && street === '') {
@@ -117,26 +165,13 @@ function LoginContent({ darkMode }) {
         }
       } else {
         const res = await signInWithEmailAndPassword(auth, email, password);
-        const userDoc = await getDoc(doc(db, "users", res.user.uid));
-        
-        if (userDoc.exists()) {
-          const data = userDoc.data();
-          if (redirectAfterAuth) {
-            window.location.href = redirectAfterAuth;
-          } else if (data.role === 'dj') {
-            window.location.href = '/admin';
-          } else {
-            if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-              window.location.href = '/admin';
-            } else if (data.isStandalone && !data.plan) {
-              window.location.href = '/admin/plan-selection';
-            } else {
-              window.location.href = '/admin';
-            }
-          }
-        }
+        await finishSignIn(res.user);
       }
-    } catch (err) { alert(err.message); } finally { setLoading(false); }
+    } catch (err) {
+      if (err.code === 'auth/multi-factor-auth-required') {
+        try { await beginMfaChallenge(err); } catch (challengeError) { alert(challengeError.message || 'Impossible d’envoyer le code SMS.'); }
+      } else alert(err.message);
+    } finally { setLoading(false); }
   };
 
   const handleGoogleAuth = async () => {
@@ -144,28 +179,29 @@ function LoginContent({ darkMode }) {
     try {
       await setPersistence(auth, browserLocalPersistence);
       const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-      const userDoc = await getDoc(doc(db, "users", credential.user.uid));
-      if (!userDoc.exists()) {
-        const next = new URLSearchParams({ completeProfile: "google" });
-        if (redirectAfterAuth) next.set("redirect", redirectAfterAuth);
-        window.location.href = `/register?${next.toString()}`;
-        return;
-      }
-
-      const data = userDoc.data();
-      if (redirectAfterAuth) {
-        window.location.href = redirectAfterAuth;
-      } else if (data.role === "dj" || credential.user.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-        window.location.href = "/admin";
-      } else if (data.isStandalone && !data.plan) {
-        window.location.href = "/admin/plan-selection";
-      } else {
-        window.location.href = "/admin";
-      }
+      await finishSignIn(credential.user);
     } catch (error) {
-      if (error.code !== "auth/popup-closed-by-user") alert(error.message || "La connexion Google a échoué.");
+      if (error.code === 'auth/multi-factor-auth-required') {
+        try { await beginMfaChallenge(error); } catch (challengeError) { alert(challengeError.message || 'Impossible d’envoyer le code SMS.'); }
+      } else if (error.code !== "auth/popup-closed-by-user") alert(error.message || "La connexion Google a échoué.");
       setGoogleLoading(false);
     }
+  };
+
+  const handleMfaSignIn = async (event) => {
+    event.preventDefault();
+    if (!mfaResolver || !mfaVerificationId || !/^\d{6}$/.test(mfaCode)) return;
+    setMfaBusy(true);
+    try {
+      const credential = PhoneAuthProvider.credential(mfaVerificationId, mfaCode);
+      const assertion = PhoneMultiFactorGenerator.assertion(credential);
+      const result = await mfaResolver.resolveSignIn(assertion);
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+      await finishSignIn(result.user);
+    } catch (error) {
+      setMfaStatus(error.message || 'Code incorrect ou expiré.');
+    } finally { setMfaBusy(false); }
   };
 
   return (
@@ -185,6 +221,19 @@ function LoginContent({ darkMode }) {
           </p>
         )}
       </div>
+
+      <div id="login-mfa-recaptcha" />
+      {mfaResolver && (
+        <form onSubmit={handleMfaSignIn} className="mb-6 space-y-4 rounded-2xl border border-[#D080A0]/40 bg-black/20 p-5">
+          <div>
+            <h2 className="font-bold">Vérification en deux étapes</h2>
+            <p className="mt-1 text-sm opacity-80">{mfaStatus || 'Saisis le code reçu par SMS pour terminer la connexion.'}</p>
+          </div>
+          <input autoComplete="one-time-code" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="CODE SMS À 6 CHIFFRES" className={`w-full rounded-xl border px-4 py-3 ${darkMode ? 'border-white/10 bg-white/5 text-white' : 'border-slate-300 bg-white text-slate-900'}`} />
+          <button type="submit" disabled={mfaBusy || mfaCode.length !== 6} className="w-full rounded-xl bg-[#D080A0] px-4 py-3 font-bold text-white disabled:opacity-50">{mfaBusy ? <Loader2 className="mx-auto animate-spin" size={18} /> : 'Valider le code'}</button>
+          <button type="button" onClick={() => { setMfaResolver(null); setMfaVerificationId(''); setMfaCode(''); setMfaStatus(''); recaptchaRef.current?.clear(); recaptchaRef.current = null; }} className="w-full text-sm underline opacity-80">Annuler et revenir à la connexion</button>
+        </form>
+      )}
 
       {isRegister && (
         <div className="flex justify-center gap-4 mb-6">
