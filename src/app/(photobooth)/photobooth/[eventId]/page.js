@@ -247,7 +247,9 @@ export default function PhotoboothPage({ params }) {
 
   const videoRef = useRef(null);
   const virtualCanvasRef = useRef(null);
-  const segmenterRef = useRef(null);
+  const segmenterWorkerRef = useRef(null);
+  const latestMaskRef = useRef(null);
+  const inferencePendingRef = useRef(false);
 
   const [darkMode, setDarkMode] = useState(true);
   const [step, setStep] = useState("live");
@@ -432,8 +434,8 @@ export default function PhotoboothPage({ params }) {
   }, []);
 
   useEffect(() => () => {
-    segmenterRef.current?.close();
-    segmenterRef.current = null;
+    segmenterWorkerRef.current?.terminate();
+    segmenterWorkerRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -441,19 +443,27 @@ export default function PhotoboothPage({ params }) {
 
     let animationFrame = 0;
     let lastInferenceAt = 0;
-    let lastVideoTime = -1;
-    let lastMaskImage = null;
+    let lastRenderAt = 0;
     let lastMaskSize = "";
     let smoothedConfidence = null;
+    let processedMask = null;
+    let previousThumbnail = null;
+    let lastBackgroundKey = "";
     const video = videoRef.current;
     const output = virtualCanvasRef.current;
     const personCanvas = document.createElement("canvas");
     const alphaCanvas = document.createElement("canvas");
     const maskSourceCanvas = document.createElement("canvas");
+    const backdropCanvas = document.createElement("canvas");
+    const motionCanvas = document.createElement("canvas");
+    motionCanvas.width = 32;
+    motionCanvas.height = 18;
     const personContext = personCanvas.getContext("2d");
     const outputContext = output.getContext("2d");
     const alphaContext = alphaCanvas.getContext("2d");
     const maskSourceContext = maskSourceCanvas.getContext("2d");
+    const backdropContext = backdropCanvas.getContext("2d");
+    const motionContext = motionCanvas.getContext("2d", { willReadFrequently: true });
 
     const drawBackground = (context, width, height, background) => {
       const themes = {
@@ -492,74 +502,113 @@ export default function PhotoboothPage({ params }) {
     };
 
     const renderFrame = (now) => {
-      if (!segmenterRef.current || video.readyState < 2 || !video.videoWidth || !outputContext) {
+      if (video.readyState < 2 || !video.videoWidth || !outputContext) {
         animationFrame = requestAnimationFrame(renderFrame);
         return;
       }
 
-      if (video.currentTime !== lastVideoTime && now - lastInferenceAt >= 60) {
-        lastVideoTime = video.currentTime;
+      if (!inferencePendingRef.current && segmenterWorkerRef.current && now - lastInferenceAt >= 100) {
         lastInferenceAt = now;
-        try {
-          const result = segmenterRef.current.segmentForVideo(video, now);
-          const mask = result.confidenceMasks?.[0];
-          if (mask && mask.width && mask.height) {
-            const key = `${mask.width}x${mask.height}`;
-            if (key !== lastMaskSize) {
-              maskSourceCanvas.width = mask.width;
-              maskSourceCanvas.height = mask.height;
-              alphaCanvas.width = mask.width;
-              alphaCanvas.height = mask.height;
-              smoothedConfidence = null;
-              lastMaskSize = key;
-            }
-            const values = mask.getAsFloat32Array();
-            if (!smoothedConfidence || smoothedConfidence.length !== values.length) {
-              smoothedConfidence = new Float32Array(values.length);
-              smoothedConfidence.set(values);
-            } else {
-              // Les petites variations du modèle d'une image à l'autre font
-              // trembler le contour. On stabilise les pixels sans figer le sujet.
-              for (let index = 0; index < values.length; index += 1) {
-                smoothedConfidence[index] = smoothedConfidence[index] * 0.4 + values[index] * 0.6;
-              }
-            }
-            lastMaskImage = new ImageData(mask.width, mask.height);
-            for (let index = 0; index < smoothedConfidence.length; index += 1) {
-              const pixel = index * 4;
-              lastMaskImage.data[pixel] = 255;
-              lastMaskImage.data[pixel + 1] = 255;
-              lastMaskImage.data[pixel + 2] = 255;
-              const confidence = Math.max(0, Math.min(1, (smoothedConfidence[index] - 0.3) / 0.48));
-              const featheredConfidence = confidence * confidence * (3 - 2 * confidence);
-              lastMaskImage.data[pixel + 3] = Math.round(featheredConfidence * 255);
-            }
-            maskSourceContext.putImageData(lastMaskImage, 0, 0);
-            alphaContext.clearRect(0, 0, alphaCanvas.width, alphaCanvas.height);
-            alphaContext.save();
-            alphaContext.translate(alphaCanvas.width, 0);
-            alphaContext.scale(-1, 1);
-            alphaContext.imageSmoothingEnabled = true;
-            alphaContext.filter = "blur(0.9px)";
-            alphaContext.drawImage(maskSourceCanvas, 0, 0);
-            alphaContext.restore();
-            mask.close();
-          }
-        } catch (error) {
-          console.warn("Détourage du fond virtuel momentanément indisponible :", error);
+        motionContext.drawImage(video, 0, 0, motionCanvas.width, motionCanvas.height);
+        const pixels = motionContext.getImageData(0, 0, motionCanvas.width, motionCanvas.height).data;
+        const thumbnail = new Uint8Array(motionCanvas.width * motionCanvas.height);
+        let motionScore = 255;
+        for (let index = 0; index < thumbnail.length; index += 1) {
+          const pixel = index * 4;
+          thumbnail[index] = Math.round(pixels[pixel] * 0.299 + pixels[pixel + 1] * 0.587 + pixels[pixel + 2] * 0.114);
         }
+        if (previousThumbnail) {
+          let totalMotion = 0;
+          for (let index = 0; index < thumbnail.length; index += 1) {
+            totalMotion += Math.abs(thumbnail[index] - previousThumbnail[index]);
+          }
+          motionScore = totalMotion / thumbnail.length;
+        }
+        previousThumbnail = thumbnail;
+        inferencePendingRef.current = true;
+        createImageBitmap(video)
+          .then((bitmap) => {
+            if (!segmenterWorkerRef.current) {
+              bitmap.close();
+              inferencePendingRef.current = false;
+              return;
+            }
+            segmenterWorkerRef.current.postMessage({ type: "frame", bitmap, timestamp: now, motionScore }, [bitmap]);
+          })
+          .catch((error) => {
+            console.warn("Impossible de préparer l’image pour le détourage :", error);
+            inferencePendingRef.current = false;
+          });
       }
 
-      const width = video.videoWidth;
-      const height = video.videoHeight;
+      const sourceWidth = video.videoWidth;
+      const scale = Math.min(1, 1280 / sourceWidth);
+      const width = Math.round(sourceWidth * scale);
+      const height = Math.round(video.videoHeight * scale);
       if (output.width !== width || output.height !== height) {
         output.width = width;
         output.height = height;
         personCanvas.width = width;
         personCanvas.height = height;
+        lastBackgroundKey = "";
       }
-      if (lastMaskImage) {
-        drawBackground(outputContext, width, height, selectedVirtualBackground);
+      const backgroundKey = `${selectedVirtualBackground}:${width}x${height}`;
+      if (backgroundKey !== lastBackgroundKey) {
+        backdropCanvas.width = width;
+        backdropCanvas.height = height;
+        drawBackground(backdropContext, width, height, selectedVirtualBackground);
+        lastBackgroundKey = backgroundKey;
+      }
+
+      const incomingMask = latestMaskRef.current;
+      if (incomingMask && incomingMask !== processedMask) {
+        processedMask = incomingMask;
+        const { values, width: maskWidth, height: maskHeight, motionScore } = incomingMask;
+        const key = `${maskWidth}x${maskHeight}`;
+        if (key !== lastMaskSize) {
+          maskSourceCanvas.width = maskWidth;
+          maskSourceCanvas.height = maskHeight;
+          alphaCanvas.width = maskWidth;
+          alphaCanvas.height = maskHeight;
+          smoothedConfidence = null;
+          lastMaskSize = key;
+        }
+        if (!smoothedConfidence || smoothedConfidence.length !== values.length) {
+          smoothedConfidence = new Float32Array(values);
+        } else {
+          // On filtre fortement les petites variations quand la personne est immobile,
+          // et on suit plus vite le masque quand l’image montre un mouvement réel.
+          const previousWeight = motionScore > 5 ? 0.28 : 0.78;
+          for (let index = 0; index < values.length; index += 1) {
+            smoothedConfidence[index] = smoothedConfidence[index] * previousWeight + values[index] * (1 - previousWeight);
+          }
+        }
+        const maskImage = new ImageData(maskWidth, maskHeight);
+        for (let index = 0; index < smoothedConfidence.length; index += 1) {
+          const pixel = index * 4;
+          maskImage.data[pixel] = 255;
+          maskImage.data[pixel + 1] = 255;
+          maskImage.data[pixel + 2] = 255;
+          const confidence = Math.max(0, Math.min(1, (smoothedConfidence[index] - 0.28) / 0.5));
+          const featheredConfidence = confidence * confidence * (3 - 2 * confidence);
+          maskImage.data[pixel + 3] = Math.round(featheredConfidence * 255);
+        }
+        maskSourceContext.putImageData(maskImage, 0, 0);
+        alphaContext.clearRect(0, 0, alphaCanvas.width, alphaCanvas.height);
+        alphaContext.save();
+        alphaContext.translate(alphaCanvas.width, 0);
+        alphaContext.scale(-1, 1);
+        alphaContext.imageSmoothingEnabled = true;
+        alphaContext.filter = "blur(1px)";
+        alphaContext.drawImage(maskSourceCanvas, 0, 0);
+        alphaContext.restore();
+        setIsVirtualFrameReady(true);
+      }
+
+      if (processedMask && now - lastRenderAt >= 66) {
+        lastRenderAt = now;
+        outputContext.clearRect(0, 0, width, height);
+        outputContext.drawImage(backdropCanvas, 0, 0);
         personContext.save();
         personContext.clearRect(0, 0, width, height);
         personContext.translate(width, 0);
@@ -570,7 +619,6 @@ export default function PhotoboothPage({ params }) {
         personContext.drawImage(alphaCanvas, 0, 0, width, height);
         personContext.globalCompositeOperation = "source-over";
         outputContext.drawImage(personCanvas, 0, 0);
-        setIsVirtualFrameReady(true);
       }
       animationFrame = requestAnimationFrame(renderFrame);
     };
@@ -649,14 +697,20 @@ export default function PhotoboothPage({ params }) {
 
   const chooseVirtualBackground = async (background) => {
     setVirtualBackgroundError("");
+    if (background && background === selectedVirtualBackground) {
+      setShowBackgroundSelector(false);
+      return;
+    }
     if (!background) {
       setShowBackgroundSelector(false);
       setIsVirtualFrameReady(false);
+      latestMaskRef.current = null;
       setSelectedVirtualBackground(null);
       return;
     }
     setIsVirtualFrameReady(false);
-    if (segmenterRef.current) {
+    latestMaskRef.current = null;
+    if (segmenterWorkerRef.current) {
       setShowBackgroundSelector(false);
       setSelectedVirtualBackground(background);
       return;
@@ -664,23 +718,39 @@ export default function PhotoboothPage({ params }) {
 
     setIsLoadingSegmenter(true);
     try {
-      const { FilesetResolver, ImageSegmenter } = await import("@mediapipe/tasks-vision");
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm"
-      );
-      segmenterRef.current = await ImageSegmenter.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
-        },
-        runningMode: "VIDEO",
-        outputCategoryMask: false,
-        outputConfidenceMasks: true,
+      const worker = new Worker(new URL("./virtual-background.worker.js", import.meta.url), { type: "module" });
+      segmenterWorkerRef.current = worker;
+      await new Promise((resolve, reject) => {
+        worker.onmessage = ({ data }) => {
+          if (data.type === "ready") {
+            resolve();
+          } else if (data.type === "mask") {
+            latestMaskRef.current = {
+              width: data.width,
+              height: data.height,
+              motionScore: data.motionScore,
+              values: new Float32Array(data.values),
+            };
+            inferencePendingRef.current = false;
+          } else if (data.type === "error") {
+            inferencePendingRef.current = false;
+            reject(new Error(data.message));
+          }
+        };
+        worker.onerror = (error) => reject(error);
+        worker.postMessage({ type: "init" });
       });
       setShowBackgroundSelector(false);
       setSelectedVirtualBackground(background);
     } catch (error) {
       console.error("Impossible d'activer le fond virtuel :", error);
       setVirtualBackgroundError("Le fond virtuel n’a pas pu se charger. Vérifie la connexion puis réessaie.");
+      segmenterWorkerRef.current?.terminate();
+      segmenterWorkerRef.current = null;
+      latestMaskRef.current = null;
+      inferencePendingRef.current = false;
+      setSelectedVirtualBackground(null);
+      setIsVirtualFrameReady(false);
     } finally {
       setIsLoadingSegmenter(false);
     }
@@ -886,12 +956,12 @@ export default function PhotoboothPage({ params }) {
         autoPlay
         playsInline
         muted
-        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${selectedVirtualBackground || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
       <canvas
         ref={virtualCanvasRef}
         aria-label="Aperçu de la caméra avec fond virtuel"
-        className={`absolute inset-0 w-full h-full object-cover z-0 ${!selectedVirtualBackground || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover z-0 ${!selectedVirtualBackground || !isVirtualFrameReady || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
       />
 
       {/* OVERLAY MODE CLAIR POUR LISIBILITÉ DU FLUX VIDÉO SI NÉCESSAIRE */}
@@ -1098,7 +1168,8 @@ export default function PhotoboothPage({ params }) {
                       key={background.id || "none"}
                       type="button"
                       onClick={() => chooseVirtualBackground(background.id)}
-                      className={`min-h-16 rounded-2xl border px-3 py-3 text-left text-xs font-bold transition-all active:scale-95 ${
+                      disabled={isLoadingSegmenter}
+                      className={`min-h-16 rounded-2xl border px-3 py-3 text-left text-xs font-bold transition-all active:scale-95 disabled:opacity-50 ${
                         selectedVirtualBackground === background.id
                           ? "border-[#D080A0] ring-2 ring-[#D080A0]/60"
                           : "border-white/25 hover:border-[#D080A0]"
