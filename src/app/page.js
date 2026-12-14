@@ -5,6 +5,7 @@ import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { GoogleReviewsSection } from '@/components/GoogleReviewsSection';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, Mic, QrCode, Download, Smartphone, Disc, Image as ImageIcon, UserPlus, Sliders } from 'lucide-react';
 
 export default function HomePage() {
@@ -387,6 +388,10 @@ export default function HomePage() {
             <h3 className={`text-sm font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>Diaporama Live</h3>
             <p className={`text-xs leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Projection en temps réel des photos de la soirée sur grand écran.</p>
           </div>
+        </div>
+
+        <div className="mb-20 w-full">
+          <GoogleReviewsSection darkMode={darkMode} compact />
         </div>
 
         {/* SECTION TARIFS */}

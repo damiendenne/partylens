@@ -7,6 +7,7 @@ import { ensureGuestSession } from '@/lib/guestAuth';
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, limit } from 'firebase/firestore';
 import { ArrowLeft, Star, Send, CheckCircle, MessageSquare, User, Loader2, Sun, Moon } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import { GoogleReviewsSection } from '@/components/GoogleReviewsSection';
 
 export default function AvisPage() {
   const [darkMode, setDarkMode] = useThemeMode();
@@ -104,46 +105,9 @@ export default function AvisPage() {
           Votre avis nous intéresse
         </h1>
 
-        <section className={`mb-8 w-full rounded-3xl border p-6 md:p-8 shadow-lg ${
-          darkMode ? 'border-white/10 bg-[#170c2c]/85 text-white' : 'border-slate-300 bg-white text-slate-900'
-        }`} aria-labelledby="google-reviews-title">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm" aria-hidden="true">
-                <svg viewBox="0 0 48 48" className="h-6 w-6">
-                  <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z" />
-                  <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3C9.2 39.5 16 44 24 44z" />
-                  <path fill="#FBBC05" d="M12.6 27.5a12.1 12.1 0 0 1 0-7.7v-5.3H5.8a20 20 0 0 0 0 18.3z" />
-                  <path fill="#EA4335" d="M24 11.4c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.3 29.5 3.4 24 3.4 16 3.4 9.2 7.9 5.8 14.5l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z" />
-                </svg>
-              </span>
-              <div>
-                <h2 id="google-reviews-title" className="text-lg font-black">Nos avis Google</h2>
-                <p className={`mt-1 max-w-xl text-sm leading-6 ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                  Consultez les avis publiés sur la fiche Google de PartyLens, ou partagez votre expérience sur Google.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-3 sm:shrink-0">
-              <a
-                href="https://g.page/r/Cb87GtRdn0tqEBM"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-xl border border-[#D080A0] px-5 py-3 text-xs font-black text-[#A04070] transition hover:bg-[#D080A0]/10"
-              >
-                Voir les avis Google
-              </a>
-              <a
-                href="https://g.page/r/Cb87GtRdn0tqEBM/review"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-xl bg-[#D080A0] px-5 py-3 text-xs font-black text-white transition hover:brightness-105"
-              >
-                Laisser un avis
-              </a>
-            </div>
-          </div>
-        </section>
+        <div className="mb-8 w-full">
+          <GoogleReviewsSection darkMode={darkMode} />
+        </div>
 
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           
