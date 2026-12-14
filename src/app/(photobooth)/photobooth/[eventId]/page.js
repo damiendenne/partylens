@@ -10,6 +10,18 @@ import { moderateImage } from "@/lib/moderateImage";
 
 const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
 const PHOTO_QUEUE_STORE = "photos";
+const PHOTO_BACKDROP_ASSETS = {
+  "birthday-rose": { src: "/photobooth-backgrounds/anniversaire-plum.jpg", title: "JOYEUX ANNIVERSAIRE" },
+  "birthday-pastel": { src: "/photobooth-backgrounds/anniversaire-pastel.jpg", title: "JOYEUX ANNIVERSAIRE" },
+  "new-year-paris": { src: "/photobooth-backgrounds/nouvel-an-paris.jpg", title: "BONNE ANNÉE" },
+  "new-year-silver": { src: "/photobooth-backgrounds/new-year-silver-champagne.jpg" },
+  "new-year-disco": { src: "/photobooth-backgrounds/new-year-disco-2027.webp" },
+  "new-year-clock": { src: "/photobooth-backgrounds/new-year-countdown-clock.webp" },
+  "new-year-aqua": { src: "/photobooth-backgrounds/new-year-aqua-2027.webp" },
+  "new-year-fireworks": { src: "/photobooth-backgrounds/new-year-fireworks-2027.jpg" },
+  "new-year-ornate": { src: "/photobooth-backgrounds/new-year-ornate-gold-frame.webp" },
+  "new-year-colorful": { src: "/photobooth-backgrounds/new-year-colorful-fireworks.webp" },
+};
 
 function openPhotoQueue() {
   return new Promise((resolve, reject) => {
@@ -450,6 +462,8 @@ export default function PhotoboothPage({ params }) {
     let processedMask = null;
     let previousThumbnail = null;
     let lastBackgroundKey = "";
+    let backgroundLoadingId = null;
+    const loadedBackdropImages = new Map();
     const video = videoRef.current;
     const output = virtualCanvasRef.current;
     const personCanvas = document.createElement("canvas");
@@ -490,6 +504,56 @@ export default function PhotoboothPage({ params }) {
     };
 
     const drawBackground = (context, width, height, background) => {
+      const eventBackdrop = PHOTO_BACKDROP_ASSETS[background];
+      if (eventBackdrop) {
+        const backdropImage = loadedBackdropImages.get(background);
+        if (backdropImage) {
+          const targetAspect = width / height;
+          const imageAspect = backdropImage.width / backdropImage.height;
+          let sx = 0;
+          let sy = 0;
+          let sw = backdropImage.width;
+          let sh = backdropImage.height;
+          if (imageAspect > targetAspect) {
+            sw = backdropImage.height * targetAspect;
+            sx = (backdropImage.width - sw) / 2;
+          } else {
+            sh = backdropImage.width / targetAspect;
+            sy = (backdropImage.height - sh) / 2;
+          }
+          context.drawImage(backdropImage, sx, sy, sw, sh, 0, 0, width, height);
+          if (eventBackdrop.title) {
+            context.save();
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            context.font = `900 ${Math.max(22, width * 0.043)}px Georgia, serif`;
+            context.lineJoin = "round";
+            context.lineWidth = Math.max(2, width * 0.003);
+            context.strokeStyle = "rgba(35, 18, 30, 0.72)";
+            context.fillStyle = background === "birthday-pastel" ? "#fff8e9" : "#ffe2a0";
+            context.shadowColor = "rgba(0,0,0,0.65)";
+            context.shadowBlur = Math.max(8, width * 0.016);
+            context.strokeText(eventBackdrop.title, width / 2, height * 0.21, width * 0.86);
+            context.fillText(eventBackdrop.title, width / 2, height * 0.21, width * 0.86);
+            context.restore();
+          }
+        } else {
+          context.fillStyle = background === "birthday-pastel" ? "#8c587d" : "#10142b";
+          context.fillRect(0, 0, width, height);
+          if (backgroundLoadingId !== background) {
+            backgroundLoadingId = background;
+            const image = new Image();
+            image.onload = () => {
+              loadedBackdropImages.set(background, image);
+              backgroundLoadingId = null;
+              lastBackgroundKey = "";
+            };
+            image.src = eventBackdrop.src;
+          }
+        }
+        return;
+      }
+
       const themes = {
         sunset: ["#241044", "#e06b8d", "#ffbd75"],
         gala: ["#071b3d", "#174b8d", "#d8a84e"],
@@ -1213,7 +1277,7 @@ export default function PhotoboothPage({ params }) {
           </div>
 
           {showBackgroundSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))]">
+            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[min(70vh,680px)] overflow-y-auto">
               <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
                 darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
               }`}>
@@ -1225,6 +1289,16 @@ export default function PhotoboothPage({ params }) {
                     { id: "sunset", label: "Rose doré", style: "linear-gradient(135deg,#241044,#e06b8d 56%,#ffbd75)" },
                     { id: "neon", label: "Néon", style: "linear-gradient(135deg,#10051f,#6e21a8 56%,#18b9bc)" },
                     { id: "garden", label: "Jardin", style: "linear-gradient(135deg,#0d382d,#4e9b71 56%,#c2d97e)" },
+                    { id: "birthday-rose", label: "Joyeux anniversaire · Rose", style: "url('/photobooth-backgrounds/anniversaire-plum.jpg') center / cover" },
+                    { id: "birthday-pastel", label: "Anniversaire pastel", style: "url('/photobooth-backgrounds/anniversaire-pastel.jpg') center / cover" },
+                    { id: "new-year-paris", label: "Bonne année · Paris", style: "url('/photobooth-backgrounds/nouvel-an-paris.jpg') center / cover" },
+                    { id: "new-year-silver", label: "Champagne argent", style: "url('/photobooth-backgrounds/new-year-silver-champagne.jpg') center / cover" },
+                    { id: "new-year-disco", label: "Disco 2027", style: "url('/photobooth-backgrounds/new-year-disco-2027.webp') center / cover" },
+                    { id: "new-year-clock", label: "Compte à rebours", style: "url('/photobooth-backgrounds/new-year-countdown-clock.webp') center / cover" },
+                    { id: "new-year-aqua", label: "Bonne année · Turquoise", style: "url('/photobooth-backgrounds/new-year-aqua-2027.webp') center / cover" },
+                    { id: "new-year-fireworks", label: "Feux d’artifice 2027", style: "url('/photobooth-backgrounds/new-year-fireworks-2027.jpg') center / cover" },
+                    { id: "new-year-ornate", label: "Cadre doré 2027", style: "url('/photobooth-backgrounds/new-year-ornate-gold-frame.webp') center / cover" },
+                    { id: "new-year-colorful", label: "Feux multicolores", style: "url('/photobooth-backgrounds/new-year-colorful-fireworks.webp') center / cover" },
                   ].map((background) => (
                     <button
                       key={background.id || "none"}
