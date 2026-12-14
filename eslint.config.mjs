@@ -5,6 +5,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   {
     rules: {
+      "no-undef": "error",
       // Legacy client components intentionally synchronize browser state in effects.
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/refs": "off",

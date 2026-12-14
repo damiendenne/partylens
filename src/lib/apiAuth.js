@@ -11,12 +11,7 @@ export async function requireUser(request) {
   }
 }
 
-export function isAdminUser(user) {
-  return Boolean(user && (user.admin === true || (
-    user.email_verified === true &&
-    ['damiendenne.nicolastual@outlook.fr', 'contact@partylens.fr'].includes(String(user.email || '').toLowerCase())
-  )));
-}
+export { isAdminUser } from './access.mjs';
 
 export function unauthorized() {
   return Response.json({ error: 'Authentification requise.' }, { status: 401 });

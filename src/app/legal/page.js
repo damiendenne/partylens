@@ -1,7 +1,7 @@
 "use client";
 
 import { useThemeMode } from "@/hooks/useThemeMode";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, FileText, Scale, ShieldCheck, Sun, Moon, LockKeyhole } from 'lucide-react';
 import { Logo } from '@/components/logo';
@@ -27,6 +27,10 @@ export default function LegalPage({ initialTab = 'cgu' }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [darkMode, setDarkMode] = useThemeMode();
+  useEffect(() => {
+    const tab = new URLSearchParams(location.search).get("tab");
+    if (documents.some(item => item.id === tab)) setActiveTab(tab);
+  }, []);
   const title = documents.find((document) => document.id === activeTab)?.label || documents[0].label;
 
   return (
@@ -37,8 +41,8 @@ export default function LegalPage({ initialTab = 'cgu' }) {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none"><div className={`absolute top-[15%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full blur-[130px] ${darkMode ? 'bg-[#D080A0]/20' : 'bg-[#D080A0]/15'}`} /></div>
 
       <div className="w-full max-w-5xl mx-auto relative z-10">
-        <header className="mb-10 flex justify-between items-center pr-24 md:pr-0">
-          <Link href="/" className={`flex items-center gap-2 text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-2xl border shadow-md no-underline ${darkMode ? 'bg-white/10 text-white border-white/20' : 'bg-white text-[#493544] border-[#dfcbd5]'}`}><ArrowLeft size={16} /> Accueil</Link>
+        <header className="mb-10 flex flex-col gap-6 md:flex-row justify-between items-center pt-6">
+          <Link href="/" className={`self-start md:self-auto flex items-center gap-2 text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-2xl border shadow-md no-underline ${darkMode ? 'bg-white/10 text-white border-white/20' : 'bg-white text-[#493544] border-[#dfcbd5]'}`}><ArrowLeft size={16} /> Accueil</Link>
           <Logo className="drop-shadow-md" classNameLogo="w-20 md:w-24" classNameText="text-2xl md:text-3xl mt-3" />
           <div className="w-20 hidden md:block" />
         </header>

@@ -1,10 +1,11 @@
 "use client";
 
+import { useEventData } from "@/components/EventBoundary";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db, storage } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
-import { collection, addDoc, serverTimestamp, doc, getDoc, getDocs, query } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, getDocs, query } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Camera, Music, Share2, ArrowLeft, CheckCircle2, BookOpen, Image as ImageIcon, QrCode, X, Sparkles, Loader2, Sun, Moon, Mic, Square } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -33,7 +34,7 @@ export default function GuestPage({ params }) {
   const [audioUrl, setAudioUrl] = useState(null);
 
   const [loading, setLoading] = useState(false);
-  const [eventData, setEventData] = useState(null);
+  const eventData = useEventData();
   const [notify, setNotify] = useState({ show: false, msg: "" });
   const [mounted, setMounted] = useState(false);
   const [currentUrl, setCurrentUrl] = useState("");
@@ -54,15 +55,6 @@ export default function GuestPage({ params }) {
       setCurrentUrl(window.location.href);
     }
 
-    const fetchEvent = async () => {
-      try {
-        const snap = await getDoc(doc(db, "events", eventId));
-        if (snap.exists()) setEventData(snap.data());
-      } catch (err) {
-        console.error("Erreur chargement événement :", err);
-      }
-    };
-    fetchEvent();
   }, [eventId]);
 
   const showNotification = (msg) => {
@@ -375,7 +367,7 @@ export default function GuestPage({ params }) {
       </div>
 
       {/* EN-TÊTE */}
-      <header className="w-full max-w-md flex justify-between items-center mb-8 z-10 pt-2 pr-24">
+      <header className="w-full max-w-md flex justify-between items-center mb-8 z-10 pt-10">
         <Link
           href="/"
           className={`p-3 rounded-2xl transition-all border shadow-md cursor-pointer active:scale-95 ${

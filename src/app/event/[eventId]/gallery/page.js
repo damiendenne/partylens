@@ -1,11 +1,12 @@
 "use client";
 
+import { useEventData } from "@/components/EventBoundary";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
-import { doc, onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
+import { onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
@@ -15,7 +16,7 @@ export default function FinalGallery({ params }) {
 
   const [darkMode, setDarkMode] = useThemeMode();
   const [photos, setPhotos] = useState([]);
-  const [eventData, setEventData] = useState(null);
+  const eventData = useEventData();
   const [passwordInput, setPasswordInput] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [error, setError] = useState(false);
@@ -44,40 +45,29 @@ export default function FinalGallery({ params }) {
   useEffect(() => {
     if (!eventId) return;
 
-    // Vérification de la session
-    const sessionAuth = sessionStorage.getItem(`auth_event_${eventId}`);
-    if (sessionAuth === 'true') {
-      setIsAuthenticated(true);
-    }
+    let allowed = !eventData.eventPassword?.trim();
+    try { allowed ||= sessionStorage.getItem(`auth_event_${eventId}`) === 'true'; } catch {}
+    setIsAuthenticated(allowed);
+    setCheckingAuth(false);
+  }, [eventId, eventData.eventPassword]);
 
-    // 1. Informations événement
-    const unsubEvent = onSnapshot(doc(db, "events", eventId), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data();
-        setEventData(data);
-
-        if (!data.eventPassword || data.eventPassword.trim() === "") {
-          setIsAuthenticated(true);
-        }
-      }
-      setCheckingAuth(false);
-    });
-
-    // 2. Flux photos en temps réel
+  const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    if (!isAuthenticated || checkingAuth) return;
     const q = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
-    const unsubPhotos = onSnapshot(q, (snap) => {
-      setPhotos(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter((photo) => photo.moderationStatus !== 'blocked'));
-    });
+    return onSnapshot(q, snap => {
+      setPhotos(snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(photo => photo.moderationStatus !== 'blocked'));
+    }, () => setLoadError(true));
+  }, [eventId, isAuthenticated, checkingAuth]);
 
-    return () => { unsubEvent(); unsubPhotos(); };
-  }, [eventId]);
+  if (loadError) return <main className="p-8" role="alert">Galerie indisponible. <button onClick={() => location.reload()}>Réessayer</button></main>;
 
   const checkPassword = (e) => {
     e.preventDefault();
     if (passwordInput === eventData?.eventPassword) {
       setIsAuthenticated(true);
       setError(false);
-      sessionStorage.setItem(`auth_event_${eventId}`, 'true');
+      try { sessionStorage.setItem(`auth_event_${eventId}`, 'true'); } catch {}
     } else {
       setError(true);
     }

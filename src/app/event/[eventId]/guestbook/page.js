@@ -1,8 +1,9 @@
 "use client";
+import { useEventData } from "@/components/EventBoundary";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, doc, getDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import HTMLFlipBook from 'react-pageflip';
 import { ArrowLeft, Loader2, Download, Mic, DownloadCloud, FileAudio, Sun, Moon } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -15,7 +16,8 @@ export default function GuestbookView({ params }) {
 
   const [darkMode, setDarkMode] = useThemeMode();
   const [messages, setMessages] = useState([]);
-  const [eventData, setEventData] = useState(null);
+  const eventData = useEventData();
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const bookRef = useRef();
@@ -25,21 +27,12 @@ export default function GuestbookView({ params }) {
   const pageHeight = 650;
 
   useEffect(() => {
-    const fetchEvent = async () => {
-      try {
-        const snap = await getDoc(doc(db, "events", eventId));
-        if (snap.exists()) setEventData(snap.data());
-      } catch (err) {
-        console.error("Erreur chargement événement :", err);
-      }
-    };
-    fetchEvent();
 
     const q = query(collection(db, "events", eventId, "guestbook"), orderBy("createdAt", "desc"));
     const unsub = onSnapshot(q, (snap) => {
       setMessages(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
       setLoading(false);
-    });
+    }, () => setLoadError(true));
 
     return () => unsub();
   }, [eventId]);
@@ -103,6 +96,7 @@ export default function GuestbookView({ params }) {
     }
   };
 
+  if (loadError) return <main className="p-8" role="alert">Livre d’or indisponible. <button onClick={() => location.reload()}>Réessayer</button></main>;
   if (loading) return (
     <div className={`min-h-screen flex flex-col items-center justify-center font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
@@ -188,21 +182,21 @@ export default function GuestbookView({ params }) {
       </header>
 
       {/* CONTENEUR DU LIVRE */}
-      <div className="relative z-10 flex items-center justify-center mt-32 mb-10 w-full max-w-6xl">
-        <div className={`p-4 md:p-6 rounded-[40px] backdrop-blur-2xl shadow-2xl border transition-colors duration-300 ${
+      <div className="relative z-10 flex items-center justify-center mt-36 mb-10 w-full max-w-[956px]">
+        <div className={`w-full min-w-0 p-2 md:p-6 rounded-[24px] backdrop-blur-2xl shadow-2xl border transition-colors duration-300 ${
           darkMode ? 'bg-white/[0.08] border-white/20' : 'bg-white/60 border-slate-300'
         }`}>
           <HTMLFlipBook
             width={pageWidth}
             height={pageHeight}
-            size="fixed"
-            minWidth={350}
+            size="stretch"
+            minWidth={200}
             maxWidth={550}
-            minHeight={500}
+            minHeight={285}
             maxHeight={750}
             className="shadow-2xl mx-auto rounded-lg overflow-hidden"
             showCover={true}
-            usePortrait={false}
+            usePortrait={true}
             maxShadowOpacity={0.6}
             mobileScrollSupport={true}
             ref={bookRef}
@@ -341,8 +335,8 @@ export default function GuestbookView({ params }) {
         .cover-inner { margin: 25px; height: calc(100% - 50px); border: 2px solid var(--gold); position: relative; border-radius: 4px; }
         .ornament { position: absolute; width: 60px; height: 60px; background: var(--gold); mask-size: contain; -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0 Q50 0 50 50 Q0 50 0 0' fill='black'/%3E%3C/svg%3E"); }
         .tl { top: 0; left: 0; } .tr { top: 0; right: 0; transform: rotate(90deg); } .bl { bottom: 0; left: 0; transform: rotate(-90deg); } .br { bottom: 0; right: 0; transform: rotate(180deg); }
-        .gold-title-main { font-family: serif; font-size: 3.2rem; background: linear-gradient(to bottom, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; font-style: italic; text-align: center; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        .gold-label { color: var(--gold); letter-spacing: 0.5em; font-weight: 900; font-size: 12px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .gold-title-main { font-family: serif; font-size: clamp(1.7rem, 7vw, 3.2rem); background: linear-gradient(to bottom, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; font-style: italic; text-align: center; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .gold-label { color: var(--gold); letter-spacing: 0.25em; font-weight: 900; font-size: 12px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
         .gold-separator { width: 80px; height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); margin: 15px auto; }
         .parchment-container { width: 100%; height: 100%; padding: 25px; display: flex; align-items: center; justify-content: center; }
         .gold-frame { width: 100%; height: 100%; border: 2px solid rgba(184, 134, 11, 0.6); background: rgba(255, 252, 245, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 20px; box-shadow: inset 0 0 25px rgba(160,64,112,0.1); border-radius: 6px; }

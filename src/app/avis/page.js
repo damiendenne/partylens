@@ -95,7 +95,7 @@ export default function AvisPage() {
                 : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}
           >
-            <ArrowLeft size={16} /> Accueil
+            <ArrowLeft size={16} /> Retour
           </Link>
         </div>
 

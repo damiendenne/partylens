@@ -1,3 +1,4 @@
+import { isActiveReservation, validDate } from "@/lib/reservations.mjs";
 import { NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
 import { signingData, version } from '../../location-photobooth/contract.mjs';
@@ -17,7 +18,7 @@ export async function POST(req) {
     // La location inclut l'accès PRO PartyLens pour le compte du locataire.
     if (body.purchaseType === 'photobooth_rental') {
       const rentalUser = await requireUser(req);
-      if (!rentalUser) return unauthorized();
+      if (!rentalUser?.email) return unauthorized();
       const required = ['date', 'name', 'email', 'phone', 'address'];
       if (required.some((key) => !String(body[key] || '').trim())) {
         return NextResponse.json({ error: 'Informations de réservation incomplètes.' }, { status: 400 });
@@ -33,8 +34,10 @@ export async function POST(req) {
       if (!contractData?.verified || contractData.email !== String(body.email).trim().toLowerCase() ||
           !(contractData.expiresAt?.toMillis() > Date.now()) || contractData.usedAt ||
           contractData.fingerprint !== createHash('sha256').update(signingData(body)).digest('hex')) return NextResponse.json({ error: 'Le contrat doit être signé et validé par code e-mail avant le paiement.' }, { status: 400 });
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(routeMinutes) || routeMinutes < 0 || routeMinutes > 90) return NextResponse.json({ error: 'Cette adresse dépasse la zone habituelle de 1 h 30.' }, { status: 400 });
-      if (!/^\d{2}:\d{2}$/.test(body.deliveryTime || '') || body.deliveryTime !== body.pickupTime) return NextResponse.json({ error: 'Les horaires de livraison et de retrait doivent être identiques.' }, { status: 400 });
+      const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+      if (!validDate(date) || date < today) return NextResponse.json({ error: "Date de location invalide." }, { status: 400 });
+      if ( !Number.isFinite(routeMinutes) || routeMinutes < 0 || routeMinutes > 90) return NextResponse.json({ error: 'Cette adresse dépasse la zone habituelle de 1 h 30.' }, { status: 400 });
+      if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(body.deliveryTime || '') || body.deliveryTime !== body.pickupTime) return NextResponse.json({ error: 'Les horaires de livraison et de retrait doivent être identiques.' }, { status: 400 });
       if (printsQuantity < 0 || printsQuantity % 100 !== 0) return NextResponse.json({ error: 'Les impressions doivent être choisies par tranches de 100.' }, { status: 400 });
       const availabilityRef = adminDb.collection('photoboothAvailability').doc(date);
       const holdRef = adminDb.collection('photoboothReservations').doc();
@@ -64,7 +67,11 @@ export async function POST(req) {
       try {
         await adminDb.runTransaction(async (transaction) => {
           const existing = await transaction.get(availabilityRef);
-          if (existing.exists && ['reserved', 'pending'].includes(existing.data()?.status)) throw new Error('Cette date vient d’être prise. Choisis une autre date.');
+          if (existing.exists && existing.data()?.status !== 'available') throw new Error('Cette date vient d’être prise. Choisis une autre date.');
+          const sameDate = await transaction.get(adminDb.collection('photoboothReservations').where('date', '==', date));
+          if (sameDate.docs.some(doc => isActiveReservation(doc.data()))) {
+            throw new Error('Cette date vient d’être prise. Choisis une autre date.');
+          }
           const proof = contractSnap.docs[0].ref;
           const currentProof = (await transaction.get(proof)).data();
           if (!currentProof || currentProof.usedAt || !(currentProof.expiresAt.toMillis() > Date.now())) {
@@ -82,7 +89,7 @@ export async function POST(req) {
     }
 
     const authUser = await requireUser(req);
-    if (!authUser) return unauthorized();
+    if (!authUser?.email) return unauthorized();
 
     if (body.purchaseType === 'product_order') {
       const cartItems = Array.isArray(body.cartItems) ? body.cartItems : [];
@@ -152,12 +159,11 @@ export async function POST(req) {
     const {
       planId,
       billingCycle,
-      usbQty,
+      usbQty = 0,
       userId,
       eventName,
       eventId,
       shippingInfo,
-      customerEmail,
       success_url: customSuccessUrl,
       cancel_url: customCancelUrl
     } = body;
@@ -169,6 +175,10 @@ export async function POST(req) {
       usb: "price_1TTRIK0kxrnMCRhvZZGwImVJ",         
     };
 
+    if (!['unique', 'pro', 'usb_only'].includes(planId) || !Number.isSafeInteger(usbQty) || usbQty < 0 ||
+        (planId === 'usb_only' && !eventId)) {
+      return NextResponse.json({ error: 'Forfait ou quantité de clés USB invalide.' }, { status: 400 });
+    }
     if (!userId || userId !== authUser.uid) {
       return NextResponse.json({ error: "Utilisateur manquant." }, { status: 400 });
     }
@@ -177,6 +187,13 @@ export async function POST(req) {
 
     // Logique d'ajout des articles dans le panier Stripe
     if (planId === 'usb_only') {
+      if (typeof eventId !== 'string' || eventId.includes('/')) {
+        return NextResponse.json({ error: "Soirée invalide." }, { status: 400 });
+      }
+      const event = (await adminDb.collection('events').doc(eventId).get()).data();
+      if (event?.userId !== authUser.uid || event.usbPaid) {
+        return NextResponse.json({ error: "Commande indisponible pour cette soirée." }, { status: 409 });
+      }
       lineItems.push({ price: STRIPE_PRICES.usb, quantity: 1 });
     } else {
       if (planId === 'unique') {
@@ -217,10 +234,11 @@ export async function POST(req) {
       success_url: finalSuccessUrl,
       cancel_url: finalCancelUrl,
       client_reference_id: userId,
-      customer_email: customerEmail || undefined,
+      customer_email: authUser.email,
       metadata: {
         purchaseType,
-        planName: planId ? planId.toUpperCase() : '',
+        planName: planId.toUpperCase(),
+        usbQty: String(usbQty),
         billingCycle: billingCycle || 'Unique',
         userId: userId,
         eventId: eventId || '',

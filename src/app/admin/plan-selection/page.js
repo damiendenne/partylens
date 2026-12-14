@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect } from "react";
 import { db, auth } from "@/lib/firebase";
@@ -34,8 +35,8 @@ export default function PlanSelection() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        if (currentUser.email?.toLowerCase() === FREE_OWNER_EMAIL) {
+      if (currentUser && !currentUser.isAnonymous) {
+        if (currentUser.emailVerified && currentUser.email?.toLowerCase() === FREE_OWNER_EMAIL) {
           router.replace('/admin');
           return;
         }
@@ -115,7 +116,7 @@ export default function PlanSelection() {
     : 'bg-[#eaeaea] border border-slate-300 text-slate-900 shadow-lg';
 
   return (
-    <main className={`relative min-h-screen w-full p-6 md:p-12 font-sans overflow-hidden flex flex-col items-center justify-center transition-colors duration-300 ${
+    <main className={`relative min-h-screen w-full p-6 pt-24 md:p-12 md:pt-24 font-sans overflow-hidden flex flex-col items-center justify-center transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white' : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       {/* Halos de lumière d'ambiance */}
@@ -229,11 +230,11 @@ export default function PlanSelection() {
                   SOUVENIR CLÉ USB (+15€)
                 </span>
                 <div className={`flex items-center gap-4 p-2 rounded-xl border ${darkMode ? 'bg-white/5 border-white/10' : 'bg-white border-slate-300'}`}>
-                  <button onClick={() => updateQty("unique", -1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
+                  <button aria-label="Retirer une clé USB au forfait unique" onClick={() => updateQty("unique", -1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
                     <Minus size={14} className={darkMode ? 'text-white/70 hover:text-white' : 'text-slate-600 hover:text-slate-900'} />
                   </button>
                   <span className="text-xs font-black">{usbQtys.unique}</span>
-                  <button onClick={() => updateQty("unique", 1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
+                  <button aria-label="Ajouter une clé USB au forfait unique" onClick={() => updateQty("unique", 1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
                     <Plus size={14} className={darkMode ? 'text-white/70 hover:text-white' : 'text-slate-600 hover:text-slate-900'} />
                   </button>
                 </div>
@@ -289,11 +290,11 @@ export default function PlanSelection() {
                   CLÉ USB SUPPLÉMENTAIRE (+15€)
                 </span>
                 <div className={`flex items-center gap-4 p-2 rounded-xl border ${darkMode ? 'bg-white/5 border-white/10' : 'bg-white border-slate-300'}`}>
-                  <button onClick={() => updateQty("pro", -1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
+                  <button aria-label="Retirer une clé USB au forfait USB" onClick={() => updateQty("pro", -1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
                     <Minus size={14} className={darkMode ? 'text-white/70 hover:text-white' : 'text-slate-600 hover:text-slate-900'} />
                   </button>
                   <span className="text-xs font-black">{usbQtys.pro}</span>
-                  <button onClick={() => updateQty("pro", 1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
+                  <button aria-label="Ajouter une clé USB au forfait USB" onClick={() => updateQty("pro", 1)} className="bg-transparent border-none cursor-pointer active:scale-95 transition-all">
                     <Plus size={14} className={darkMode ? 'text-white/70 hover:text-white' : 'text-slate-600 hover:text-slate-900'} />
                   </button>
                 </div>
@@ -314,8 +315,9 @@ export default function PlanSelection() {
       {/* MODAL DE CONFIRMATION */}
       {confirmModal.show && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-xl z-50 flex items-center justify-center p-4">
-          <div className={`p-8 sm:p-10 rounded-[45px] max-w-md w-full relative shadow-2xl animate-in fade-in zoom-in-95 duration-200 ${cardBg}`}>
+          <div className={`p-6 sm:p-10 rounded-[36px] max-h-[92dvh] overflow-y-auto max-w-md w-full relative shadow-2xl animate-in fade-in zoom-in-95 duration-200 ${cardBg}`}>
             <button
+              aria-label="Fermer la confirmation"
               onClick={() => setConfirmModal({ show: false, planId: null, planName: "", basePrice: 0, billingCycle: "" })}
               className={`absolute top-6 right-6 bg-transparent border-none cursor-pointer transition-colors ${darkMode ? 'text-white/50 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}
             >
@@ -333,6 +335,13 @@ export default function PlanSelection() {
               Vous vous apprêtez à activer le pack <span className="text-[#D080A0] font-bold">{confirmModal.planName}</span> ({confirmModal.billingCycle}).
             </p>
 
+            <p className="mb-4 text-sm">
+              {usbQtys[confirmModal.planId] > 0 && (
+                <span className="block">Option USB × {usbQtys[confirmModal.planId]} (+{15 * usbQtys[confirmModal.planId]} €)</span>
+              )}
+              <strong>Total avant réduction éventuelle · {(confirmModal.basePrice + 15 * usbQtys[confirmModal.planId]).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</strong>
+            </p>
+            <Link href="/cgv" target="_blank" rel="noopener" className="mb-3 block text-sm underline">Lire les conditions générales de vente</Link>
             <label className={`flex gap-3 items-start text-[11px] font-bold uppercase tracking-wide mb-8 select-none cursor-pointer ${darkMode ? 'text-white/70' : 'text-slate-700'}`}>
               <input
                 type="checkbox"

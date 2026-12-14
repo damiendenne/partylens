@@ -4,8 +4,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn() && (
-        request.auth.token.admin == true ||
-        (request.auth.token.email_verified == true && (
+        request.auth.token.get('admin', false) == true ||
+        (request.auth.token.get('email_verified', false) == true && (
           request.auth.token.email == 'damiendenne.nicolastual@outlook.fr' ||
           request.auth.token.email == 'contact@partylens.fr'
         ))
@@ -14,7 +14,7 @@ service cloud.firestore {
     function ownsEvent(eventId) {
       return signedIn() && (
         get(/databases/$(database)/documents/events/$(eventId)).data.userId == request.auth.uid ||
-        request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.collaborators
+        request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.get('collaborators', [])
       );
     }
     function eventExists(eventId) {
@@ -27,6 +27,12 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
       allow create: if signedIn() && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly([
+          'email', 'phone', 'address', 'role', 'isStandalone', 'linkedDjCode', 'plan', 'createdAt'
+        ])
+        && request.resource.data.role in ['dj', 'organisateur']
+        && request.resource.data.plan == ''
         && request.resource.data.email == request.auth.token.email;
       allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -39,7 +45,9 @@ service cloud.firestore {
     }
     match /events/{eventId} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.userId == request.auth.uid;
       allow update, delete: if ownsEvent(eventId) || isAdmin();
       match /{subcollection}/{itemId} {
         allow read: if true;

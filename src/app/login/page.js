@@ -1,21 +1,19 @@
 "use client";
+import { useAddresses } from '@/hooks/useAddresses';
+import { accountDestination, authLink } from '@/lib/authNavigation.mjs';
 import { useThemeMode } from "@/hooks/useThemeMode";
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, Edit3, Sun, Moon } from 'lucide-react';
 import { Logo } from '@/components/logo';
 
 // 1. Contenu du formulaire recevant l'état darkMode
 function LoginContent({ darkMode }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const isDemo = searchParams.get('demo') === 'true';
-  const redirectAfterAuth = searchParams.get('redirect');
-  const FREE_OWNER_EMAIL = 'damiendenne.nicolastual@outlook.fr';
-
   const [isRegister, setIsRegister] = useState(false); 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -34,27 +32,14 @@ function LoginContent({ darkMode }) {
   const [street, setStreet] = useState('');
   const [zip, setZip] = useState('');
   const [city, setCity] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
-
-  useEffect(() => {
-    if (isRegister && !isManualAddress && addressSearch.length > 5 && street === '') {
-      const timer = setTimeout(async () => {
-        try {
-          const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(addressSearch)}&limit=5`);
-          const data = await res.json();
-          setSuggestions(data.features || []);
-        } catch (e) { console.error(e); }
-      }, 300);
-      return () => clearTimeout(timer);
-    } else { setSuggestions([]); }
-  }, [addressSearch, street, isRegister, isManualAddress]);
+  const suggestions = useAddresses(addressSearch, isRegister && !isManualAddress && !street);
 
   const handleSelectAddress = (s) => {
     setStreet(s.properties.name);
     setZip(s.properties.postcode);
     setCity(s.properties.city);
     setAddressSearch(s.properties.label);
-    setSuggestions([]);
+
   };
 
   const toggleManualAddress = () => {
@@ -79,86 +64,52 @@ function LoginContent({ darkMode }) {
         const finalStreet = isManualAddress ? addressSearch : street;
         if (!finalStreet || !city || !zip) throw new Error("Veuillez renseigner une adresse complète");
 
-        const isStandalone = role === 'dj' || (role === 'organisateur' && !djCodeInput);
+        const linkedDjCode = role === 'organisateur' ? djCodeInput.trim().toUpperCase() || null : null;
+        const isStandalone = !linkedDjCode;
 
         const res = await createUserWithEmailAndPassword(auth, email, password);
         const finalPlan = "";
 
         await setDoc(doc(db, "users", res.user.uid), {
-          email, 
+          email: res.user.email,
           phone, 
           address: { street: finalStreet, zip, city }, 
           role: role, 
           isStandalone: isStandalone,
-          linkedDjCode: djCodeInput || null,
+          linkedDjCode,
           plan: finalPlan, 
           createdAt: new Date()
         });
 
         // Send the branded welcome email without blocking account creation.
         const idToken = await auth.currentUser?.getIdToken();
-        fetch('/api/send-welcome-email', {
+        fetch('/api/send-welcome-email', { keepalive: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
           body: JSON.stringify({ email, name: '' })
         }).catch(() => {});
 
-        if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-          window.location.href = '/admin';
-        } else if (isStandalone) {
-          window.location.href = `/admin/plan-selection${isDemo ? '?trial=1' : ''}`;
-        } else if (redirectAfterAuth) {
-          window.location.href = redirectAfterAuth;
-        } else {
-          window.location.href = '/admin';
-        }
+        window.location.href = accountDestination(res.user.email, { isStandalone }, searchParams);
       } else {
         const res = await signInWithEmailAndPassword(auth, email, password);
-        const userDoc = await getDoc(doc(db, "users", res.user.uid));
-        
-        if (userDoc.exists()) {
-          const data = userDoc.data();
-          if (redirectAfterAuth) {
-            window.location.href = redirectAfterAuth;
-          } else if (data.role === 'dj') {
-            window.location.href = '/admin';
-          } else {
-            if (email.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-              window.location.href = '/admin';
-            } else if (data.isStandalone && !data.plan) {
-              window.location.href = '/admin/plan-selection';
-            } else {
-              window.location.href = '/admin';
-            }
-          }
-        }
+        await finishSignIn(res.user);
       }
     } catch (err) { alert(err.message); } finally { setLoading(false); }
   };
+
+  async function finishSignIn(user) {
+    const profile = await getDoc(doc(db, "users", user.uid));
+    window.location.href = profile.exists()
+      ? accountDestination(user.email, profile.data(), searchParams)
+      : authLink('/register', searchParams, true);
+  }
 
   const handleGoogleAuth = async () => {
     setGoogleLoading(true);
     try {
       await setPersistence(auth, browserLocalPersistence);
       const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-      const userDoc = await getDoc(doc(db, "users", credential.user.uid));
-      if (!userDoc.exists()) {
-        const next = new URLSearchParams({ completeProfile: "google" });
-        if (redirectAfterAuth) next.set("redirect", redirectAfterAuth);
-        window.location.href = `/register?${next.toString()}`;
-        return;
-      }
-
-      const data = userDoc.data();
-      if (redirectAfterAuth) {
-        window.location.href = redirectAfterAuth;
-      } else if (data.role === "dj" || credential.user.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) {
-        window.location.href = "/admin";
-      } else if (data.isStandalone && !data.plan) {
-        window.location.href = "/admin/plan-selection";
-      } else {
-        window.location.href = "/admin";
-      }
+      await finishSignIn(credential.user);
     } catch (error) {
       if (error.code !== "auth/popup-closed-by-user") alert(error.message || "La connexion Google a échoué.");
       setGoogleLoading(false);
@@ -310,15 +261,13 @@ function LoginContent({ darkMode }) {
                     darkMode ? 'bg-[#170c2c] border-white/10 text-white' : 'bg-white border-slate-300 text-slate-900'
                   }`}>
                     {suggestions.map((s, i) => (
-                      <div 
-                        key={i} 
-                        onClick={() => handleSelectAddress(s)} 
+                      <button type="button" key={i} onClick={() => handleSelectAddress(s)}
                         className={`p-3 cursor-pointer text-xs font-semibold border-b transition-colors ${
                           darkMode ? 'hover:bg-white/10 border-white/5' : 'hover:bg-[#D080A0] border-slate-100'
                         }`}
                       >
                         {s.properties.label}
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}

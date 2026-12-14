@@ -1,5 +1,6 @@
 "use client";
 
+import { canManageEvent } from "@/lib/access.mjs";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
@@ -73,17 +74,22 @@ function AdminContent() {
     let unsubEvents = () => {};
 
     const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        setLoading(false);
-        router.push('/login');
+      unsubUser();
+      unsubEvents();
+      setMyEvents([]);
+      setUserData(null);
+      if (!currentUser || currentUser.isAnonymous) {
+        setUser(null);
+        router.replace('/login');
         return;
       }
 
+      setLoading(true);
       setUser(currentUser);
 
       unsubUser = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
         if (!snap.exists()) {
-          setLoading(false);
+          if (!snap.metadata?.fromCache && !snap.metadata?.hasPendingWrites) router.replace("/register?completeProfile=1");
           return;
         }
 
@@ -105,8 +111,8 @@ function AdminContent() {
 
         unsubEvents = onSnapshot(qEvents, (eSnap) => {
           const evts = eSnap.docs.map((eventDoc) => ({
-            id: eventDoc.id,
-            ...eventDoc.data()
+            ...eventDoc.data(),
+            id: eventDoc.id
           }));
 
           if (uData.linkedDjCode) {
@@ -165,7 +171,7 @@ function AdminContent() {
   };
 
   const isPlanValid = () => {
-    if (user?.email?.toLowerCase() === FREE_OWNER_EMAIL) return true;
+    if (user?.emailVerified && user.email?.toLowerCase() === FREE_OWNER_EMAIL) return true;
     if (!userData?.plan) return false;
     if (userData.plan === "DEMO") {
       if (myEvents && myEvents.length > 0) {
@@ -198,17 +204,8 @@ function AdminContent() {
       createdAt: serverTimestamp(),
       status: "active",
       frameUrl: "",
-      usbOrdered: formData.includeUsb,
-      shippingInfo: formData.includeUsb
-        ? {
-            name: shippingData.name,
-            address: shippingData.address,
-            zip: shippingData.zip,
-            city: shippingData.city,
-            phone: shippingData.phone
-          }
-        : null
-      ,guestOptions: {
+      usbOrdered: false,
+      guestOptions: {
         photobooth: true,
         gallery: true,
         guestbook: true,
@@ -225,6 +222,7 @@ function AdminContent() {
       return;
     }
 
+    setActiveEventId("");
     setFormData({ eventName: "", includeUsb: false });
     setShippingData({ name: "", address: "", zip: "", city: "", phone: "" });
 
@@ -247,18 +245,21 @@ function AdminContent() {
   };
 
   const handlePayExtraUsb = async () => {
-    if (!formData.eventName || !user) return;
+    if (!formData.eventName || !user || loading) return;
 
     setLoading(true);
 
     try {
       const eventPayload = buildEventPayload();
 
-      const docRef = await addDoc(collection(db, "events"), {
+      // Reuse the pending event if the network failed before checkout opened.
+      const docRef = activeEventId ? doc(db, "events", activeEventId) : await addDoc(collection(db, "events"), {
         ...eventPayload,
         paymentStatus: "pending",
         usbPaid: false
       });
+      setActiveEventId(docRef.id);
+      if (activeEventId) await updateDoc(docRef, { eventName: formData.eventName });
 
       const response = await fetch('/api/checkout', {
         method: 'POST',
@@ -269,7 +270,7 @@ function AdminContent() {
           userId: user.uid,
           eventId: docRef.id,
           eventName: formData.eventName,
-          shippingInfo: eventPayload.shippingInfo
+          shippingInfo: shippingData
         }),
       });
 
@@ -292,7 +293,8 @@ function AdminContent() {
 
     try {
       const eventPayload = buildEventPayload();
-      const docRef = await addDoc(collection(db, "events"), eventPayload);
+      const docRef = activeEventId ? doc(db, "events", activeEventId) : await addDoc(collection(db, "events"), eventPayload);
+      if (activeEventId) await updateDoc(docRef, { eventName: formData.eventName, paymentStatus: 'not_required' });
 
       setActiveEventId(docRef.id);
       setActiveEventData({ id: docRef.id, ...eventPayload });
@@ -341,7 +343,7 @@ function AdminContent() {
     router.push('/login');
   };
 
-  if (loading && step === 0) {
+  if (!user || (loading && step === 0)) {
     return (
       <div className={`min-h-screen flex items-center justify-center font-black italic uppercase tracking-[0.3em] ${
         darkMode ? 'bg-[#0f071e] text-white' : 'bg-[#f4f4f6] text-slate-900'
@@ -351,6 +353,8 @@ function AdminContent() {
       </div>
     );
   }
+
+  if (!userData) return <main className="p-8" role="alert">Compte indisponible. <button className="underline" onClick={() => location.reload()}>Réessayer</button></main>;
 
   const visibleEvents = myEvents.filter((event) => {
     return !(userData?.role === 'dj' && event.hiddenByDJ);
@@ -497,27 +501,30 @@ function AdminContent() {
 
             {/* Cartes en ligne horizontale */}
             <div className="flex flex-col gap-6">
-              {visibleEvents.map((event) => (
+              {visibleEvents.map((event) => {
+                const canManage = canManageEvent(event, user.uid);
+                const gallery = canManage ? `/admin/${event.id}/galerie` : `/event/${event.id}/gallery`;
+                return (
                 <div
                   key={event.id}
                   className={`p-6 md:p-8 rounded-[35px] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-all hover:border-[#D080A0] ${cardBg}`}
                 >
                   {/* Partie gauche : Nom de la soirée et badge USB */}
-                  <div className="flex flex-col gap-2 max-w-sm">
-                    {event.usbOrdered && (
+                  <div className="flex flex-col gap-2 max-w-full min-w-0 lg:w-1/4 lg:shrink-0">
+                    {event.usbOrdered && event.paymentStatus !== "pending" && (
                       <div className="flex items-center gap-2 bg-[#D080A0] text-white px-3 py-1 rounded-full border border-[#D080A0] w-fit">
                         <Package size={12} />
                         <span className="text-[8px] font-black uppercase tracking-tighter">Clé USB incluse</span>
                       </div>
                     )}
-                    <h3 className="text-2xl font-black italic uppercase tracking-tighter truncate">
+                    <h3 className="text-2xl font-black italic uppercase tracking-tighter break-words">
                       {event.eventName}
                     </h3>
                   </div>
 
                   {/* Partie droite : Tous les boutons alignés en ligne */}
                   <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                    {(userData?.role === 'dj' || userData?.isStandalone !== false) ? (
+                    {canManage ? (
                       <Link
                         href={`/admin/${event.id}/dashboard`}
                         className="px-4 py-3 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-[0_0_15px_rgba(208,128,160,0.3)] hover:from-[#D080A0] hover:to-[#D080A0] transition-all"
@@ -542,7 +549,7 @@ function AdminContent() {
                     </Link>
 
                     <Link
-                      href={`/admin/${event.id}/galerie`}
+                      href={gallery}
                       className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <ImageIcon size={12} /> GALERIE
@@ -556,12 +563,12 @@ function AdminContent() {
                     </Link>
 
                     {/* Bouton FOND DIAPO relié au catalogue de cadres avec transmission de l'eventId */}
-                    <Link
+                    {canManage && <Link
                       href={`/admin/catalogue-cadres?eventId=${event.id}`}
                       className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 border border-[#D080A0] transition-all"
                     >
                       <Palette size={12} /> FOND DIAPO
-                    </Link>
+                    </Link>}
 
                     {/* Bouton DIAPORAMA relié à la vue live / diaporama de l'événement */}
                     <Link
@@ -581,14 +588,14 @@ function AdminContent() {
 
                     {event.status === 'terminé' && userData?.role !== 'dj' && (
                       <Link
-                        href={`/admin/${event.id}/galerie`}
+                        href={gallery}
                         className="px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] no-underline flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all"
                       >
                         <Download size={12} /> TÉLÉCHARGER
                       </Link>
                     )}
 
-                    {userData?.role === 'dj' && (
+                    {canManage && userData?.role === 'dj' && (
                       <button
                         onClick={() => handleHideEvent(event.id)}
                         className="admin-dashboard-action px-4 py-3 bg-[#D080A0] hover:bg-[#D080A0] text-white rounded-xl font-black uppercase text-[9px] border border-[#D080A0] cursor-pointer flex items-center gap-1.5 transition-all"
@@ -598,9 +605,9 @@ function AdminContent() {
                     )}
                   </div>
 
-                  <div className={`admin-dashboard-options w-full rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
+                  {canManage && <div className={`admin-dashboard-options w-full lg:max-w-[42%] rounded-2xl border p-4 ${darkMode ? 'border-white/10 bg-white/[0.03]' : 'border-slate-300 bg-white/60'}`}>
                     <p className="mb-3 text-[9px] font-black uppercase tracking-widest text-[#D080A0]">Options page invités</p>
-                    <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                       {[
                         ['photobooth', 'Photobooth'],
                         ['gallery', 'Galerie'],
@@ -623,9 +630,10 @@ function AdminContent() {
                         );
                       })}
                     </div>
-                  </div>
+                  </div>}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -687,7 +695,8 @@ function AdminContent() {
               </div>
               <input type="tel" placeholder="TÉLÉPHONE" className={`w-full p-5 rounded-2xl font-bold text-xs outline-none border ${inputBg}`} value={shippingData.phone} onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })} />
             </div>
-            <button onClick={() => setStep(4)} disabled={!shippingData.name || !shippingData.address} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(208,128,160,0.4)]">Continuer vers le paiement</button>
+            <button onClick={() => setStep(1)} className="mt-4 p-3 font-bold">Retour</button>
+            <button onClick={() => setStep(4)} disabled={Object.values(shippingData).some(value => !value.trim())} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white mt-8 disabled:opacity-30 cursor-pointer shadow-[0_0_20px_rgba(208,128,160,0.4)]">Continuer vers le paiement</button>
           </div>
         )}
 
@@ -696,7 +705,7 @@ function AdminContent() {
             <AlertTriangle size={60} className="text-[#D080A0] mx-auto mb-6" />
             <h2 className="text-3xl font-black italic uppercase mb-4 text-[#D080A0]">Paiement de la clé USB</h2>
             <p className={`font-bold mb-8 ${darkMode ? 'text-gray-300' : 'text-slate-700'}`}>Cette clé USB souvenir sera facturée 15,00 €.</p>
-            <button onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(208,128,160,0.4)]">
+            <button disabled={loading} onClick={handlePayExtraUsb} className="w-full p-6 rounded-2xl bg-gradient-to-r from-[#D080A0] to-[#D080A0] font-black uppercase text-white flex items-center justify-center gap-2 tracking-widest text-xs cursor-pointer shadow-[0_0_20px_rgba(208,128,160,0.4)]">
               {loading ? <Loader2 className="animate-spin" size={18} /> : <><CreditCard size={18} /> Payer 15,00 € et Lancer</>}
             </button>
             <button onClick={() => setStep(1)} className={`w-full p-6 mt-4 font-black uppercase text-xs cursor-pointer bg-transparent border-none ${darkMode ? 'text-gray-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}>Annuler</button>

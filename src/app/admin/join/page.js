@@ -1,9 +1,10 @@
 "use client";
 
 import { useThemeMode } from "@/hooks/useThemeMode";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { canManageEvent } from "@/lib/access.mjs";
 import { db, auth } from "@/lib/firebase";
-import { collection, query, where, getDocs, updateDoc, doc, arrayUnion } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { Music, ArrowLeft, LoaderCircle, ArrowRight, Sun, Moon } from "lucide-react";
 import Link from "next/link";
@@ -24,20 +25,23 @@ export default function JoinRegie() {
     setLoading(true);
 
     try {
-      const q = query(collection(db, "events"), where("djCode", "==", code.toUpperCase()));
+      await auth.authStateReady();
+      const user = auth.currentUser;
+      if (!user || user.isAnonymous) {
+        router.replace("/login?redirect=%2Fadmin%2Fjoin");
+        return;
+      }
+      const q = query(collection(db, "events"), where("djCode", "==", code.trim().toUpperCase()));
       const snap = await getDocs(q);
 
-      if (snap.empty) {
-        alert("Code DJ invalide ou inexistant.");
+      if (snap.empty) return alert("Code DJ invalide ou inexistant.");
+      const managed = snap.docs.filter(d => canManageEvent(d.data(), user.uid));
+      if (managed.length === 1) {
+        router.push(`/admin/${managed[0].id}/dashboard`);
+      } else if (snap.docs.length === 1) {
+        router.push(`/event/${snap.docs[0].id}`);
       } else {
-        const eventId = snap.docs[0].id;
-
-        await updateDoc(doc(db, "events", eventId), {
-          collaborators: arrayUnion(auth.currentUser.uid),
-        });
-
-        alert("Connexion réussie ! La soirée est ajoutée à vos prestations.");
-        router.push("/admin");
+        alert("Plusieurs soirées correspondent à ce code. Demande à l’organisateur le lien de la soirée.");
       }
     } catch (err) {
       console.error(err);
@@ -57,7 +61,7 @@ export default function JoinRegie() {
 
       {/* Bouton retour en haut à gauche */}
       <Link
-        href="/admin"
+        href="/admin" aria-label="Retour à mon espace"
         className={`absolute top-8 left-8 p-3 rounded-full border backdrop-blur-xl transition-all cursor-pointer shadow-lg active:scale-95 flex items-center justify-center ${
           darkMode 
             ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white' 
@@ -83,21 +87,16 @@ export default function JoinRegie() {
         </button>
       </div>
 
-      {/* Carte Glassmorphism */}
-      <div className={`relative z-10 w-full max-w-md border p-8 sm:p-10 rounded-[40px] text-center backdrop-blur-2xl transition-colors duration-300 ${
-        darkMode 
-          ? 'bg-white/[0.05] border-white/10 text-white shadow-[0_25px_60px_rgba(0,0,0,0.6)]' 
-          : 'bg-white/80 border-slate-300/80 text-slate-900 shadow-xl'
-      }`}>
+      <div className="relative z-10 w-full max-w-md border p-6 sm:p-10 rounded-[40px] text-center bg-[var(--panel)] border-[var(--line)] text-[var(--ink)] shadow-xl">
         <div className="inline-flex p-4 bg-gradient-to-tr from-[#D080A0] to-[#D080A0] border border-[#D080A0] rounded-2xl mb-6 shadow-lg">
           <Music className="text-[#D080A0]" size={40} />
         </div>
 
-        <h2 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent mb-2">
-          Rejoindre une Régie
-        </h2>
-        <p className={`text-[10px] uppercase tracking-widest font-black mb-8 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
-          Entrez le code fourni par l&apos;organisateur
+        <h1 className="text-3xl font-black italic uppercase tracking-tight bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent mb-2">
+          Rejoindre une soirée
+        </h1>
+        <p className="text-sm leading-6 mb-6 text-[var(--muted)]">
+          Saisis le code DJ pour ouvrir la page invités. La régie est réservée aux organisateurs et collaborateurs autorisés.
         </p>
 
         <form onSubmit={handleJoin} className="space-y-6">
@@ -125,7 +124,7 @@ export default function JoinRegie() {
               <LoaderCircle className="animate-spin" size={20} />
             ) : (
               <>
-                Connecter la Régie
+                Ouvrir la soirée
                 <ArrowRight size={16} />
               </>
             )}

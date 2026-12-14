@@ -8,12 +8,14 @@ const OVH_SMTP_CONFIGS = [
 ];
 
 function ovhAccount(env, transport, config = OVH_SMTP_CONFIGS[0]) {
-  // The mailbox credentials are shared by IMAP and SMTP on OVH. Prefer the
-  // values used by the already-working mailbox connection; only fall back to
-  // the legacy SMTP pair when the IMAP pair is absent.
-  const user = (env.OVH_IMAP_USER || env.OVH_SMTP_USER)?.trim();
-  // Retirer les retours à la ligne du copier-coller sans modifier les espaces du mot de passe.
-  const pass = (env.OVH_IMAP_PASSWORD || env.OVH_SMTP_PASSWORD)?.replace(/[\r\n]+$/, "");
+  // Never combine the login of one mailbox with the password of another.
+  const smtpUser = env.OVH_SMTP_USER?.trim();
+  const imapUser = env.OVH_IMAP_USER?.trim();
+  const smtpPass = env.OVH_SMTP_PASSWORD?.replace(/[\r\n]+$/, "");
+  const imapPass = env.OVH_IMAP_PASSWORD?.replace(/[\r\n]+$/, "");
+  if (smtpUser && !smtpPass && smtpUser.toLowerCase() !== imapUser?.toLowerCase()) return null;
+  const user = smtpUser || imapUser;
+  const pass = smtpUser && smtpPass ? smtpPass : imapPass;
   if (!user || !pass || !/^[^\s@]+@partylens\.fr$/i.test(user)) return null;
   const client = transport({
     ...config,
@@ -54,14 +56,13 @@ export async function sendContractMail(email, code, env = process.env, transport
         }),
       });
       if (response.ok) return "brevo";
-      console.error("Contrat : Brevo a refusé l’envoi", response.status, await response.text());
+      console.error("Contrat : Brevo a refusé l’envoi", response.status);
     } catch (error) {
       console.error("Contrat : erreur Brevo", error.name, error.message);
     }
   }
   const key = env.RESEND_API_KEY?.trim();
-  if (!key) return null;
-  try {
+  if (key) try {
     const result = await new Provider(key).emails.send({
       ...message, from: "PartyLens <contact@partylens.fr>",
     });
@@ -100,7 +101,7 @@ export async function sendTransactionalMail({ to, subject, html, attachments = [
         attachments: attachments.map(file => ({ filename: file.name, content: Buffer.from(file.content, "base64"), contentType: file.contentType || "application/pdf" })),
       });
       if (result.data?.id && !result.error) {
-        console.info("Confirmation paiement Resend acceptée", { to, id: result.data.id });
+        console.info("Confirmation paiement Resend acceptée", { id: result.data.id });
         return "resend";
       }
       console.error("Confirmation paiement Resend refusée", result.error?.statusCode, result.error?.message);
@@ -116,7 +117,7 @@ export async function sendTransactionalMail({ to, subject, html, attachments = [
       body: JSON.stringify({ sender: { name: "PartyLens", email: "contact@partylens.fr" }, to: [{ email: to }], subject, htmlContent: html, replyTo: { email: "contact@partylens.fr" }, attachment: attachments.map(file => ({ name: file.name, content: file.content })) }),
     });
     if (response.ok) return "brevo";
-    console.error("Confirmation paiement Brevo", response.status, await response.text());
+    console.error("Confirmation paiement Brevo", response.status);
   }
   return null;
 }

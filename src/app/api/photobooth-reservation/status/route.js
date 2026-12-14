@@ -1,3 +1,4 @@
+import { validTransition } from "@/lib/reservations.mjs";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { Resend } from "resend";
@@ -16,7 +17,6 @@ function safe(value) {
 export async function POST(request) {
   const user = await requireUser(request);
   if (!isAdminUser(user)) return unauthorized();
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
   try {
     const { reservationId, status, paymentStatus, depositAction } = await request.json();
@@ -27,12 +27,31 @@ export async function POST(request) {
       const reservation = reservationSnap.data();
       if (!reservation.paymentIntentId) return NextResponse.json({ error: "Aucun paiement Stripe associé." }, { status: 400 });
       if (reservation.depositStatus === "refunded") return NextResponse.json({ success: true, depositStatus: "refunded" });
-      await stripe.refunds.create({ payment_intent: reservation.paymentIntentId, amount: Math.round(Number(reservation.depositAmount || 300) * 100), reason: "requested_by_customer" });
-      await reservationRef.update({ depositStatus: "refunded", depositRefundedAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      if (reservation.depositPaymentMethod !== "card" || reservation.depositStatus !== "held" ||
+          Number(reservation.depositAmount) !== 300) {
+        return NextResponse.json({ error: "Aucune caution par carte à rembourser." }, { status: 409 });
+      }
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+      const refund = await stripe.refunds.create({
+        payment_intent: reservation.paymentIntentId,
+        amount: 30000,
+        reason: "requested_by_customer"
+      }, { idempotencyKey: "deposit-" + reservationId });
+      if (refund.status !== "succeeded") {
+        return NextResponse.json({ error: "Remboursement non confirmé. Vérifie son état dans Stripe." }, { status: 409 });
+      }
+      await reservationRef.update({ depositRefundId: refund.id, depositStatus: "refunded", depositRefundedAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
       return NextResponse.json({ success: true, depositStatus: "refunded" });
     }
     if (reservationId && ["paid", "unpaid"].includes(paymentStatus)) {
-      await adminDb.collection("photoboothReservations").doc(reservationId).update({ paymentStatus, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      await adminDb.runTransaction(async tx => {
+        const ref = adminDb.collection("photoboothReservations").doc(reservationId);
+        const current = (await tx.get(ref)).data();
+        if (current?.status !== "confirmed" || current.paymentSessionId) {
+          throw new Error("Cette demande a déjà été traitée. Recharge l’agenda pour voir son état actuel.");
+        }
+        tx.update(ref, { paymentStatus, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      });
       return NextResponse.json({ success: true, paymentStatus });
     }
     if (!reservationId || !["confirmed", "cancelled"].includes(status)) {
@@ -45,7 +64,7 @@ export async function POST(request) {
       const currentReservationSnap = await transaction.get(reservationRef);
       if (!currentReservationSnap.exists) throw new Error("Demande introuvable.");
       const currentReservation = currentReservationSnap.data();
-      if (!["pending", "confirmed"].includes(currentReservation.status) && status !== "cancelled") {
+      if (!validTransition(currentReservation.status, status)) {
         throw new Error("Cette demande a déjà été traitée. Recharge l’agenda pour voir son état actuel.");
       }
       if (!currentReservation.date) throw new Error("La demande n’a pas de date valide.");
@@ -54,14 +73,14 @@ export async function POST(request) {
       reservation = currentReservation;
 
       if (status === "confirmed") {
-        if (currentAvailabilitySnap.exists && currentAvailabilitySnap.data()?.reservationId && currentAvailabilitySnap.data().reservationId !== reservationId) {
+        if (currentAvailabilitySnap.exists && currentAvailabilitySnap.data().reservationId !== reservationId) {
           throw new Error("Cette date est déjà associée à une autre réservation. Recharge l’agenda et vérifie le calendrier.");
         }
         transaction.update(reservationRef, { status, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         transaction.set(currentAvailabilityRef, {
           date: currentReservation.date,
           status: "reserved",
-          label: `Réservé — ${currentReservation.name || "Client"}`,
+          label: "Réservé",
           reservationId,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         }, { merge: true });

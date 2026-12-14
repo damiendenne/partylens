@@ -43,7 +43,7 @@ export default function ProfilPage() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
+      if (currentUser && !currentUser.isAnonymous) {
         setUser(currentUser);
         try {
           const userDoc = await getDoc(doc(db, "users", currentUser.uid));
@@ -103,6 +103,15 @@ export default function ProfilPage() {
     if (deleteConfirmText !== "SUPPRIMER") return;
     setDeleting(true);
     try {
+      const account = auth.currentUser;
+      if (!account || account.uid !== user.uid) return router.replace('/login');
+      const { authTime } = await account.getIdTokenResult();
+      if (!Number.isFinite(Date.parse(authTime)) || Date.now() - Date.parse(authTime) > 4 * 60 * 1000) {
+        alert("Reconnecte-toi puis relance la suppression. Aucune donnée n’a été supprimée.");
+        await signOut(auth);
+        router.replace('/login?redirect=/admin/profil');
+        return;
+      }
       const eventsRef = collection(db, "events");
       const q = query(eventsRef, where("userId", "==", user.uid));
       const querySnapshot = await getDocs(q);
@@ -112,7 +121,7 @@ export default function ProfilPage() {
       await Promise.all(deletePromises);
 
       await deleteDoc(doc(db, "users", user.uid));
-      await deleteUser(auth.currentUser);
+      await deleteUser(account);
 
       router.push('/login');
     } catch (error) {
@@ -145,7 +154,7 @@ export default function ProfilPage() {
   }
 
   return (
-    <main className={`min-h-screen relative overflow-hidden p-6 md:p-12 font-sans flex flex-col transition-colors duration-300 ${
+    <main className={`min-h-screen relative overflow-hidden p-6 pt-24 md:p-12 md:pt-24 font-sans flex flex-col transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-white selection:bg-[#D080A0] selection:text-white' : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
     }`}>
       {/* Halos de lumière d'ambiance */}
@@ -174,9 +183,9 @@ export default function ProfilPage() {
 
       <div className="max-w-5xl mx-auto relative z-10 w-full flex-grow">
         {/* HEADER */}
-        <header className="mb-12 flex items-center gap-6">
+        <header className="mb-12 flex flex-wrap items-center gap-3 md:gap-6">
           <button
-            onClick={() => router.push('/admin')}
+            aria-label="Retour à mon espace" onClick={() => router.push('/admin')}
             className={`p-4 rounded-2xl transition-all border backdrop-blur-xl cursor-pointer ${
               darkMode
                 ? 'bg-white/10 hover:bg-white/25 border-white/15 text-white'
@@ -188,7 +197,7 @@ export default function ProfilPage() {
           <h1 className={`text-4xl md:text-5xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             MON <span className="text-[#D080A0]">COMPTE</span>
           </h1>
-          <Link href="/admin/integrations" className={`ml-auto rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
+          <Link href="/admin/integrations" className={`w-full text-center sm:w-auto sm:ml-auto rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
             Connexions musique
           </Link>
         </header>
@@ -196,7 +205,7 @@ export default function ProfilPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* COLONNE GAUCHE (Formulaire) */}
           <div className="md:col-span-2 space-y-6">
-            <div className={`p-8 sm:p-10 rounded-[45px] transition-colors duration-300 ${cardBg}`}>
+            <div className={`p-8 sm:p-10 rounded-[45px] ${cardBg}`}>
               <h2 className={`text-xl font-black uppercase italic tracking-widest mb-8 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Informations Personnelles</h2>
               <form onSubmit={handleSave} className="space-y-5">
                 <div className="relative">
@@ -206,7 +215,7 @@ export default function ProfilPage() {
 
                 <div className="relative">
                   <Mail className="absolute left-5 top-5 text-gray-400" size={18} />
-                  <input type="email" placeholder="EMAIL" disabled className={`input-style opacity-50 cursor-not-allowed ${darkMode ? 'dark-input border-white/5' : 'light-input border-slate-300'}`} value={formData.email} />
+                  <input type="email" placeholder="EMAIL" disabled className={`input-style cursor-not-allowed ${darkMode ? 'dark-input border-white/5' : 'light-input border-slate-300'}`} value={formData.email} />
                 </div>
 
                 <div className="relative">
@@ -240,12 +249,14 @@ export default function ProfilPage() {
           {/* COLONNE DROITE (Abonnement + Suppression) */}
           <div className="space-y-6">
             {/* ABONNEMENT */}
-            <div className={`p-8 rounded-[45px] flex flex-col transition-colors duration-300 ${cardBg}`}>
+            <div className={`p-8 rounded-[45px] flex flex-col ${cardBg}`}>
               <div className="w-12 h-12 bg-[#D080A0] rounded-2xl flex items-center justify-center mb-6 border border-[#D080A0] text-[#D080A0]">
                 <CreditCard size={20} />
               </div>
               <h2 className={`text-[10px] font-black uppercase tracking-[0.3em] mb-2 ${darkMode ? 'text-gray-300' : 'text-slate-600'}`}>Abonnement Actuel</h2>
-              <p className={`text-3xl font-black italic uppercase mb-6 tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>PACK <span className="text-[#D080A0]">{packInfo.plan}</span></p>
+              <p className={`text-3xl font-black italic uppercase mb-6 tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+                {packInfo.plan === 'Aucun' ? 'Aucun forfait' : packInfo.plan === 'DEMO' ? 'Essai gratuit' : <>Pack <span className="text-[#D080A0]">{packInfo.plan}</span></>}
+              </p>
               <div className={`space-y-4 mb-8 border-b pb-4 ${darkMode ? 'border-white/10' : 'border-slate-300'}`}>
                 <div className="flex justify-between items-center text-[11px] font-bold pb-1">
                   <span className={`uppercase ${darkMode ? 'text-gray-400' : 'text-slate-500'}`}>Facturation</span>
@@ -268,7 +279,7 @@ export default function ProfilPage() {
             </div>
 
             {/* ZONE DANGER : SUPPRESSION COMPTE */}
-            <div className="p-8 rounded-[45px] border border-[#D080A0] bg-[#D080A0] backdrop-blur-3xl flex flex-col items-start shadow-lg">
+            <div className="p-8 rounded-[45px] border border-[#D080A0] bg-white/5 backdrop-blur-3xl flex flex-col items-start shadow-lg">
               <div className="w-12 h-12 bg-[#D080A0] rounded-2xl flex items-center justify-center mb-4 border border-[#D080A0] text-[#D080A0]">
                 <ShieldAlert size={20} />
               </div>

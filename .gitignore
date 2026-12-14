@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/tmp/partylens-audit/
+/tmp/check-lint*.json
+/tmp/audit-lint.json
 
 # next.js
 /.next/

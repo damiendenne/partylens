@@ -115,7 +115,7 @@ export default function ContactPage() {
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* INFORMATIONS DE CONTACT */}
           <div className="space-y-6">
-            <div className={`p-6 rounded-2xl transition-all shadow-sm border ${
+            <div className={`p-6 rounded-2xl shadow-sm border ${
               darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
             }`}>
               <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>Une question ? Un besoin ?</p>
@@ -125,7 +125,7 @@ export default function ContactPage() {
             </div>
 
             <div className="space-y-4">
-              <div className={`p-6 rounded-2xl transition-all shadow-sm border flex items-center gap-4 ${
+              <div className={`p-6 rounded-2xl shadow-sm border flex items-center gap-4 ${
                 darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
@@ -135,11 +135,11 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className={`block text-[10px] uppercase font-bold tracking-wider ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Email direct</span>
-                  <span className={`text-xs font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>contact@partylens.fr</span>
+                  <a className="text-sm font-bold hover:underline" href="mailto:contact@partylens.fr">contact@partylens.fr</a>
                 </div>
               </div>
 
-              <div className={`p-6 rounded-2xl transition-all shadow-sm border flex items-center gap-4 ${
+              <div className={`p-6 rounded-2xl shadow-sm border flex items-center gap-4 ${
                 darkMode ? 'bg-[#170c2c]/85 border-[#6E3D59]' : 'bg-[#FFFAFB]/90 border-[#E9C5D6]'
               }`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
@@ -149,7 +149,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className={`block text-[10px] uppercase font-bold tracking-wider ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Support téléphonique (10h-2h 7j/7)</span>
-                  <span className={`text-xs font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>07 87 01 60 77</span>
+                  <a className="text-sm font-bold hover:underline" href="tel:+33787016077">07 87 01 60 77</a>
                 </div>
               </div>
             </div>

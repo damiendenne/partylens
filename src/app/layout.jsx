@@ -76,7 +76,35 @@ export default function RootLayout({ children }) {
         <meta name="theme-color" content="#030005" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var root=document.documentElement;function apply(t){root.dataset.theme=t;root.style.colorScheme=t==='light'?'light':'dark';window.dispatchEvent(new CustomEvent('partylens:theme-change',{detail:{isDark:t==='dark'}}));}try{var p=localStorage.getItem('partylens_theme_preference');var media=window.matchMedia('(prefers-color-scheme: dark)');apply(p==='dark'||p==='light'?p:(media.matches?'dark':'light'));media.addEventListener('change',function(e){if(!localStorage.getItem('partylens_theme_preference'))apply(e.matches?'dark':'light');});}catch(e){apply('dark');}})()`,
+            __html: `(function(){
+              var root=document.documentElement;
+              var media=window.matchMedia('(prefers-color-scheme: dark)');
+              function apply(pref){
+                var theme=pref==='dark'||pref==='light'?pref:(media.matches?'dark':'light');
+                if (root.dataset.theme && root.dataset.theme !== theme) {
+                  root.classList.add('theme-switching');
+                  requestAnimationFrame(function(){
+                    requestAnimationFrame(function(){root.classList.remove('theme-switching');});
+                  });
+                }
+                root.dataset.theme=theme;
+                root.style.colorScheme=theme;
+                document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#100b15':'#f9f4f7');
+                window.dispatchEvent(new Event('partylens:theme-change'));
+              }
+              var key='partylens_theme_preference', pref;
+              try { pref=localStorage.getItem(key); } catch {}
+              apply(pref);
+              media.addEventListener('change',function(){apply(pref);});
+              window.addEventListener('storage',function(e){
+                if(e.key===key||e.key===null){pref=e.newValue;apply(pref);}
+              });
+              window.addEventListener('partylens:set-theme',function(e){
+                pref=e.detail;
+                try { localStorage.setItem(key,pref); } catch {}
+                apply(pref);
+              });
+            })()`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />

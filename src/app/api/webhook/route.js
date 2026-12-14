@@ -1,3 +1,4 @@
+import { matchesPendingPayment, matchesHold } from "@/lib/reservations.mjs";
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { adminDb, admin } from '@/lib/firebaseAdmin';
@@ -35,16 +36,23 @@ export async function POST(req) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     const eventMarker = adminDb.collection('stripeWebhookEvents').doc(event.id);
-    const marker = await eventMarker.get();
-    if (marker.exists && marker.data()?.status === 'completed') return NextResponse.json({ received: true, duplicate: true });
-    if (marker.exists && marker.data()?.status === 'processing') {
-      return NextResponse.json({ error: 'Événement Stripe déjà en cours de traitement.' }, { status: 500 });
+    if (!['paid', 'no_payment_required'].includes(session.payment_status)) {
+      return NextResponse.json({ received: true, unpaid: true });
     }
-    if (!marker.exists) {
-      await eventMarker.create({ type: event.type, status: 'processing', usbCounted: false, createdAt: admin.firestore.FieldValue.serverTimestamp() });
-    } else {
-      await eventMarker.update({ status: 'processing', lastAttemptAt: admin.firestore.FieldValue.serverTimestamp() });
-    }
+    const claim = await adminDb.runTransaction(async tx => {
+      const current = (await tx.get(eventMarker)).data();
+      if (current?.status === 'completed') return 'completed';
+      const lastAttempt = current?.lastAttemptAt || current?.createdAt;
+      if (current?.status === 'processing' && Date.now() - lastAttempt?.toMillis() < 300000) return 'busy';
+      const now = admin.firestore.FieldValue.serverTimestamp();
+      tx.set(eventMarker, {
+        type: event.type, status: 'processing', lastAttemptAt: now,
+        ...(!current ? { usbCounted: false, createdAt: now } : {})
+      }, { merge: true });
+      return 'claimed';
+    });
+    if (claim === 'completed') return NextResponse.json({ received: true, duplicate: true });
+    if (claim === 'busy') return NextResponse.json({ error: 'Paiement en cours de traitement.' }, { status: 503 });
     const userId = session.client_reference_id;
     const customerEmail = session.customer_details?.email || session.customer_email;
 
@@ -74,22 +82,25 @@ export async function POST(req) {
           const reservationSnap = await transaction.get(reservationRef);
           const availabilitySnap = await transaction.get(availabilityRef);
           if (!reservationSnap.exists) throw new Error('Réservation photobooth introuvable.');
+          const booking = reservationSnap.data();
+          if (booking.stripeSessionId === session.id && booking.paymentStatus === 'paid' && booking.status === 'confirmed') return;
+          if (!matchesPendingPayment(booking, session.id, date)) throw new Error("Cette réservation ne correspond plus au paiement.");
           if (availabilitySnap.exists && availabilitySnap.data()?.reservationId !== reservationId) throw new Error('La date photobooth est déjà utilisée.');
           transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', depositStatus: session.metadata?.depositPaymentMethod === 'cheque' ? 'cheque_pending' : 'held', depositPaymentMethod: session.metadata?.depositPaymentMethod || 'card', stripeSessionId: session.id, paymentIntentId: session.payment_intent || '', paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'reserved', label: 'Réservé', reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          const rentalUserId = session.metadata?.userId || session.client_reference_id;
+          if (rentalUserId) {
+            transaction.set(adminDb.collection('users').doc(rentalUserId), {
+              plan: 'PRO',
+              billingCycle: 'Inclus avec location photobooth',
+              status: 'active',
+              lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
+              photoboothRentalAccess: true,
+              photoboothRentalReservationId: reservationId,
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true });
+          }
         });
-        const rentalUserId = session.metadata?.userId || session.client_reference_id;
-        if (rentalUserId) {
-          await adminDb.collection('users').doc(rentalUserId).set({
-            plan: 'PRO',
-            billingCycle: 'Inclus avec location photobooth',
-            status: 'active',
-            lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
-            photoboothRentalAccess: true,
-            photoboothRentalReservationId: reservationId,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          }, { merge: true });
-        }
         if (customerEmail || reservationEmailFromMetadata(session)) {
           const reservation = (await reservationRef.get()).data();
           if (!reservation?.confirmationEmailSentAt) try {
@@ -171,7 +182,7 @@ export async function POST(req) {
         };
 
         const hasShippingInfo = Object.values(shippingInfo).some(val => typeof val === 'string' && val.trim() !== '');
-        if (hasShippingInfo) updateData.shippingInfo = shippingInfo;
+        // Delivery details belong to the private order, never the public event.
 
         const userRef = adminDb.collection('users').doc(userId);
         await adminDb.runTransaction(async (transaction) => {
@@ -180,6 +191,16 @@ export async function POST(req) {
             transaction.get(eventRef),
           ]);
           if (!currentEvent.exists) throw new Error('Soirée introuvable pour la commande USB.');
+          if (currentEvent.data().userId !== userId) throw new Error('Propriétaire de la soirée incohérent.');
+          if (hasShippingInfo) {
+            transaction.set(adminDb.collection('orders').doc(session.id), {
+              userId, eventId, productType: 'extra_usb_event', shippingInfo,
+              email: customerEmail || '', customerName: shippingInfo.name,
+              items: [{ name: 'Clé USB souvenir', quantity: 1, price: (session.amount_total || 0) / 100 }],
+              amountTotal: session.amount_total || 0, currency: session.currency || 'eur',
+              status: 'paid', stripeSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
           const alreadyCounted = currentMarker.data()?.usbCounted === true;
           transaction.set(eventRef, updateData, { merge: true });
           transaction.set(userRef, {
@@ -213,10 +234,13 @@ export async function POST(req) {
 
       // 4. Achat d'un forfait ou pack (UNIQUE / PRO)
       else {
+        if (purchaseType !== 'subscription_upgrade' && !planName) throw new Error('Type de commande inconnu.');
         const cleanPlanName = planName ? planName.trim().toUpperCase() : 'UNIQUE';
+        const usbQuantity = (cleanPlanName === 'PRO' ? 1 : 0) + Number(session.metadata?.usbQty || 0);
 
         await adminDb.collection('users').doc(userId).set({
           plan: cleanPlanName,
+          usbQuantity,
           billingCycle: billingCycle || 'Unique',
           status: "active",
           lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
@@ -230,6 +254,7 @@ export async function POST(req) {
           email: customerEmail || '',
           customerName: session.customer_details?.name || session.metadata?.customerName || '',
           planName: cleanPlanName,
+          usbQuantity,
           billingCycle: billingCycle || 'Unique',
           productType: 'subscription_upgrade',
           amountTotal: session.amount_total || 0,
@@ -244,7 +269,7 @@ export async function POST(req) {
       }
 
       // --- ENVOI OPTIONNEL D'UN EMAIL DE CONFIRMATION AVEC RESEND ---
-      if (customerEmail) {
+      if (customerEmail && process.env.RESEND_API_KEY) {
         await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: 'PartyLens <contact@partylens.fr>',
           to: [customerEmail],
@@ -252,7 +277,7 @@ export async function POST(req) {
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #140427; color: #ffffff; padding: 40px; border-radius: 24px;">
               <h1 style="color: #D080A0; font-style: italic; text-align: center;">PARTYLENS</h1>
-              <p style="text-align: center; color: #cbd5e1;">Paiement confirmé ! Votre commande pour <strong>${eventName || 'votre soirée'}</strong> a bien été validée.</p>
+              <p style="text-align: center; color: #cbd5e1;">Paiement confirmé ! Votre commande pour <strong>${String(eventName || 'votre soirée').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</strong> a bien été validée.</p>
             </div>
           `
         }).catch(err => console.error("Erreur envoi email webhook :", err));
@@ -272,10 +297,16 @@ export async function POST(req) {
     if (session.metadata?.purchaseType === 'photobooth_rental') {
       const reservationId = session.metadata?.reservationId;
       const date = session.metadata?.date;
-      await adminDb.collection('photoboothReservations').doc(reservationId).delete().catch(() => {});
+      if (!date || !reservationId) return NextResponse.json({ error: 'Référence manquante.' }, { status: 400 });
+      const reservationRef = adminDb.collection('photoboothReservations').doc(reservationId);
       const availabilityRef = adminDb.collection('photoboothAvailability').doc(date);
-      const availability = await availabilityRef.get();
-      if (availability.exists && availability.data()?.reservationId === reservationId) await availabilityRef.delete();
+      await adminDb.runTransaction(async tx => {
+        const booking = (await tx.get(reservationRef)).data();
+        const slot = (await tx.get(availabilityRef)).data();
+        if (booking && !matchesPendingPayment(booking, session.id, date)) return;
+        if (booking) tx.delete(reservationRef);
+        if (matchesHold(slot, session.id, reservationId)) tx.delete(availabilityRef);
+      });
     }
   }
 

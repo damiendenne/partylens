@@ -36,14 +36,16 @@ export default function DJDashboard() {
     let unsubPhotos = () => {};
     let unsubReports = () => {};
 
+    let active = true;
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
-      if (!user) { 
+      if (!user || user.isAnonymous) {
         router.push('/login'); 
         return; 
       }
 
       try {
         const uDoc = await getDoc(doc(db, "users", user.uid));
+        if (!active || auth.currentUser?.uid !== user.uid) return;
         const uData = uDoc.data();
         setUserData(uData);
 
@@ -53,6 +55,7 @@ export default function DJDashboard() {
         }
 
         const eventDoc = await getDoc(doc(db, "events", eventId));
+        if (!active || auth.currentUser?.uid !== user.uid) return;
         if (!eventDoc.exists()) {
           router.push('/admin');
           return;
@@ -67,11 +70,13 @@ export default function DJDashboard() {
         setEventData(event);
         const idToken = await user.getIdToken();
         const playlistResponse = await fetch(`/api/integrations/event-playlist?eventId=${encodeURIComponent(eventId)}&provider=youtube`, { headers: { Authorization: `Bearer ${idToken}` } });
+        if (!active || auth.currentUser?.uid !== user.uid) return;
         if (playlistResponse.ok) {
           const playlistData = await playlistResponse.json();
           setYoutubePlaylistId(playlistData.playlistId || '');
         }
 
+        if (!active || auth.currentUser?.uid !== user.uid) return;
         const qMusic = query(collection(db, "events", eventId, "musicRequests"), orderBy("createdAt", "desc"));
         unsubMusic = onSnapshot(qMusic, (snap) => setRequests(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
 
@@ -91,6 +96,7 @@ export default function DJDashboard() {
     });
 
     return () => {
+      active = false;
       unsubAuth();
       unsubMusic();
       unsubKaraoke();
@@ -201,7 +207,7 @@ export default function DJDashboard() {
             : 'bg-[#eaeaea]/80 border border-slate-300/80 shadow-slate-300/30'
         }`}>
           <div className="flex items-center gap-4">
-            <Link href="/admin" className={`p-3 rounded-xl transition-all border ${
+            <Link href="/admin" aria-label="Retour à mon espace" className={`p-3 rounded-xl transition-all border ${
               darkMode ? 'bg-white/[0.04] text-slate-200 border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#dedede]'
             }`}>
               <ArrowLeft size={20} />

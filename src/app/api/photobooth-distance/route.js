@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
+import { searchAddresses } from "@/lib/addresses";
 import { rateLimit } from "@/lib/rateLimit";
 
-const ORIGIN = "Fegreac, 44460, France";
+const ORIGIN = "Fégréac 44460";
 
 async function geocode(address) {
-  const response = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(address)}&limit=1`, { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!response.ok) throw new Error("Le service d’adresse est indisponible.");
-  const data = await response.json();
-  const coordinates = data.features?.[0]?.geometry?.coordinates;
+  const [match] = await searchAddresses(address, 1);
+  const coordinates = match?.geometry?.coordinates;
   if (!coordinates) throw new Error("Adresse introuvable. Vérifie la rue, le code postal et la ville.");
   return coordinates;
 }

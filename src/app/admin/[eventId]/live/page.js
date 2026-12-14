@@ -1,9 +1,10 @@
 "use client";
 
+import { useEventData } from "@/components/EventBoundary";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot, doc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { QRCodeSVG } from 'qrcode.react';
 import { Maximize, Minimize, Camera, Sun, Moon, PartyPopper, X } from 'lucide-react';
 import { Logo } from '@/components/logo';
@@ -16,7 +17,7 @@ export default function LiveWall({ params }) {
   const [photos, setPhotos] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [baseUrl, setBaseUrl] = useState("");
-  const [eventData, setEventData] = useState(null);
+  const eventData = useEventData();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [darkMode, setDarkMode] = useThemeMode();
@@ -45,10 +46,6 @@ export default function LiveWall({ params }) {
   useEffect(() => {
     if (typeof window !== "undefined") setBaseUrl(window.location.origin);
 
-    const unsubEvent = onSnapshot(doc(db, "events", eventId), (snap) => {
-      if (snap.exists()) setEventData(snap.data());
-    });
-
     const q = query(collection(db, "events", eventId, "photos"), orderBy("createdAt", "desc"));
     const unsubPhotos = onSnapshot(q, (snap) => {
       const newPhotos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter((photo) => photo.moderationStatus !== 'blocked');
@@ -61,7 +58,6 @@ export default function LiveWall({ params }) {
     document.addEventListener('webkitfullscreenchange', handleFsChange);
 
     return () => {
-      unsubEvent();
       unsubPhotos();
       document.removeEventListener('fullscreenchange', handleFsChange);
       document.removeEventListener('webkitfullscreenchange', handleFsChange);
@@ -114,7 +110,7 @@ export default function LiveWall({ params }) {
 
   // ÉCRAN D'ATTENTE DE PHOTOS
   if (photos.length === 0) return (
-    <div className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden font-sans transition-colors duration-300 ${
+    <main className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden font-sans transition-colors duration-300 ${
       darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
       {/* BACKGROUND EFFECTS */}
@@ -137,7 +133,7 @@ export default function LiveWall({ params }) {
           En attente des premières photos...
         </p>
       </div>
-    </div>
+    </main>
   );
 
   const prevIndex = currentIndex === 0 ? photos.length - 1 : currentIndex - 1;

@@ -26,222 +26,138 @@
   --color-accent-pink: #F4A5BB;
 }
 
+:root {
+  color-scheme: dark;
+  --page: #100b15;
+  --panel: #241829;
+  --inset: #1b1220;
+  --line: #60455a;
+  --ink: #fff7fb;
+  --muted: #d7becd;
+  --highlight: #ffb6d2;
+  --action: #f1a4c3;
+  --action-ink: #311225;
+  --success: #82e9b9;
+  --warning: #ffce81;
+  --error: #ffadb6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f9f4f7;
+  --panel: #fff;
+  --inset: #fff9fc;
+  --line: #dbb8ca;
+  --ink: #301927;
+  --muted: #68485b;
+  --highlight: #92305f;
+  --action: #9c3565;
+  --action-ink: #fff;
+  --success: #086346;
+  --warning: #884005;
+  --error: #a3213a;
+  --glass-bg: rgba(255,255,255,.92);
+  --glass-border: var(--line);
+}
+
 body {
-  background-color: var(--bg-dark);
-  color: #ffffff;
-  font-family: 'Inter', sans-serif;
-  overflow-x: hidden;
+  background: var(--page);
+  color: var(--ink);
+  font-family: Inter, Arial, sans-serif;
+  overflow-wrap: anywhere;
 }
 
-/* Harmonisation PartyLens : rose #D080A0, prune sombre et gris clair. */
-[data-theme="light"] body { background-color: var(--bg-light); color: #241421; }
-[data-theme="light"] .bg-blobs { background: radial-gradient(circle at 50% 50%, #F2F4F7 0%, #FFFFFF 100%); }
-[data-theme="light"] .blob { opacity: .14; }
-[data-theme="light"] .glass-card { background: rgba(255,255,255,.82); border-color: var(--border-light); box-shadow: 0 15px 35px rgba(36,20,33,.08); }
+/* Keep text and background in sync while the system palette changes. */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition-duration: 0s !important;
+}
 
-/* Les pages historiques utilisent encore des classes Tailwind orange/violet.
-   Ces règles les raccordent à la nouvelle identité sans modifier leur logique. */
-[class*="bg-[#0f071e]"], [class*="bg-[#030005]"], [class*="bg-[#170c2c]"], [class*="bg-[#150a28]"] { background-color: var(--bg-dark) !important; }
-[class*="text-orange-500"], [class*="text-orange-400"], [class*="text-orange-300"] { color: var(--accent-light) !important; }
-[class*="border-orange-500"], [class*="border-orange-400"] { border-color: var(--accent) !important; }
-[class*="from-orange-500"], [class*="from-orange-400"] { --tw-gradient-from: var(--accent) !important; }
-[class*="to-pink-500"], [class*="to-orange-500"], [class*="to-amber-500"] { --tw-gradient-to: var(--accent-light) !important; }
-[class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
-[class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-pink-"], [class*="bg-purple-"], [class*="bg-blue-"], [class*="bg-cyan-"], [class*="bg-fuchsia-"] { background-color: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
-[class~="bg-orange-500"], [class~="bg-amber-500"], [class~="bg-pink-500"], [class~="bg-purple-600"], [class~="bg-blue-500"], [class~="bg-cyan-500"] { background-color: var(--accent) !important; }
-[class*="text-amber-"], [class*="text-purple-"], [class*="text-blue-"], [class*="text-cyan-"], [class*="text-fuchsia-"] { color: var(--accent-light) !important; }
-[class*="border-amber-"], [class*="border-purple-"], [class*="border-blue-"], [class*="border-cyan-"], [class*="border-fuchsia-"] { border-color: color-mix(in srgb, var(--accent) 65%, transparent) !important; }
-[class*="from-purple-"], [class*="from-blue-"], [class*="from-amber-"] { --tw-gradient-from: var(--accent) !important; }
-[class*="to-purple-"], [class*="to-blue-"], [class*="to-cyan-"], [class*="to-amber-"] { --tw-gradient-to: var(--accent-light) !important; }
-[data-theme="light"] [class*="bg-[#0f071e]"], [data-theme="light"] [class*="bg-[#030005]"], [data-theme="light"] [class*="bg-[#170c2c]"], [data-theme="light"] [class*="bg-[#150a28]"] { background-color: var(--bg-light) !important; }
-[data-theme="light"] [class*="bg-[#f4f4f6]"], [data-theme="light"] [class*="bg-[#eaeaea]"], [data-theme="light"] [class*="bg-[#dedede]"] { background-color: var(--bg-light) !important; }
-[data-theme="light"] [class*="bg-white"] { background-color: #FFFFFF !important; }
-[data-theme="light"] [class*="text-white"] { color: #241421 !important; }
-main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(227,18,105,.12) 0%, transparent 72%) !important; background-color: transparent !important; opacity: .22 !important; }
-html[data-theme="dark"] main { background-color: #0B0912 !important; }
-html[data-theme="light"] main { background-color: #F2F4F7 !important; color: #241421; }
-html[data-theme="light"] main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(227,18,105,.06) 0%, transparent 72%) !important; opacity: .14 !important; }
-
-/* Les pages historiques utilisent encore leurs anciens fonds Tailwind. */
-html[data-theme="dark"] main [class*="bg-[#0f071e]"],
-html[data-theme="dark"] main [class*="bg-[#030005]"],
-html[data-theme="dark"] main [class*="bg-[#170c2c]"],
-html[data-theme="dark"] main [class*="bg-[#150a28]"] { background-color: #0B0912 !important; }
-html[data-theme="light"] main [class*="bg-[#f4f4f6]"],
-html[data-theme="light"] main [class*="bg-[#eaeaea]"],
-html[data-theme="light"] main [class*="bg-[#dedede]"] { background-color: #F2F4F7 !important; }
-html[data-theme="light"] main [class*="bg-white"] { background-color: #FFFFFF !important; }
-
-/* Charte finale du nouveau logo : vieux rose, rose poudré, prune et crème. */
-html[data-theme="dark"] body { background-color: #100914 !important; color: #FFF3F8 !important; }
-html[data-theme="dark"] main { background-color: #100914 !important; color: #FFF3F8 !important; }
-html[data-theme="light"] body { background-color: #F6F1F4 !important; color: #301927 !important; }
-html[data-theme="light"] main { background-color: #F6F1F4 !important; color: #301927 !important; }
-html[data-theme="dark"] .bg-blobs { background: #100914 !important; }
-html[data-theme="dark"] .bg-blobs .blob { opacity: .16 !important; }
-html[data-theme="light"] .bg-blobs { background: #F6F1F4 !important; }
-html[data-theme="light"] .bg-blobs .blob-pink { background: #E9B4C9 !important; }
-html[data-theme="light"] .bg-blobs .blob-purple { background: #E7D1DC !important; }
-html[data-theme="light"] .bg-blobs .blob-blue { background: #F0D8E3 !important; }
-html[data-theme="light"] main { background-image: radial-gradient(circle at 8% 88%, rgba(233,196,213,.62) 0 175px, transparent 176px), radial-gradient(circle at 92% 12%, rgba(235,211,222,.7) 0 185px, transparent 186px) !important; }
-html[data-theme="dark"] main div.absolute[class*="blur-"] { background-image: radial-gradient(circle, rgba(198,107,152,.12) 0%, transparent 72%) !important; opacity: .18 !important; }
-
-/* Accent doré présent sur les flyers et cartes de visite. Le rose reste réservé
-   aux actions principales ; l'or souligne les éléments premium. */
-html[data-theme="dark"] main [class*="text-orange-"],
-html[data-theme="dark"] main [class*="text-amber-"] { color: #F0A0C0 !important; }
-html[data-theme="light"] main [class*="text-orange-"],
-html[data-theme="light"] main [class*="text-amber-"] { color: #A04070 !important; }
-html[data-theme="dark"] main [class*="border-orange-"],
-html[data-theme="dark"] main [class*="border-amber-"] { border-color: #A06078 !important; }
-html[data-theme="light"] main [class*="border-orange-"],
-html[data-theme="light"] main [class*="border-amber-"] { border-color: #E4C2A8 !important; }
-html[data-theme="dark"] main [class*="bg-orange-"],
-html[data-theme="dark"] main [class*="bg-amber-"] { background-color: rgba(208,128,160,.2) !important; }
-html[data-theme="light"] main [class*="bg-orange-"],
-html[data-theme="light"] main [class*="bg-amber-"] { background-color: rgba(208,128,160,.2) !important; }
-html[data-theme="dark"] main [class*="from-orange-"],
-html[data-theme="dark"] main [class*="from-amber-"] { --tw-gradient-from: #D080A0 !important; }
-html[data-theme="dark"] main [class*="to-orange-"],
-html[data-theme="dark"] main [class*="to-amber-"] { --tw-gradient-to: #D080A0 !important; }
-html[data-theme="light"] main [class*="from-orange-"],
-html[data-theme="light"] main [class*="from-amber-"] { --tw-gradient-from: #A9537E !important; }
-html[data-theme="light"] main [class*="to-orange-"],
-html[data-theme="light"] main [class*="to-amber-"] { --tw-gradient-to: #D080A0 !important; }
-
-/* Priorité au mode réellement rendu par les pages historiques, même si leur
-   ancien état local n'est pas encore synchronisé avec le cookie. */
-main[class*="bg-[#0f071e]"], main[class*="bg-[#030005]"], main[class*="bg-[#170c2c]"], main[class*="bg-[#150a28]"] { background-color: #100914 !important; color: #FFF3F8 !important; }
-main[class*="bg-[#0f071e]"] [class*="bg-white"], main[class*="bg-[#030005]"] [class*="bg-white"], main[class*="bg-[#170c2c]"] [class*="bg-white"], main[class*="bg-[#150a28]"] [class*="bg-white"] { background-color: #211525 !important; color: #FFF3F8 !important; }
-main[class*="bg-[#0f071e]"] [class*="text-slate-"], main[class*="bg-[#030005]"] [class*="text-slate-"], main[class*="bg-[#170c2c]"] [class*="text-slate-"], main[class*="bg-[#150a28]"] [class*="text-slate-"] { color: #F7D8E5 !important; }
-main[class*="bg-[#f4f4f6]"], main[class*="bg-[#eaeaea]"], main[class*="bg-[#dedede]"] { background-color: #F6F1F4 !important; color: #301927 !important; }
-main[class*="bg-[#f4f4f6]"] [class*="bg-white"], main[class*="bg-[#eaeaea]"] [class*="bg-white"], main[class*="bg-[#dedede]"] [class*="bg-white"] { background-color: #FFFAFB !important; color: #301927 !important; }
-
-/* Boutons PartyLens : rose pour l'action, prune pour les surfaces, or pour
-   les détails premium — jamais de bleu/vert/orange isolé. */
-main button[class*="bg-blue-"], main button[class*="bg-cyan-"], main button[class*="bg-purple-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
-main a[class*="bg-blue-"], main a[class*="bg-cyan-"], main a[class*="bg-purple-"] { background-color: #D080A0 !important; border-color: #D080A0 !important; color: #FFF !important; }
-main button[class*="bg-white"], main a[class*="bg-white"] { background-color: #211525 !important; border-color: #6E3D59 !important; color: #FFF3F8 !important; }
-html[data-theme="light"] main button[class*="bg-white"], html[data-theme="light"] main a[class*="bg-white"] { background-color: #FFFAFB !important; border-color: #E9C5D6 !important; color: #301927 !important; }
-main button[class*="bg-[#D080A0]"], main a[class*="bg-[#D080A0]"] { color: #FFFFFF !important; border-color: #D080A0 !important; }
-html[data-theme="dark"] main [class*="bg-slate-"], html[data-theme="dark"] main [class*="bg-gray-"] { background-color: #211525 !important; }
-html[data-theme="dark"] main [class*="border-slate-"], html[data-theme="dark"] main [class*="border-gray-"] { border-color: #6E3D59 !important; }
-html[data-theme="dark"] main [class*="text-slate-"], html[data-theme="dark"] main [class*="text-gray-"] { color: #F0A0C0 !important; }
-html[data-theme="light"] main [class*="bg-slate-"], html[data-theme="light"] main [class*="bg-gray-"] { background-color: #FFFAFB !important; }
-html[data-theme="light"] main [class*="border-slate-"], html[data-theme="light"] main [class*="border-gray-"] { border-color: #E9C5D6 !important; }
-html[data-theme="light"] main [class*="text-slate-"], html[data-theme="light"] main [class*="text-gray-"] { color: #6E3D59 !important; }
-
-/* Palette commune de toutes les pages : aucune ancienne couleur d'état ne doit
-   remplacer les surfaces PartyLens. */
-html[data-theme="dark"] main [class*="bg-white/"] { background-color: rgba(33,21,37,.92) !important; }
-html[data-theme="dark"] main [class*="bg-white"] { background-color: #211525 !important; color: #FFFFFF !important; }
-html[data-theme="dark"] main [class*="border-white"] { border-color: #3A263A !important; }
-html[data-theme="dark"] main [class*="text-gray-"] { color: #C7B8C5 !important; }
-html[data-theme="dark"] main [class*="text-white"] { color: #FFFFFF !important; }
-html[data-theme="light"] main [class*="bg-white/"] { background-color: rgba(255,255,255,.92) !important; }
-html[data-theme="light"] main [class*="border-white"] { border-color: #E9D7E1 !important; }
-html[data-theme="light"] main [class*="text-gray-"] { color: #6D5B68 !important; }
-
-/* Décor de fond conforme aux maquettes : sobre en sombre, pastilles rose pâle en clair. */
-html[data-theme="dark"] .bg-blobs { background: #0B0912 !important; }
-html[data-theme="dark"] .bg-blobs .blob { display: none !important; }
-html[data-theme="light"] .bg-blobs { background: #F2F4F7 !important; }
-html[data-theme="light"] .bg-blobs .blob { display: block !important; opacity: .16 !important; filter: blur(80px); }
-html[data-theme="light"] .bg-blobs .blob-pink { background: #F7C6D9 !important; }
-html[data-theme="light"] .bg-blobs .blob-purple { background: #EED9F0 !important; }
-html[data-theme="light"] .bg-blobs .blob-blue { background: #F8DDE8 !important; }
-
+main { color: var(--ink); background-color: var(--page); }
+main div.absolute[class*="blur-"]:not([class*="backdrop-"]) { opacity: .14; }
 html[data-theme="light"] main {
-  background-image:
-    radial-gradient(circle at 8% 88%, rgba(247,198,217,.55) 0 175px, transparent 176px),
-    radial-gradient(circle at 92% 12%, rgba(238,217,240,.58) 0 185px, transparent 186px) !important;
+  background-image: radial-gradient(ellipse at 92% 0%, #f6e5f1, transparent 38rem),
+                    radial-gradient(ellipse at 4% 92%, #f9e3ed, transparent 32rem);
 }
-html[data-theme="dark"] main [class*="text-orange-"],
-html[data-theme="dark"] main [class*="text-amber-"] { color: #F0A0C0 !important; }
-html[data-theme="light"] main [class*="text-orange-"],
-html[data-theme="light"] main [class*="text-amber-"] { color: #D080A0 !important; }
-input[type="checkbox"], input[type="radio"] { accent-color: #D080A0 !important; }
-html[data-theme="dark"] main a[class*="bg-emerald-"],
-html[data-theme="light"] main a[class*="bg-emerald-"] { color: #FFFFFF !important; }
+html .bg-blobs { background: var(--page); }
+html .bg-blobs .blob { opacity: .1; }
+html .glass-card { box-shadow: 0 12px 32px rgb(57 21 43 / 9%); }
+html[data-theme="light"] :is(.shadow-2xl,.shadow-xl) { box-shadow: 0 12px 32px rgb(57 21 43 / 10%); }
 
-/* Contraste stable des actions, quel que soit l'ancien nom de couleur utilisé. */
-html[data-theme="dark"] main button { color: #FFFFFF !important; }
-html[data-theme="light"] main button { color: #241421 !important; }
-html[data-theme="dark"] main button[class*="bg-pink-"],
-html[data-theme="dark"] main button[class*="bg-orange-"],
-html[data-theme="dark"] main button[class*="bg-purple-"],
-html[data-theme="dark"] main button[class*="bg-blue-"],
-html[data-theme="dark"] main button[class*="bg-green-"],
-html[data-theme="dark"] main button[class*="bg-emerald-"],
-html[data-theme="dark"] main button[class*="bg-red-"],
-html[data-theme="light"] main button[class*="bg-pink-"],
-html[data-theme="light"] main button[class*="bg-orange-"],
-html[data-theme="light"] main button[class*="bg-purple-"],
-html[data-theme="light"] main button[class*="bg-blue-"],
-html[data-theme="light"] main button[class*="bg-green-"],
-html[data-theme="light"] main button[class*="bg-emerald-"],
-html[data-theme="light"] main button[class*="bg-red-"],
-html[data-theme="dark"] main button[class*="bg-gradient"],
-html[data-theme="light"] main button[class*="bg-gradient"] { color: #FFFFFF !important; }
+/* Match individual utility tokens. A hover or focus variant must never style a resting control. */
+:is([class~="bg-[#0f071e]" i],[class~="bg-[#030005]" i],[class~="bg-[#f4f4f6]" i]) { background-color: var(--page); }
+:is(.admin-dashboard-card,[class~="bg-[#170c2c]" i],[class~="bg-[#150a28]" i],
+    [class~="bg-[#eaeaea]" i],[class~="bg-[#dedede]" i],[class~="bg-[#eaeaea]/70" i],
+    [class~="bg-white/[0.03]"],[class~="bg-white/[0.04]"],[class~="bg-white/[0.05]"],
+    [class~="bg-white/5"],[class~="bg-white/10"],[class~="bg-white/15"],[class~="bg-white/20"],
+    .bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-gray-50,.bg-gray-100,.bg-gray-200) {
+  background-color: var(--panel);
+}
+.admin-dashboard-options, .admin-dashboard-card .admin-dashboard-options { background-color: var(--inset); }
+:is(.border-slate-200,.border-slate-300,.border-gray-200,.border-white,
+    [class~="border-white/5"],[class~="border-white/10"],[class~="border-white/15"],
+    [class~="border-white/20"],[class~="border-white/30"]) { border-color: var(--line); }
+:is(.text-slate-900,.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800,.admin-dashboard-option-label) { color: var(--ink); }
+:is(.text-gray-400,.text-gray-500,.text-gray-600,.text-slate-400,.text-slate-500,.text-slate-600,
+    [class~="text-white/30"],[class~="text-white/40"],[class~="text-white/45"],[class~="text-white/35"],[class~="text-white/50"],[class~="text-white/55"],
+    [class~="text-white/60"],[class~="text-white/65"],[class~="text-white/70"],[class~="text-white/75"]) { color: var(--muted); }
+[data-theme="light"] :is(.text-white,[class~="text-white/80"],[class~="text-white/90"],.text-gray-300,.text-slate-200,.text-slate-300) { color: var(--ink); }
+:is([class~="text-[#d080a0]" i],[class~="text-[#f0a0c0]" i],[class~="text-[#a04070]" i],
+    [class~="text-[#c45b86]" i],[class~="text-[#b85b83]" i],.text-accent-pink,.text-pink-400) { color: var(--highlight); }
+:is(.text-green-300,.text-green-400,.text-emerald-300,.text-emerald-400,.text-emerald-500) { color: var(--success); }
+:is(.text-red-200,.text-red-300,.text-red-400,.text-red-500,.text-rose-400) { color: var(--error); }
+:is(.text-amber-200,.text-amber-300,.text-amber-400,.text-orange-400,.text-yellow-400) { color: var(--warning); }
 
+/* Coupled text and surface colours also apply to icons and badges. */
+html[data-theme] :is([class~="bg-[#D080A0]" i],[class~="bg-[#C9789B]" i],.admin-dashboard-action,
+    button[class~="from-[#D080A0]" i],a[class~="from-[#D080A0]" i]),
+body :is(a,button)[class~="hover:bg-[#D080A0]" i]:enabled:hover {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--action-ink);
+}
+html[data-theme] :is([class~="bg-[#D080A0]" i],.admin-dashboard-action,button[class~="from-[#D080A0]" i],a[class~="from-[#D080A0]" i]) :is(span,svg,p,h4) { color: var(--action-ink); }
+html[data-theme] button[class~="bg-emerald-500/90"] { background: #086346; color: white; }
+html[data-theme] .bg-clip-text.text-transparent { color: var(--highlight); background-image: none; }
+[data-theme="light"] [class~="text-[#ffd4e4]" i] { color: var(--highlight); }
+[data-theme="light"] [class~="bg-[#170c2c]/85" i] { background: var(--panel); }
+[data-theme="light"] [class~="bg-[#18082e]" i] { background: var(--panel); }
+html[data-theme] .on-dark { color: white; }
+.party-logo .font-title { white-space: nowrap; }
+.party-logo { justify-content: center; }
 
-/* Le bouton flottant recouvre les actions des formulaires sur petits écrans. */
-.admin-dashboard-card { color: #241421 !important; }
-html[data-theme="dark"] main.admin-dashboard .admin-dashboard-card {
-  background-color: #211525 !important;
-  border-color: #4D3045 !important;
-  color: #FFF3F8 !important;
+:is(button,a,.contact-floating):hover { filter: brightness(1.06); }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
+body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),textarea,select,option) {
+  background-color: var(--inset);
+  color: var(--ink);
+  border-color: var(--line);
 }
-html[data-theme="light"] main.admin-dashboard .admin-dashboard-card {
-  background-color: #FFFFFF !important;
-  border-color: #E5CBD8 !important;
-  color: #301927 !important;
+body :is(input,textarea)::placeholder { color: var(--muted); opacity: 1; }
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--inset) inset;
+  caret-color: var(--ink);
 }
-html[data-theme="dark"] main.admin-dashboard .admin-dashboard-options {
-  background-color: #180F1C !important;
-  border-color: #4D3045 !important;
+body .google-auth-button { background: #fff; color: #303134; border: 1px solid #747775; }
+[data-theme="dark"] .google-auth-button { background: #202124; color: #f8fafd; border-color: #8e918f; }
+.google-auth-button:hover { box-shadow: inset 0 0 0 2px var(--highlight); }
+body .on-dark, body .on-dark :is(p,span,a,button) { color: white; }
+body .contact-floating { color: var(--highlight); background: var(--panel); }
+@media (prefers-reduced-motion: reduce) {
+  html .blob { animation: none; }
+  :is(button,a,main) { transition: none; }
 }
-html[data-theme="light"] main.admin-dashboard .admin-dashboard-options {
-  background-color: #FFF9FC !important;
-  border-color: #E5CBD8 !important;
-}
-html[data-theme="dark"] main.admin-dashboard .admin-dashboard-option-label { color: #F7EAF0 !important; }
-html[data-theme="light"] main.admin-dashboard .admin-dashboard-option-label { color: #493544 !important; }
-main.admin-dashboard .admin-dashboard-action { color: #FFFFFF !important; }
-main.admin-dashboard .admin-dashboard-action:hover { filter: brightness(.94); }
-html[data-theme="dark"] main.admin-dashboard button[class*="bg-white/"],
-html[data-theme="dark"] main.admin-dashboard a[class*="bg-white/"] { color: #FFF3F8 !important; }
-html[data-theme="light"] main.admin-dashboard button[class*="bg-white/"],
-html[data-theme="light"] main.admin-dashboard a[class*="bg-white/"] { color: #301927 !important; }
-
-/* Les champs d'authentification gardent leur contraste même après autofill Chrome. */
-html[data-theme="light"] .login-page .input-style,
-html[data-theme="light"] .register-page .input-style { color: #301927 !important; }
-html[data-theme="light"] .login-page .input-style::placeholder,
-html[data-theme="light"] .register-page .input-style::placeholder { color: #705568 !important; opacity: 1 !important; }
-html[data-theme="dark"] .login-page .input-style::placeholder,
-html[data-theme="dark"] .register-page .input-style::placeholder { color: #D7B5C7 !important; opacity: 1 !important; }
-.login-page input:-webkit-autofill,
-.register-page input:-webkit-autofill {
-  -webkit-text-fill-color: #301927 !important;
-  -webkit-box-shadow: 0 0 0 1000px #F1EAF0 inset !important;
-  caret-color: #301927;
-}
-html[data-theme="dark"] .login-page input:-webkit-autofill,
-html[data-theme="dark"] .register-page input:-webkit-autofill {
-  -webkit-text-fill-color: #FFF3F8 !important;
-  -webkit-box-shadow: 0 0 0 1000px #211525 inset !important;
-  caret-color: #FFF3F8;
-}
-
-/* Le bouton Google respecte le rendu officiel blanc et conserve son logo multicolore. */
-.google-auth-button { background: #FFFFFF !important; color: #3C4043 !important; border: 1px solid #DADCE0 !important; }
-.google-auth-button:hover { background: #F8F9FA !important; box-shadow: 0 1px 3px rgba(60,64,67,.25); }
-html[data-theme="dark"] main button.google-auth-button,
-html[data-theme="light"] main button.google-auth-button {
-  background: #FFFFFF !important;
-  color: #3C4043 !important;
-  border-color: #DADCE0 !important;
+@media (max-width: 639px) {
+  .party-logo img { width: min(20vw, 5rem); }
+  .party-logo .font-title { font-size: min(9vw, 2.4rem); margin-top: .75rem; }
+  .party-logo { max-width: 100%; }
+  .party-logo.mb-14 img { width: 28vw; }
+  .party-logo.mb-14 .font-title { font-size: 13vw; }
+  .party-logo.mb-14 { margin-bottom: 2rem; }
+  .login-page input.input-style, .register-page input.input-style { font-size: 1rem; }
 }
 
 @media (max-width: 639px) {
@@ -297,6 +213,6 @@ html[data-theme="light"] main button.google-auth-button {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--line);
   border-radius: 10px;
 }

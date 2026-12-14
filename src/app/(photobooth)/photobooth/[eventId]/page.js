@@ -1,17 +1,19 @@
 "use client";
 
+import { useEventData } from "@/components/EventBoundary";
+import styles from "./controls.module.css";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useRef, useEffect, useState, use, useCallback } from "react";
 import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moon, Sparkles, SlidersHorizontal } from "lucide-react";
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { setDoc, serverTimestamp, doc, onSnapshot } from "firebase/firestore";
+import { setDoc, serverTimestamp, doc } from "firebase/firestore";
 import { moderateImage } from "@/lib/moderateImage";
 import Link from "next/link";
 
-const PHOTO_QUEUE_DB = "partylens-photobooth-queue";
-const PHOTO_QUEUE_STORE = "photos";
+import { savePhotoLocally, getQueuedPhotos, removeQueuedPhoto } from "@/lib/photoQueue";
+
 const PHOTO_BACKDROP_ASSETS = {
   "birthday-rose": { src: "/photobooth-backgrounds/anniversaire-plum.jpg", title: "JOYEUX ANNIVERSAIRE" },
   "birthday-pastel": { src: "/photobooth-backgrounds/anniversaire-pastel.jpg", title: "JOYEUX ANNIVERSAIRE" },
@@ -260,18 +262,32 @@ export default function PhotoboothPage({ params }) {
   const [step, setStep] = useState("live");
   const [flash, setFlash] = useState(false);
   const [countdown, setCountdown] = useState(null);
-  const [eventData, setEventData] = useState(null);
-  const [cameraStream, setCameraStream] = useState(null);
+  const eventData = useEventData();
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [cameraAttempt, setCameraAttempt] = useState(0);
+  const timerRef = useRef(null);
 
   const [selectedFrameNumber, setSelectedFrameNumber] = useState(0);
   const [frameUrl, setFrameUrl] = useState(null);
   const [frameUrls, setFrameUrls] = useState([]);
-  const [showFrameSelector, setShowFrameSelector] = useState(false);
+  const [effectsOpen, setEffectsOpen] = useState(false);
+  const [effectTab, setEffectTab] = useState("fonds");
+  const effectsButton = useRef(null);
+  useEffect(() => {
+    if (!effectsOpen) return;
+    const escape = event => {
+      if (event.key === "Escape") {
+        setEffectsOpen(false);
+        effectsButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [effectsOpen]);
   const [selectedVirtualBackground, setSelectedVirtualBackground] = useState(null);
   const [physicalBackdropColor, setPhysicalBackdropColor] = useState("auto");
-  const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [selectedPhotoFilter, setSelectedPhotoFilter] = useState("natural");
-  const [showPhotoFilterSelector, setShowPhotoFilterSelector] = useState(false);
   const [isLoadingSegmenter, setIsLoadingSegmenter] = useState(false);
   const [isVirtualFrameReady, setIsVirtualFrameReady] = useState(false);
   const [virtualBackgroundError, setVirtualBackgroundError] = useState("");
@@ -296,12 +312,17 @@ export default function PhotoboothPage({ params }) {
     };
   }, []);
 
+  const syncing = useRef(false);
+  const inFlight = useRef(new Set());
   const flushPhotoQueue = useCallback(async () => {
-    if (!eventId || !navigator.onLine) return;
+    if (!eventId || !eventData || !navigator.onLine || syncing.current) return;
+    syncing.current = true;
     try {
-      await ensureGuestSession();
       const queuedPhotos = await getQueuedPhotos(eventId);
+      if (!queuedPhotos.length) return;
+      await ensureGuestSession();
       for (const queuedPhoto of queuedPhotos) {
+        if (inFlight.current.has(queuedPhoto.id)) continue;
         const storageRef = ref(storage, `events/${eventId}/photos/${queuedPhoto.id}.jpg`);
         let uploadError = null;
         for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -316,7 +337,7 @@ export default function PhotoboothPage({ params }) {
         }
         if (uploadError) continue;
         const url = await getDownloadURL(storageRef);
-        const moderation = await moderateImage(url).catch((error) => ({ allowed: false, error }));
+        const moderation = await moderateImage(url);
         if (!moderation.allowed) {
           await setDoc(doc(db, "events", eventId, "photos", queuedPhoto.id), {
             url,
@@ -332,14 +353,17 @@ export default function PhotoboothPage({ params }) {
           url,
           frameNumber: queuedPhoto.frameNumber,
           createdAt: queuedPhoto.createdAt,
+          moderationStatus: "approved",
           type: "photo"
         }, { merge: true });
         await removeQueuedPhoto(queuedPhoto.id);
       }
     } catch (error) {
       console.error("Erreur de synchronisation des photos locales:", error);
+    } finally {
+      syncing.current = false;
     }
-  }, [eventId]);
+  }, [eventId, eventData]);
 
   useEffect(() => {
     flushPhotoQueue();
@@ -347,28 +371,6 @@ export default function PhotoboothPage({ params }) {
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);
   }, [flushPhotoQueue]);
-
-  useEffect(() => {
-    if (!eventId) return;
-
-    const docRef = doc(db, "events", eventId);
-
-    const unsub = onSnapshot(
-      docRef,
-      (snap) => {
-        if (snap.exists()) {
-          setEventData(snap.data());
-        } else {
-          console.warn("Document inexistant");
-        }
-      },
-      (error) => {
-        console.error("Erreur Firestore:", error);
-      }
-    );
-
-    return () => unsub();
-  }, [eventId]);
 
   useEffect(() => {
     const loadAllFrames = async () => {
@@ -420,6 +422,8 @@ export default function PhotoboothPage({ params }) {
 
   useEffect(() => {
     let activeStream;
+    let stopped = false;
+    const video = videoRef.current;
     const startCamera = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -429,21 +433,34 @@ export default function PhotoboothPage({ params }) {
           }
         });
 
-        activeStream = stream;
-        setCameraStream(stream);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+        if (stopped || !video) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
         }
-      } catch (err) {
-        console.error("Erreur caméra:", err);
+        activeStream = stream;
+        video.srcObject = stream;
+        stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+          if (stopped) return;
+          setCameraReady(false);
+          setCameraError("La caméra s’est arrêtée. Relance-la pour continuer.");
+        });
+      } catch (error) {
+        if (stopped) return;
+        setCameraError(error.name === "NotAllowedError"
+          ? "Autorise la caméra dans les réglages de ton navigateur puis réessaie."
+          : "Caméra indisponible. Ferme les autres applications qui l’utilisent puis réessaie.");
       }
     };
-
     startCamera();
-    return () => activeStream?.getTracks().forEach((track) => track.stop());
-  }, []);
+    return () => {
+      stopped = true;
+      activeStream?.getTracks().forEach(track => track.stop());
+      if (video) video.srcObject = null;
+    };
+  }, [cameraAttempt]);
 
   useEffect(() => () => {
+    clearInterval(timerRef.current);
     segmenterWorkerRef.current?.terminate();
     segmenterWorkerRef.current = null;
   }, []);
@@ -750,17 +767,23 @@ export default function PhotoboothPage({ params }) {
     return () => cancelAnimationFrame(animationFrame);
   }, [selectedVirtualBackground, physicalBackdropColor]);
 
-  const toggleFullScreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch((error) => {
-        console.log(error);
-      });
-    } else {
-      document.exitFullscreen();
+  const toggleFullScreen = async () => {
+    const root = document.documentElement;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      }
+    } catch {
+      alert("Le plein écran est indisponible dans ce navigateur.");
     }
   };
 
+  const closeSelectors = () => setEffectsOpen(false);
+
   const startPhotoProcess = () => {
+    closeSelectors();
     if (!navigator.onLine || !isOnline) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
       return;
@@ -769,13 +792,13 @@ export default function PhotoboothPage({ params }) {
 
     setCountdown(timeLeft);
 
-    const timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       timeLeft -= 1;
 
       if (timeLeft > 0) {
         setCountdown(timeLeft);
       } else {
-        clearInterval(timer);
+        clearInterval(timerRef.current);
         setCountdown(null);
         capturePhoto();
       }
@@ -783,6 +806,7 @@ export default function PhotoboothPage({ params }) {
   };
 
   const startChallengeProcess = () => {
+    closeSelectors();
     if (!navigator.onLine || !isOnline) {
       alert("Connexion internet indisponible. La photo n'a pas été prise.");
       return;
@@ -793,13 +817,13 @@ export default function PhotoboothPage({ params }) {
     let timeLeft = 15;
     setChallengeTimer(timeLeft);
 
-    const timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       timeLeft -= 1;
 
       if (timeLeft > 0) {
         setChallengeTimer(timeLeft);
       } else {
-        clearInterval(timer);
+        clearInterval(timerRef.current);
         setChallengeTimer(null);
         setCurrentChallenge(null);
         capturePhoto();
@@ -821,11 +845,11 @@ export default function PhotoboothPage({ params }) {
   const chooseVirtualBackground = async (background) => {
     setVirtualBackgroundError("");
     if (background && background === selectedVirtualBackground) {
-      setShowBackgroundSelector(false);
+      setEffectsOpen(false);
       return;
     }
     if (!background) {
-      setShowBackgroundSelector(false);
+      setEffectsOpen(false);
       setIsVirtualFrameReady(false);
       latestMaskRef.current = null;
       setSelectedVirtualBackground(null);
@@ -834,7 +858,7 @@ export default function PhotoboothPage({ params }) {
     setIsVirtualFrameReady(false);
     latestMaskRef.current = null;
     if (segmenterWorkerRef.current) {
-      setShowBackgroundSelector(false);
+      setEffectsOpen(false);
       setSelectedVirtualBackground(background);
       return;
     }
@@ -844,8 +868,24 @@ export default function PhotoboothPage({ params }) {
       const worker = new Worker(new URL("./virtual-background.worker.js", import.meta.url), { type: "module" });
       segmenterWorkerRef.current = worker;
       await new Promise((resolve, reject) => {
+        let ready = false;
+        const fail = error => {
+          clearTimeout(timeout);
+          if (!ready) return reject(error);
+          if (worker !== segmenterWorkerRef.current) return;
+          worker.terminate();
+          segmenterWorkerRef.current = null;
+          latestMaskRef.current = null;
+          inferencePendingRef.current = false;
+          setSelectedVirtualBackground(null);
+          setIsVirtualFrameReady(false);
+          setVirtualBackgroundError("Le détourage s’est arrêté. La caméra normale est réactivée.");
+        };
+        const timeout = setTimeout(() => fail(new Error("Délai de chargement dépassé")), 20000);
         worker.onmessage = ({ data }) => {
           if (data.type === "ready") {
+            ready = true;
+            clearTimeout(timeout);
             resolve();
           } else if (data.type === "mask") {
             latestMaskRef.current = {
@@ -857,13 +897,13 @@ export default function PhotoboothPage({ params }) {
             inferencePendingRef.current = false;
           } else if (data.type === "error") {
             inferencePendingRef.current = false;
-            reject(new Error(data.message));
+            fail(new Error(data.message));
           }
         };
-        worker.onerror = (error) => reject(error);
+        worker.onerror = fail;
         worker.postMessage({ type: "init" });
       });
-      setShowBackgroundSelector(false);
+      setEffectsOpen(false);
       setSelectedVirtualBackground(background);
     } catch (error) {
       console.error("Impossible d'activer le fond virtuel :", error);
@@ -913,7 +953,11 @@ export default function PhotoboothPage({ params }) {
 
     const ctx = canvas.getContext("2d");
 
-    if (!ctx) return;
+    if (!ctx) {
+      setFlash(false);
+      alert("Impossible de préparer la photo. Réessaie.");
+      return;
+    }
 
     const photoSource = hasVirtualBackground ? virtualCanvas : video;
 
@@ -934,6 +978,7 @@ export default function PhotoboothPage({ params }) {
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = "none";
+    setIsUploading(true);
     setFlash(false);
 
     if (frameUrl) {
@@ -945,20 +990,25 @@ export default function PhotoboothPage({ params }) {
     }
 
     canvas.toBlob(async (blob) => {
-      if (!blob) return;
+      if (!blob) {
+        setIsUploading(false);
+        setStep("live");
+        alert("Impossible de créer la photo. Réessaie.");
+        return;
+      }
 
-      setIsUploading(true);
+      const photoId = crypto.randomUUID();
+      inFlight.current.add(photoId);
+      let saved = false;
       try {
+        try {
+          await savePhotoLocally({ id: photoId, eventId, blob, frameNumber: selectedFrameNumber, createdAt: new Date() });
+          saved = true;
+        } catch (error) {
+          // Private browsing or a full disk can prevent local storage. Still upload online.
+          console.warn("Copie locale indisponible", error);
+        }
         await ensureGuestSession();
-        const photoId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        await savePhotoLocally({
-          id: photoId,
-          eventId,
-          blob,
-          frameNumber: selectedFrameNumber,
-          createdAt: new Date()
-        });
-
         const fileName = `events/${eventId}/photos/${photoId}.jpg`;
         const storageRef = ref(storage, fileName);
 
@@ -992,7 +1042,7 @@ export default function PhotoboothPage({ params }) {
             type: "photo",
             moderationStatus: "blocked"
           });
-          await removeQueuedPhoto(photoId);
+          if (saved) await removeQueuedPhoto(photoId).catch(console.warn);
           setStep("live");
           alert("La photo a été mise en attente pour vérification automatique. Elle n’est pas visible dans la galerie.");
           return;
@@ -1006,7 +1056,7 @@ export default function PhotoboothPage({ params }) {
           type: "photo",
           moderationStatus: "approved"
         });
-        await removeQueuedPhoto(photoId);
+        if (saved) await removeQueuedPhoto(photoId).catch(console.warn);
 
         setStep("captured");
 
@@ -1017,8 +1067,9 @@ export default function PhotoboothPage({ params }) {
       } catch (error) {
         console.error("Erreur upload:", error);
         setStep("live");
-        alert("La photo n'a pas pu être enregistrée. Vérifie la connexion puis réessaie.");
+        alert(saved ? "Photo enregistrée sur cet appareil. Ouvre ce photobooth une fois la connexion rétablie pour terminer l’envoi." : "Photo non enregistrée. Vérifie la connexion et réessaie.");
       } finally {
+        inFlight.current.delete(photoId);
         setIsUploading(false);
       }
     }, "image/jpeg");
@@ -1059,7 +1110,7 @@ export default function PhotoboothPage({ params }) {
   };
 
   return (
-    <main className={`fixed inset-0 flex flex-col items-center justify-center font-sans overflow-hidden transition-colors duration-300 ${
+    <main className={`${styles.booth} fixed inset-0 flex flex-col items-center justify-center font-sans overflow-hidden transition-colors duration-300 ${
       darkMode 
         ? 'bg-[#0f071e] text-slate-100 selection:bg-[#D080A0] selection:text-white' 
         : 'bg-[#f4f4f6] text-slate-900 selection:bg-[#D080A0] selection:text-white'
@@ -1068,7 +1119,7 @@ export default function PhotoboothPage({ params }) {
       {/* BOUTON SWITCH MODE CLAIR / SOMBRE (FIXÉ EN HAUT À DROITE) */}
       <button 
         onClick={() => setDarkMode(!darkMode)}
-        className={`absolute top-6 right-6 z-[10000] flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
+        className={`${styles.theme} absolute z-[10000] flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-md border cursor-pointer ${
           darkMode 
             ? 'bg-white/10 text-[#D080A0] border-white/20 hover:bg-white/20' 
             : 'bg-[#eaeaea] text-slate-700 border-slate-300 hover:bg-[#dedede]'
@@ -1081,11 +1132,12 @@ export default function PhotoboothPage({ params }) {
 
       <video
         ref={videoRef}
+        onPlaying={() => { setCameraReady(true); setCameraError(""); }}
         autoPlay
         playsInline
         muted
         style={{ filter: PHOTO_FILTERS.find((filter) => filter.id === selectedPhotoFilter)?.css || "none" }}
-        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'hidden' : ''}`}
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 z-0 ${(selectedVirtualBackground && isVirtualFrameReady) || (step !== 'live' && countdown === null && challengeTimer === null) ? 'opacity-0' : ''}`}
       />
       <canvas
         ref={virtualCanvasRef}
@@ -1098,6 +1150,14 @@ export default function PhotoboothPage({ params }) {
         <div className="absolute inset-0 bg-slate-200/10 pointer-events-none z-0" />
       )}
 
+      {cameraError && step === 'live' && !effectsOpen && (
+        <div className={styles.cameraError} role="alert">
+          <p>{cameraError}</p>
+          <button type="button" className="mt-3 min-h-11 rounded-xl bg-[#D080A0] px-4 font-bold"
+            onClick={() => { setCameraError(""); setCameraAttempt(n => n + 1); }}>Réessayer</button>
+        </div>
+      )}
+
       {frameUrl && step === 'live' && (
         <img
           key={frameUrl}
@@ -1107,9 +1167,9 @@ export default function PhotoboothPage({ params }) {
         />
       )}
 
-      {step === 'live' && countdown === null && challengeTimer === null && !flash && (
-        <div className="absolute top-16 inset-x-4 z-40 flex justify-center pointer-events-none">
-          <div className="max-w-[520px] rounded-full border border-[#D080A0] bg-black/70 px-4 py-2 text-center text-[10px] font-black uppercase tracking-wider text-[#D080A0] shadow-lg backdrop-blur-md md:text-xs">
+      {step === 'live' && countdown === null && challengeTimer === null && !flash && !effectsOpen && !cameraError && (
+        <div className={styles.tip}>
+          <div className="on-dark max-w-[520px] rounded-full border border-[#D080A0] bg-black/70 px-4 py-2 text-center text-[10px] font-black uppercase tracking-wider text-[#D080A0] shadow-lg backdrop-blur-md md:text-xs">
             Pour une photo plus lumineuse : désactivez la luminosité automatique et mettez l’écran au maximum.
           </div>
         </div>
@@ -1133,7 +1193,7 @@ export default function PhotoboothPage({ params }) {
       )}
 
       {step === 'email-choice' && (
-        <div className={`absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md p-6 animate-in fade-in ${
+        <div className={`${styles.dialog} absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md p-6 animate-in fade-in ${
           darkMode ? 'bg-[#0f071e]/90' : 'bg-[#f4f4f6]/90'
         }`}>
           <div className={`w-full max-w-md border p-8 rounded-[40px] text-center shadow-[0_25px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl ${
@@ -1169,7 +1229,7 @@ export default function PhotoboothPage({ params }) {
       )}
 
       {step === 'email-input' && (
-        <div className={`absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md p-6 animate-in fade-in ${
+        <div className={`${styles.dialog} absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md p-6 animate-in fade-in ${
           darkMode ? 'bg-[#0f071e]/90' : 'bg-[#f4f4f6]/90'
         }`}>
           <div className={`w-full max-w-md border p-8 rounded-[40px] shadow-[0_25px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl ${
@@ -1243,72 +1303,76 @@ export default function PhotoboothPage({ params }) {
         </div>
       )}
 
-      {step === 'live' && (
-        <>
-          <div className="absolute bottom-10 left-4 z-[9999] pointer-events-auto flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setShowFrameSelector(false);
-                setShowPhotoFilterSelector(false);
-                setShowBackgroundSelector(!showBackgroundSelector);
-              }}
-              disabled={isLoadingSegmenter}
-              aria-label="Choisir un fond virtuel"
-              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border disabled:opacity-60 ${
-                darkMode
-                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
-                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
+      {step === 'live' && countdown === null && challengeTimer === null && !flash && (
+        <div className={styles.dock}>
+          <div className={styles.capture} role="group" aria-label="Prise de vue">
+            <Link aria-label="Quitter le photobooth"
+              href={`/event/${eventId}`}
+              className={`p-4 border backdrop-blur-xl rounded-full transition-all cursor-pointer shadow-lg active:scale-95 ${
+                darkMode ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white' : 'bg-[#eaeaea] hover:bg-[#dedede] border-slate-300 text-slate-800'
               }`}
             >
-              <Sparkles size={20} className="text-[#D080A0]" />
-              <span className="hidden sm:inline">{isLoadingSegmenter ? "Chargement…" : "Fond virtuel"}</span>
+              <X size={24} />
+            </Link>
+
+            <button
+              type="button"
+              onClick={startChallengeProcess}
+              disabled={!cameraReady || isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
+              className="flex flex-col items-center justify-center w-16 h-16 bg-gradient-to-tr from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-full border-2 border-[#D080A0] hover:scale-105 shadow-[0_0_25px_rgba(208,128,160,0.6)] transition-all cursor-pointer text-white"
+              aria-label="Lancer un défi aléatoire"
+            >
+              <Shuffle size={20} className="stroke-[2.5]" />
+              <span className="text-[9px] font-black uppercase tracking-tighter">Défi</span>
             </button>
+
             <button
               type="button"
-              onClick={() => {
-                setShowBackgroundSelector(false);
-                setShowPhotoFilterSelector(false);
-                setShowFrameSelector(!showFrameSelector);
-              }}
-              aria-label="Choisir un cadre"
-              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
-                darkMode 
-                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]' 
-                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
-              }`}
-            >
-              <Images size={20} className="text-[#D080A0]" />
-              <span className="hidden sm:inline">Cadres</span>
+              onClick={startPhotoProcess}
+              disabled={!cameraReady || isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
+              className="w-20 h-20 bg-white rounded-full border-4 border-[#D080A0] hover:scale-105 shadow-[0_0_35px_rgba(208,128,160,0.8)] transition-transform cursor-pointer"
+              aria-label="Prendre une photo"
+            />
+            <button type="button" ref={effectsButton} className={styles.effects}
+              disabled={isUploading} aria-label="Effets" aria-expanded={effectsOpen} aria-controls={effectsOpen ? "camera-effects" : undefined}
+              onClick={() => setEffectsOpen(open => !open)}>
+              {effectsOpen ? <X size={20} /> : <Sparkles size={20} />}
+              <span>Effets</span>
             </button>
+
             <button
               type="button"
-              onClick={() => {
-                setShowBackgroundSelector(false);
-                setShowFrameSelector(false);
-                setShowPhotoFilterSelector(!showPhotoFilterSelector);
-              }}
-              aria-label="Choisir un filtre photo"
-              className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black uppercase tracking-wider backdrop-blur-xl transition-all cursor-pointer shadow-xl active:scale-95 border ${
-                darkMode
-                  ? 'bg-white/10 hover:bg-white/25 text-white border-white/20 hover:border-[#D080A0]'
-                  : 'bg-[#eaeaea] hover:bg-[#dedede] text-slate-800 border-slate-300 hover:border-[#D080A0]'
+              aria-label="Activer ou quitter le plein écran" onClick={toggleFullScreen}
+              className={`p-4 border backdrop-blur-xl rounded-full transition-all cursor-pointer shadow-lg active:scale-95 ${
+                darkMode ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white' : 'bg-[#eaeaea] hover:bg-[#dedede] border-slate-300 text-slate-800'
               }`}
             >
-              <SlidersHorizontal size={20} className="text-[#D080A0]" />
-              <span className="hidden sm:inline">Filtres</span>
+              <Maximize2 size={24} />
             </button>
           </div>
 
-          {showPhotoFilterSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(420px,calc(100vw-2rem))] max-h-[min(70vh,680px)] overflow-y-auto">
-              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
-                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
-              }`}>
+          {effectsOpen && (
+            <section id="camera-effects" className={styles.picker} aria-label="Effets photo">
+              <div className={styles.tabs} role="group" aria-label="Type d’effet">
+                {[
+                  ["fonds", "Fonds", Sparkles],
+                  ["cadres", "Cadres", Images],
+                  ["filtres", "Filtres", SlidersHorizontal],
+                ].map(([id, label, Icon]) => (
+                  <button type="button" key={id} aria-pressed={effectTab === id}
+                    onClick={() => setEffectTab(id)}>
+                    <Icon size={16} aria-hidden="true" />{label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.options} key={effectTab}>
+          {effectTab === "filtres" && (
+            <div>
+              <div className="p-3">
                 <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Styles et filtres couleur</p>
                     <div className="grid grid-cols-2 gap-2">
                       {PHOTO_FILTERS.map((filter) => (
-                        <button key={filter.id} type="button" onClick={() => setSelectedPhotoFilter(filter.id)}
+                        <button key={filter.id} type="button" onClick={() => { setSelectedPhotoFilter(filter.id); setEffectsOpen(false); }}
                           aria-pressed={selectedPhotoFilter === filter.id}
                           className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 ${selectedPhotoFilter === filter.id ? "border-[#D080A0] bg-[#D080A0]/20 ring-1 ring-[#D080A0]" : "border-white/20 hover:border-[#D080A0]"}`}>
                           <span className="h-7 w-7 shrink-0 rounded-full border border-white/30" style={{ background: filter.swatch }} />
@@ -1322,11 +1386,9 @@ export default function PhotoboothPage({ params }) {
             </div>
           )}
 
-          {showBackgroundSelector && (
-            <div className="absolute bottom-28 left-4 z-[9999] pointer-events-auto w-[min(360px,calc(100vw-2rem))] max-h-[min(70vh,680px)] overflow-y-auto">
-              <div className={`rounded-3xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-2xl ${
-                darkMode ? 'bg-[#170c2c]/95 border-white/20 text-white' : 'bg-[#eaeaea]/95 border-slate-300 text-slate-900'
-              }`}>
+          {effectTab === "fonds" && (
+            <div>
+              <div className="p-3">
                 <p className="mb-3 text-xs font-black uppercase tracking-widest text-[#D080A0]">Choisir un fond</p>
                 <div className="grid grid-cols-2 gap-2">
                   {[
@@ -1351,6 +1413,7 @@ export default function PhotoboothPage({ params }) {
                       type="button"
                       onClick={() => chooseVirtualBackground(background.id)}
                       disabled={isLoadingSegmenter}
+                      aria-pressed={selectedVirtualBackground === background.id}
                       className={`min-h-16 rounded-2xl border px-3 py-3 text-left text-xs font-bold transition-all active:scale-95 disabled:opacity-50 ${
                         selectedVirtualBackground === background.id
                           ? "border-[#D080A0] ring-2 ring-[#D080A0]/60"
@@ -1358,7 +1421,7 @@ export default function PhotoboothPage({ params }) {
                       }`}
                       style={{ background: background.style }}
                     >
-                      {background.label}
+                      <span className={styles.backdropLabel}>{background.label}</span>
                     </button>
                   ))}
                 </div>
@@ -1373,6 +1436,7 @@ export default function PhotoboothPage({ params }) {
                     <button
                       key={color.id}
                       type="button"
+                      aria-pressed={physicalBackdropColor === color.id}
                       onClick={() => setPhysicalBackdropColor(color.id)}
                       className={`rounded-xl border px-3 py-2 text-xs font-bold transition-all active:scale-95 ${
                         physicalBackdropColor === color.id
@@ -1390,24 +1454,22 @@ export default function PhotoboothPage({ params }) {
             </div>
           )}
 
-          {showFrameSelector && (
-            <div className="absolute bottom-28 left-0 right-0 z-[9999] pointer-events-auto px-4">
-              <div className={`mx-auto flex max-w-[720px] gap-2 overflow-x-auto rounded-full px-4 py-3 backdrop-blur-2xl border shadow-[0_20px_50px_rgba(0,0,0,0.8)] ${
-                darkMode ? 'bg-[#170c2c]/95 border-white/20' : 'bg-[#eaeaea]/95 border-slate-300'
-              }`}>
+          {effectTab === "cadres" && (
+            <div>
+              <div className="flex flex-wrap justify-center gap-3 p-4">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedFrameNumber(0);
                     setFrameUrl(null);
-                    setShowFrameSelector(false);
+                    setEffectsOpen(false);
                   }}
                   className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 transition-transform cursor-pointer ${
                     selectedFrameNumber === 0
                       ? "scale-110 border-[#D080A0] bg-white/10 text-[#D080A0] shadow-[0_0_15px_rgba(208,128,160,0.6)]"
                       : darkMode ? "border-white/30 bg-white/5 text-white hover:border-white/60" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
                   }`}
-                  aria-label="Aucun cadre"
+                  aria-label="Aucun cadre" aria-pressed={selectedFrameNumber === 0}
                 >
                   <X size={22} />
                 </button>
@@ -1415,10 +1477,11 @@ export default function PhotoboothPage({ params }) {
                 {frameUrls.map((frame) => (
                   <button
                     key={frame.number}
+                    aria-pressed={selectedFrameNumber === frame.number}
                     type="button"
                     onClick={() => {
                       setSelectedFrameNumber(frame.number);
-                      setShowFrameSelector(false);
+                      setEffectsOpen(false);
                     }}
                     className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 transition-transform cursor-pointer ${
                       selectedFrameNumber === frame.number
@@ -1429,14 +1492,17 @@ export default function PhotoboothPage({ params }) {
                     <img
                       src={frame.url}
                       alt={`Cadre ${frame.number}`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   </button>
                 ))}
               </div>
             </div>
           )}
-        </>
+              </div>
+            </section>
+          )}
+        </div>
       )}
 
       {countdown !== null && (
@@ -1462,47 +1528,6 @@ export default function PhotoboothPage({ params }) {
 
       {flash && <div className="absolute inset-0 bg-white z-50" />}
 
-      {step === 'live' && countdown === null && challengeTimer === null && (
-        <div className="absolute bottom-10 w-full flex justify-center items-center gap-6 z-40">
-          <Link
-            href={`/event/${eventId}`}
-            className={`p-4 border backdrop-blur-xl rounded-full transition-all cursor-pointer shadow-lg active:scale-95 ${
-              darkMode ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white' : 'bg-[#eaeaea] hover:bg-[#dedede] border-slate-300 text-slate-800'
-            }`}
-          >
-            <X size={24} />
-          </Link>
-
-          <button
-            type="button"
-            onClick={startChallengeProcess}
-            disabled={isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
-            className="flex flex-col items-center justify-center w-16 h-16 bg-gradient-to-tr from-[#D080A0] via-[#D080A0] to-[#D080A0] rounded-full border-2 border-[#D080A0] hover:scale-105 shadow-[0_0_25px_rgba(208,128,160,0.6)] transition-all cursor-pointer text-white"
-            aria-label="Lancer un défi aléatoire"
-          >
-            <Shuffle size={20} className="stroke-[2.5]" />
-            <span className="text-[9px] font-black uppercase tracking-tighter">Défi</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={startPhotoProcess}
-            disabled={isUploading || !isOnline || isLoadingSegmenter || (Boolean(selectedVirtualBackground) && !isVirtualFrameReady)}
-            className="w-20 h-20 bg-white rounded-full border-4 border-[#D080A0] hover:scale-105 shadow-[0_0_35px_rgba(208,128,160,0.8)] transition-transform cursor-pointer"
-            aria-label="Prendre une photo"
-          />
-
-          <button
-            type="button"
-            onClick={toggleFullScreen}
-            className={`p-4 border backdrop-blur-xl rounded-full transition-all cursor-pointer shadow-lg active:scale-95 ${
-              darkMode ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white' : 'bg-[#eaeaea] hover:bg-[#dedede] border-slate-300 text-slate-800'
-            }`}
-          >
-            <Maximize2 size={24} />
-          </button>
-        </div>
-      )}
     </main>
   );
 }

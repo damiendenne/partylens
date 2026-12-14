@@ -1,12 +1,29 @@
+import { validDate, isActiveReservation } from "@/lib/reservations.mjs";
 import { admin, adminDb } from "@/lib/firebaseAdmin";
 import { isAdminUser, requireUser, unauthorized } from "@/lib/apiAuth";
+
+async function activeForDate(transaction, date) {
+  const snapshot = await transaction.get(adminDb.collection("photoboothReservations").where("date", "==", date));
+  return snapshot.docs.filter(doc => isActiveReservation(doc.data()));
+}
+
+async function ensureFree(transaction, ref, date) {
+  const existing = (await transaction.get(ref)).data();
+  if (existing?.manual || (await activeForDate(transaction, date)).length) {
+    throw new Error("Cette date contient déjà une réservation active ou un blocage manuel.");
+  }
+  if (existing?.reservationId) {
+    const linked = await transaction.get(adminDb.collection("photoboothReservations").doc(existing.reservationId));
+    if (isActiveReservation(linked.data())) throw new Error("Cette date contient déjà une réservation active.");
+  }
+}
 
 export async function POST(request) {
   const user = await requireUser(request);
   if (!isAdminUser(user)) return unauthorized();
   try {
     const { date, label, type = "unavailable", booking } = await request.json();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return Response.json({ error: "Date invalide." }, { status: 400 });
+    if (!validDate(date)) return Response.json({ error: "Date invalide." }, { status: 400 });
     const ref = adminDb.collection("photoboothAvailability").doc(date);
     if (type === "rental") {
       if (!booking?.name?.trim() || !booking?.email?.trim() || !booking?.phone?.trim() || !booking?.address?.trim()) {
@@ -14,12 +31,7 @@ export async function POST(request) {
       }
       const reservationRef = adminDb.collection("photoboothReservations").doc();
       await adminDb.runTransaction(async (transaction) => {
-        const latest = await transaction.get(ref);
-        const linkedReservationId = latest.exists ? latest.data()?.reservationId : null;
-        const linkedReservationRef = linkedReservationId ? adminDb.collection("photoboothReservations").doc(linkedReservationId) : null;
-        const linkedReservation = linkedReservationRef ? await transaction.get(linkedReservationRef) : null;
-        const activeLinkedReservation = linkedReservation?.exists && ["pending", "confirmed"].includes(linkedReservation.data()?.status);
-        if (activeLinkedReservation) throw new Error("Cette date contient déjà une réservation active.");
+        await ensureFree(transaction, ref, date);
         transaction.set(ref, { date, status: "reserved", label: "Réservé", reservationId: reservationRef.id, manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         transaction.set(reservationRef, {
           date, name: booking.name.trim().slice(0, 120), email: booking.email.trim().toLowerCase().slice(0, 254), phone: booking.phone.trim().slice(0, 40), address: booking.address.trim().slice(0, 300),
@@ -30,15 +42,7 @@ export async function POST(request) {
       return Response.json({ success: true, type: "rental" });
     }
     await adminDb.runTransaction(async (transaction) => {
-      const latest = await transaction.get(ref);
-      const linkedReservationId = latest.exists ? latest.data()?.reservationId : null;
-      const linkedReservationRef = linkedReservationId ? adminDb.collection("photoboothReservations").doc(linkedReservationId) : null;
-      const linkedReservation = linkedReservationRef ? await transaction.get(linkedReservationRef) : null;
-      if (linkedReservation?.exists && ["pending", "confirmed"].includes(linkedReservation.data()?.status)) {
-        throw new Error("Cette date contient déjà une réservation active.");
-      }
-      // Replace the whole stale availability record so an obsolete reservationId
-      // cannot keep blocking this date.
+      await ensureFree(transaction, ref, date);
       transaction.set(ref, { date, status: "reserved", label: String(label || "Indisponible").slice(0, 120), manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
     });
     return Response.json({ success: true });
@@ -53,20 +57,27 @@ export async function DELETE(request) {
   const user = await requireUser(request);
   if (!isAdminUser(user)) return unauthorized();
   try {
-    const { date } = await request.json();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return Response.json({ error: "Date invalide." }, { status: 400 });
+    const { date, reservationId = null } = await request.json();
+    if (!validDate(date)) return Response.json({ error: "Date invalide." }, { status: 400 });
     const ref = adminDb.collection("photoboothAvailability").doc(date);
     await adminDb.runTransaction(async (transaction) => {
       const existing = await transaction.get(ref);
       if (!existing.exists) return;
       const availability = existing.data();
-      if (availability?.reservationId) {
-        const reservationRef = adminDb.collection("photoboothReservations").doc(availability.reservationId);
-        const reservationSnap = await transaction.get(reservationRef);
-        if (!reservationSnap.exists || !reservationSnap.data()?.manual) {
-          throw new Error("Cette date appartient à une réservation client. Annule-la depuis sa fiche pour libérer la date.");
+      const active = await activeForDate(transaction, date);
+      if ((availability.reservationId || null) !== reservationId ||
+          active.some(doc => doc.id !== reservationId || !doc.data().manual)) {
+        throw new Error("Cette date a changé ou appartient à une réservation client. Recharge l’agenda.");
+      }
+      if (reservationId) {
+        const bookingRef = adminDb.collection("photoboothReservations").doc(reservationId);
+        const booking = (await transaction.get(bookingRef)).data();
+        if (isActiveReservation(booking)) {
+          if (!booking.manual || booking.date !== date) {
+            throw new Error("Cette date appartient à une réservation client. Annule-la depuis sa fiche.");
+          }
+          transaction.delete(bookingRef);
         }
-        transaction.delete(reservationRef);
       }
       transaction.delete(ref);
     });

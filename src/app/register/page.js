@@ -1,21 +1,22 @@
 "use client";
+import { useAddresses } from '@/hooks/useAddresses';
+import { accountDestination, authLink } from '@/lib/authNavigation.mjs';
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, updateProfile, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Loader2, MapPin, Phone, Lock, Mail, User, Music, Hash, ArrowRight, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 
 // 1. Contenu du formulaire recevant l'état darkMode
 function RegisterContent({ darkMode }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [googleUser, setGoogleUser] = useState(null);
+  const [profileUser, setProfileUser] = useState(null);
   const [role, setRole] = useState('organisateur'); 
 
   const [email, setEmail] = useState('');
@@ -28,83 +29,63 @@ function RegisterContent({ darkMode }) {
   const [street, setStreet] = useState('');
   const [zip, setZip] = useState('');
   const [city, setCity] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
+  const [isManualAddress, setIsManualAddress] = useState(false);
+  const suggestions = useAddresses(addressSearch, !isManualAddress && !street);
 
   useEffect(() => {
-    if (searchParams.get('completeProfile') !== 'google') return undefined;
+    if (!searchParams.has('completeProfile')) return undefined;
     return onAuthStateChanged(auth, async (user) => {
-      if (!user?.providerData?.some((provider) => provider.providerId === 'google.com')) return;
-      const existing = await getDoc(doc(db, 'users', user.uid));
+      if (!user || user.isAnonymous) return;
+      const existing = await getDoc(doc(db, 'users', user.uid)).catch(() => null);
+      if (!existing) return alert('Profil inaccessible. Vérifie ta connexion et réessaie.');
       if (existing.exists()) {
         const data = existing.data();
-        const redirect = searchParams.get('redirect');
-        window.location.href = redirect || (data.isStandalone && !data.plan ? '/admin/plan-selection' : '/admin');
+        window.location.href = accountDestination(user.email, data, searchParams);
         return;
       }
-      setGoogleUser(user);
+      setProfileUser(user);
       setEmail(user.email || '');
     });
   }, [searchParams]);
-
-  useEffect(() => {
-    if (addressSearch.length > 5 && street === '') {
-      const timer = setTimeout(async () => {
-        try {
-          const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(addressSearch)}&limit=5`);
-          const data = await res.json();
-          setSuggestions(data.features || []);
-        } catch (e) { 
-          console.error(e); 
-        }
-      }, 300);
-      return () => clearTimeout(timer);
-    } else { 
-      setSuggestions([]); 
-    }
-  }, [addressSearch, street]);
 
   const handleSelectAddress = (s) => {
     setStreet(s.properties.name);
     setZip(s.properties.postcode);
     setCity(s.properties.city);
     setAddressSearch(s.properties.label);
-    setSuggestions([]);
+
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!googleUser && password !== confirmPassword) return alert("Les mots de passe ne sont pas identiques !");
-    if (!city) return alert("Veuillez choisir une adresse valide dans la liste déroulante !");
+    if (!profileUser && password !== confirmPassword) return alert("Les mots de passe ne sont pas identiques !");
+    const finalStreet = (isManualAddress ? addressSearch : street).trim();
+    if (!finalStreet || !zip.trim() || !city.trim()) return alert("Choisis une adresse dans la liste ou saisis-la manuellement.");
 
     setLoading(true);
     try {
       await setPersistence(auth, browserLocalPersistence);
-      const res = googleUser
-        ? { user: googleUser }
+      const res = profileUser
+        ? { user: profileUser }
         : await createUserWithEmailAndPassword(auth, email, password);
-      if (googleUser && googleUser.displayName) await updateProfile(googleUser, { displayName: googleUser.displayName });
       
-      const isStandalone = role === 'dj' || (role === 'organisateur' && !djCodeInput);
+      const linkedDjCode = role === 'organisateur' ? djCodeInput.trim().toUpperCase() || null : null;
+      const isStandalone = !linkedDjCode;
 
       await setDoc(doc(db, "users", res.user.uid), {
-        email,
+        email: res.user.email,
         phone,
-        address: { street, zip, city },
+        address: { street: finalStreet, zip: zip.trim(), city: city.trim() },
         role: role,
         isStandalone: isStandalone,
-        linkedDjCode: djCodeInput || null,
+        linkedDjCode,
         plan: "", 
         createdAt: new Date()
       });
       const idToken = await auth.currentUser?.getIdToken();
-      fetch('/api/send-welcome-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ email, name: '' }) }).catch(() => {});
+      fetch('/api/send-welcome-email', { keepalive: true, method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` }, body: JSON.stringify({ email, name: '' }) }).catch(() => {});
 
-      const redirect = searchParams.get('redirect');
-      window.location.href = email.trim().toLowerCase() === FREE_OWNER_EMAIL
-        ? '/admin'
-        : isStandalone
-        ? `/admin/plan-selection${searchParams.get('demo') === 'true' ? '?trial=1' : ''}`
-        : (redirect || '/admin');
+      window.location.href = accountDestination(res.user.email, { isStandalone }, searchParams);
     } catch (err) {
       const message = err?.code === 'auth/email-already-in-use'
         ? 'Cette adresse e-mail est déjà inscrite. Utilisez la page Connexion ou une autre adresse.'
@@ -127,11 +108,10 @@ function RegisterContent({ darkMode }) {
       const existing = await getDoc(doc(db, 'users', credential.user.uid));
       if (existing.exists()) {
         const data = existing.data();
-        const redirect = searchParams.get('redirect');
-        window.location.href = redirect || (data.isStandalone && !data.plan ? '/admin/plan-selection' : '/admin');
+        window.location.href = accountDestination(credential.user.email, data, searchParams);
         return;
       }
-      setGoogleUser(credential.user);
+      setProfileUser(credential.user);
       setEmail(credential.user.email || '');
     } catch (error) {
       if (error.code !== 'auth/popup-closed-by-user') alert(error.message || "La création du compte Google a échoué.");
@@ -188,7 +168,7 @@ function RegisterContent({ darkMode }) {
         </button>
       </div>}
 
-      {!googleUser && (
+      {!profileUser && (
         <>
           <button type="button" onClick={handleGoogleRegister} disabled={googleLoading || loading} className="google-auth-button mb-5 flex w-full items-center justify-center gap-3 rounded-2xl px-4 py-4 text-sm font-semibold transition disabled:opacity-60">
             {googleLoading ? <Loader2 className="animate-spin" size={18} /> : <GoogleMark />}
@@ -197,7 +177,7 @@ function RegisterContent({ darkMode }) {
           <div className="mb-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-current opacity-30" />ou créer un compte avec votre e-mail<span className="h-px flex-1 bg-current opacity-30" /></div>
         </>
       )}
-      {googleUser && <p className="mb-5 rounded-xl border border-[#D080A0]/40 bg-[#D080A0]/10 p-4 text-sm text-white">Google connecté : {googleUser.email}. Complète tes coordonnées pour finaliser ton compte PartyLens.</p>}
+      {profileUser && <p className="mb-5 rounded-xl border border-[#D080A0]/40 bg-[#D080A0]/10 p-4 text-sm text-white">Compte connecté : {profileUser.email}. Complète tes coordonnées pour finaliser ton compte PartyLens.</p>}
 
       {/* Formulaire */}
       <form onSubmit={handleRegister} className="space-y-4">
@@ -209,7 +189,7 @@ function RegisterContent({ darkMode }) {
             type="email" 
             placeholder="EMAIL" 
             required 
-            readOnly={!!googleUser}
+            readOnly={!!profileUser}
             className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
             value={email} 
             onChange={(e) => setEmail(e.target.value)} 
@@ -223,8 +203,8 @@ function RegisterContent({ darkMode }) {
             <input 
               type="password" 
               placeholder="MOT DE PASSE" 
-              required={!googleUser}
-              disabled={!!googleUser}
+              required={!profileUser}
+              disabled={!!profileUser}
               className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
@@ -235,8 +215,8 @@ function RegisterContent({ darkMode }) {
             <input 
               type="password" 
               placeholder="CONFIRMATION" 
-              required={!googleUser}
-              disabled={!!googleUser}
+              required={!profileUser}
+              disabled={!!profileUser}
               className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
               value={confirmPassword} 
               onChange={(e) => setConfirmPassword(e.target.value)} 
@@ -263,7 +243,7 @@ function RegisterContent({ darkMode }) {
             <Hash className="absolute left-5 top-1/2 -translate-y-1/2 text-[#D080A0]" size={18} />
             <input 
               type="text" 
-              placeholder="CODE DJ (OPTIONNEL - POUR COMPTE GRATUIT)" 
+              placeholder="CODE DJ (OPTIONNEL)"
               className={`input-style border-[#D080A0] focus:border-[#D080A0] ${darkMode ? 'bg-black/40 text-white placeholder:text-[#D080A0]' : 'bg-white text-slate-900 placeholder:text-[#D080A0] shadow-sm'}`} 
               value={djCodeInput} 
               onChange={(e) => setDjCodeInput(e.target.value)} 
@@ -276,11 +256,11 @@ function RegisterContent({ darkMode }) {
           <MapPin className={`absolute left-5 top-1/2 -translate-y-1/2 ${darkMode ? 'text-gray-400' : 'text-slate-500'}`} size={18} />
           <input 
             type="text" 
-            placeholder="RECHERCHE TON ADRESSE" 
+            placeholder={isManualAddress ? "NUMÉRO ET NOM DE RUE" : "RECHERCHE TON ADRESSE"}
             required 
             className={`input-style ${darkMode ? 'bg-black/40 border-white/15 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`} 
             value={addressSearch} 
-            onChange={(e) => { setAddressSearch(e.target.value); setStreet(''); }} 
+            onChange={(e) => { setAddressSearch(e.target.value); if (!isManualAddress) { setStreet(''); setZip(''); setCity(''); } }}
           />
           
           {/* Menu suggestions adresse */}
@@ -289,37 +269,42 @@ function RegisterContent({ darkMode }) {
               darkMode ? 'bg-[#18082e] border-white/20 text-white' : 'bg-white border-slate-300 text-slate-900'
             }`}>
               {suggestions.map((s, i) => (
-                <div 
-                  key={i} 
-                  onClick={() => handleSelectAddress(s)} 
-                  className={`p-4 cursor-pointer text-[10px] font-bold uppercase border-b transition-colors ${
+                <button type="button" key={i} onClick={() => handleSelectAddress(s)}
+                  className={`block w-full text-left p-4 cursor-pointer text-xs font-bold uppercase border-b transition-colors ${
                     darkMode ? 'hover:bg-[#D080A0] border-white/10' : 'hover:bg-[#D080A0] border-slate-200'
                   }`}
                 >
                   {s.properties.label}
-                </div>
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Code postal et Ville */}
+        <button type="button" className="font-bold text-sm underline" onClick={() => {
+          setIsManualAddress(!isManualAddress);
+          setStreet(''); setZip(''); setCity(''); setAddressSearch('');
+        }}>
+          {isManualAddress ? "Revenir à la recherche automatique" : "Adresse introuvable ? Saisir manuellement"}
+        </button>
         <div className="grid grid-cols-2 gap-4">
           <input 
             type="text" 
             placeholder="CODE POSTAL" 
             required 
             className={`input-style !pl-5 ${darkMode ? 'bg-white/[0.02] border-white/15 text-white/70' : 'bg-slate-200 border-slate-300 text-slate-700'}`} 
-            value={zip} 
-            readOnly 
+            value={zip}
+            onChange={e => setZip(e.target.value)}
+            readOnly={!isManualAddress}
           />
           <input 
             type="text" 
             placeholder="VILLE" 
             required 
             className={`input-style !pl-5 ${darkMode ? 'bg-white/[0.02] border-white/15 text-white/70' : 'bg-slate-200 border-slate-300 text-slate-700'}`} 
-            value={city} 
-            readOnly 
+            value={city}
+            onChange={e => setCity(e.target.value)}
+            readOnly={!isManualAddress}
           />
         </div>
 
@@ -333,7 +318,7 @@ function RegisterContent({ darkMode }) {
             <Loader2 className="animate-spin" size={20} />
           ) : (
             <>
-              {googleUser ? 'FINALISER MON COMPTE' : 'CRÉER MON COMPTE'}
+              {profileUser ? 'FINALISER MON COMPTE' : 'CRÉER MON COMPTE'}
               <ArrowRight size={16} />
             </>
           )}
@@ -342,7 +327,7 @@ function RegisterContent({ darkMode }) {
 
       {/* Lien de redirection connexion */}
       <Link 
-        href="/login" 
+        href={authLink('/login', searchParams)}
         className={`block text-center mt-6 text-[10px] uppercase font-black tracking-widest no-underline italic transition-colors ${
           darkMode ? 'text-[#D080A0] hover:text-white' : 'text-[#D080A0] hover:text-slate-900'
         }`}

@@ -1,5 +1,7 @@
 "use client";
 
+import { hasAdminAccess } from '@/lib/access.mjs';
+
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, useMemo } from 'react';
 import ContractMailCheck from './ContractMailCheck';
@@ -45,14 +47,7 @@ import {
   ,ShoppingBag
 } from 'lucide-react';
 
-const PRICES = {
-  bronze: 29,
-  silver: 59,
-  gold_monthly: 99,
-  gold_annual: 990,
-  frame: 0.99,
-  usb: 15
-};
+const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
 const getShippingInfo = (event, user) => {
   const sources = [
@@ -172,8 +167,10 @@ export default function SuperAdmin() {
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (user) => {
-      const tokenResult = user ? await user.getIdTokenResult() : null;
-      setIsAuthenticated(Boolean(user && (tokenResult?.claims?.admin === true || user.email === 'damiendenne.nicolastual@outlook.fr')));
+      const allowed = await hasAdminAccess(user);
+      if (auth.currentUser !== user) return;
+      setIsAuthenticated(allowed);
+      if (user && !user.isAnonymous && !allowed) setLoginError("Ce compte n’a pas accès à la console.");
       setAuthLoading(false);
     });
   }, []);
@@ -184,35 +181,39 @@ export default function SuperAdmin() {
     const unsubEvents = onSnapshot(
       query(collection(db, "events"), orderBy("createdAt", "desc")),
       (snap) => {
-        setEvents(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setEvents(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
         setLoading(false);
+      },
+      () => {
+        setLoading(false);
+        setNotify({show: true, msg: "Impossible de charger les soirées. Recharge la page."});
       }
     );
 
     const unsubUsers = onSnapshot(
       query(collection(db, "users"), orderBy("createdAt", "desc")),
       (snap) => {
-        setUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setUsers(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
       }
     );
 
     const unsubFeedbacks = onSnapshot(
       query(collection(db, "publicFeedbacks"), orderBy("createdAt", "desc")),
       (snap) => {
-        setFeedbacks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setFeedbacks(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
       }
     );
     const unsubPhotoboothEmails = onSnapshot(collection(db, "photoboothEmails"), (snap) => {
-      setPhotoboothEmails(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setPhotoboothEmails(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
     });
     const unsubProducts = onSnapshot(
       query(collection(db, "products"), orderBy("createdAt", "desc")),
-      (snap) => setProducts(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (snap) => setProducts(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
       (error) => console.error('Erreur accès boutique super-admin:', error)
     );
     const unsubOrders = onSnapshot(
       query(collection(db, "orders"), orderBy("createdAt", "desc")),
-      (snap) => setOrders(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (snap) => setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
       (error) => console.error('Erreur accès commandes super-admin:', error)
     );
     const loadExternalEmails = async () => {
@@ -228,10 +229,7 @@ export default function SuperAdmin() {
       if (authResponse.ok) setAuthEmails((await authResponse.json()).users || []);
       if (resendResponse.ok) setResendEmails((await resendResponse.json()).users || []);
     };
-    const unsubExternalAuth = onAuthStateChanged(auth, (user) => {
-      if (user) loadExternalEmails();
-    });
-    auth.currentUser?.getIdToken(true).then((token) => fetch('/api/admin/contacts', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })).then((r) => r.ok ? r.json() : null).then((d) => d?.contacts && setServerContacts(d.contacts));
+    loadExternalEmails().catch(() => console.warn("Chargement des contacts indisponible."));
 
     return () => {
       unsubEvents();
@@ -240,7 +238,6 @@ export default function SuperAdmin() {
       unsubPhotoboothEmails();
       unsubProducts();
       unsubOrders();
-      unsubExternalAuth();
     };
   }, [isAuthenticated]);
 
@@ -311,52 +308,23 @@ export default function SuperAdmin() {
     setSubmittingLogin(true);
     try {
       await signInWithEmailAndPassword(auth, emailInput.trim(), passwordInput);
-      setIsAuthenticated(true);
     } catch {
       setLoginError("Identifiants incorrects.");
     }
     setSubmittingLogin(false);
   };
 
+  // Count actual recorded payments, not estimated prices inferred from account labels.
   const stats = useMemo(() => {
-    const s = {
-      bronze: { count: 0, ca: 0 },
-      silver: { count: 0, ca: 0 },
-      gold: { count: 0, ca: 0 },
-      frames: { count: 0, ca: 0 },
-      usb: { count: 0, ca: 0 },
-      totalCA: 0
+    const paid = orders.filter(order => ['paid', 'processing', 'shipped', 'delivered'].includes(order.status) &&
+      (order.currency || 'eur') === 'eur' && Number.isSafeInteger(order.amountTotal));
+    return {
+      total: paid.reduce((sum, order) => sum + order.amountTotal, 0) / 100,
+      plans: paid.filter(order => order.productType === 'subscription_upgrade')
+        .reduce((sum, order) => sum + order.amountTotal, 0) / 100,
+      frames: events.reduce((sum, item) => sum + (Array.isArray(item.unlockedFrames) ? item.unlockedFrames.length : 0), 0)
     };
-
-    users.forEach((u) => {
-      if (u.plan === "BRONZE") {
-        s.bronze.count++;
-        s.bronze.ca += PRICES.bronze;
-      }
-      if (u.plan === "SILVER") {
-        s.silver.count++;
-        s.silver.ca += PRICES.silver;
-      }
-      if (u.plan === "VIP GOLD") {
-        s.gold.count++;
-        s.gold.ca += u.billingCycle === "Annuel" ? PRICES.gold_annual : PRICES.gold_monthly;
-      }
-    });
-
-    events.forEach((e) => {
-      if (e.usbOrdered) {
-        s.usb.count++;
-        if (e.usbPaid) s.usb.ca += PRICES.usb;
-      }
-      if (e.unlockedFrames) {
-        s.frames.count += e.unlockedFrames.length;
-        s.frames.ca += e.unlockedFrames.length * PRICES.frame;
-      }
-    });
-
-    s.totalCA = s.bronze.ca + s.silver.ca + s.gold.ca + s.frames.ca + s.usb.ca;
-    return s;
-  }, [users, events]);
+  }, [orders, events]);
 
   const downloadAllPhotos = async (event) => {
     setDownloadingId(event.id);
@@ -443,10 +411,10 @@ export default function SuperAdmin() {
 
   // NOUVEAU : Fonction pour supprimer un client / utilisateur
   const deleteUser = async (userId) => {
-    if (!confirm("Voulez-vous supprimer définitivement ce client ?")) return;
+    if (!confirm("Supprimer la fiche de ce client ? Son compte de connexion et ses commandes seront conservés.")) return;
     try {
       await deleteDoc(doc(db, "users", userId));
-      setNotify({ show: true, msg: "CLIENT SUPPRIMÉ" });
+      setNotify({ show: true, msg: "FICHE CLIENT SUPPRIMÉE" });
       setTimeout(() => setNotify({ show: false, msg: "" }), 3000);
     } catch (e) {
       console.error("Erreur lors de la suppression du client :", e);
@@ -454,11 +422,18 @@ export default function SuperAdmin() {
     }
   };
 
+  const usbEvents = events.filter(e => (e.usbOrdered && e.paymentStatus !== "pending") || e.plan === "VIP GOLD");
+  const shippingFor = (event, user) => {
+    const order = orders.find(item => item.productType === 'extra_usb_event' &&
+      item.eventId === event.id && item.userId === event.userId && item.shippingInfo);
+    return getShippingInfo(order ? { ...event, shippingInfo: order.shippingInfo } : event, user);
+  };
+
   const updateUsbStatus = async (eventId, newStatus, trackingNumber = null) => {
     try {
       const eventData = events.find((e) => e.id === eventId);
       const user = users.find((u) => u.id === eventData.userId);
-      const shipping = getShippingInfo(eventData, user);
+      const shipping = shippingFor(eventData, user);
 
       const data = { usbStatus: newStatus };
       if (newStatus !== eventData.usbStatus) {
@@ -532,9 +507,7 @@ export default function SuperAdmin() {
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {darkMode ? (
             <>
-              <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#D080A0] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
-                <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
-              </svg>
+
               <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[130px]"></div>
             </>
           ) : (
@@ -609,7 +582,7 @@ export default function SuperAdmin() {
   }
 
   return (
-    <main className={`min-h-screen p-6 md:p-12 font-sans relative overflow-hidden transition-colors duration-300 ${
+    <main className={`min-h-screen p-6 pt-24 md:p-12 md:pt-24 font-sans relative overflow-hidden transition-colors duration-300 ${
       darkMode ? 'bg-gradient-to-b from-[#2d104d] via-[#210a3b] to-[#140427] text-white' : 'bg-[#f4f4f6] text-slate-900'
     }`}>
       {ThemeToggleBtn}
@@ -617,9 +590,7 @@ export default function SuperAdmin() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {darkMode ? (
           <>
-            <svg className="absolute -top-12 left-0 w-full h-[500px] text-[#D080A0] blur-xl opacity-90" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="currentColor" d="M0,160L60,176C120,192,240,224,360,213.3C480,203,600,149,720,154.7C840,160,960,224,1080,229.3C1200,235,1320,181,1380,154.7L1440,128L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,0,0Z"></path>
-            </svg>
+
             <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] rounded-full blur-[130px]"></div>
           </>
         ) : (
@@ -628,13 +599,13 @@ export default function SuperAdmin() {
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
-          <h1 className={`text-5xl md:text-6xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+        <header className="grid gap-5 mb-9 sm:grid-cols-[1fr_auto] items-center">
+          <h1 className={`text-3xl sm:text-5xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             CONSOLE <span className="bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#D080A0] bg-clip-text text-transparent">BOSS</span>
           </h1>
 
-          <nav className={`flex flex-wrap gap-2 p-1.5 rounded-full border backdrop-blur-xl shadow-lg ${
-            darkMode ? 'bg-white/[0.08] border-white/20' : 'bg-[#eaeaea] border-slate-300'
+          <nav aria-label="Rubriques de la console" className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 p-2 rounded-3xl row-start-3 sm:row-start-2 sm:col-span-2 border backdrop-blur-xl shadow-lg ${
+            darkMode ? 'bg-[#170c2c] border-white/20' : 'bg-[#eaeaea] border-slate-300'
           }`}>
             {[
               { id: "dashboard", label: "STATS", icon: <BarChart3 size={14} /> },
@@ -650,8 +621,9 @@ export default function SuperAdmin() {
             ].map((tab) => (
               <button
                 key={tab.id}
+                aria-pressed={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-full text-[10px] font-black uppercase transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-2 px-2 min-h-11 rounded-2xl text-[10px] font-black uppercase transition-all cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-gradient-to-r from-[#D080A0] via-[#D080A0] to-[#F0A0C0] text-white shadow-[0_0_20px_rgba(208,128,160,0.5)] border border-[#D080A0]'
                     : darkMode 
@@ -666,7 +638,7 @@ export default function SuperAdmin() {
           <button
             type="button"
             onClick={() => router.push('/agenda')}
-            className="flex shrink-0 items-center gap-2 rounded-full border border-[#D080A0]/60 bg-[#D080A0] px-5 py-3 text-[10px] font-black uppercase text-white shadow-lg transition hover:scale-105 hover:bg-[#bd6d8d]"
+            className="flex w-fit shrink-0 items-center gap-2 rounded-full border border-[#D080A0]/60 bg-[#D080A0] px-5 py-3 text-[10px] font-black uppercase text-white shadow-lg transition hover:scale-105 hover:bg-[#bd6d8d]"
           >
             <Calendar size={15} /> Mon agenda
           </button>
@@ -674,20 +646,22 @@ export default function SuperAdmin() {
 
         {activeTab === "dashboard" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4">
-            <StatCard label="CHIFFRE D'AFFAIRES" value={`${stats.totalCA.toFixed(0)}€`} icon={<Euro className="text-[#D080A0]" />} darkMode={darkMode} />
-            <StatCard label="ABONNEMENTS" value={`${(stats.bronze.ca + stats.silver.ca + stats.gold.ca).toFixed(0)}€`} icon={<Zap className="text-[#D080A0]" />} darkMode={darkMode} />
-            <StatCard label="CADRES UNITÉS" value={stats.frames.count} icon={<CheckCircle className="text-[#D080A0]" />} darkMode={darkMode} />
+            <p className="text-sm md:col-span-3">Montants des commandes enregistrées en euros, hors locations et paiements sans commande associée.</p>
+            <StatCard label="COMMANDES PAYÉES" value={euros.format(stats.total)} icon={<Euro className="text-[#D080A0]" />} darkMode={darkMode} />
+            <StatCard label="DONT FORFAITS" value={euros.format(stats.plans)} icon={<Zap className="text-[#D080A0]" />} darkMode={darkMode} />
+            <StatCard label="CADRES DÉBLOQUÉS" value={stats.frames} icon={<CheckCircle className="text-[#D080A0]" />} darkMode={darkMode} />
           </div>
         )}
 
         {activeTab === "avis" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in">
+            {!feedbacks.length && <p>Aucun avis déposé sur le site pour le moment.</p>}
             {feedbacks.map((f) => (
               <div key={f.id} className={`border p-8 rounded-[35px] relative group transition-all backdrop-blur-xl shadow-xl ${
                 darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white hover:border-[#D080A0]' : 'bg-white/90 border-slate-300 text-slate-950 hover:border-[#D080A0] shadow-slate-300/40'
               }`}>
                 <button 
-                  onClick={() => deleteFeedback(f.id)}
+                  aria-label="Supprimer cet avis" onClick={() => deleteFeedback(f.id)}
                   className={`absolute top-6 right-6 transition-colors cursor-pointer ${darkMode ? 'text-gray-400 hover:text-[#D080A0]' : 'text-slate-400 hover:text-[#D080A0]'}`}
                 >
                   <Trash2 size={18} />
@@ -702,9 +676,7 @@ export default function SuperAdmin() {
                 <p className="text-lg font-bold italic mb-6 leading-tight">&ldquo;{f.message}&rdquo;</p>
 
                 <div className={`space-y-3 pt-6 border-t ${darkMode ? 'border-white/10' : 'border-slate-200'}`}>
-                  <div className={`flex items-center gap-3 text-[10px] font-black uppercase tracking-wider ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>
-                    <Mail size={14} className="text-[#D080A0]" /> {f.email}
-                  </div>
+                  {f.email && <p className="text-sm">{f.email}</p>}
                   <div className="flex items-center gap-3 text-[9px] font-black uppercase tracking-widest text-gray-400">
                     <Calendar size={14} /> {f.createdAt?.toDate().toLocaleDateString('fr-FR')}
                   </div>
@@ -713,8 +685,7 @@ export default function SuperAdmin() {
                   </div>
                 </div>
 
-                <a 
-                  href={`mailto:${f.email}?subject=Votre avis sur PartyLens`}
+                {f.email && <a href={`mailto:${f.email}?subject=Votre avis sur PartyLens`}
                   className={`mt-6 block text-center py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all no-underline shadow-md ${
                     darkMode 
                       ? 'bg-white/15 hover:bg-white text-white hover:text-[#D080A0] border border-white/25' 
@@ -722,7 +693,7 @@ export default function SuperAdmin() {
                   }`}
                 >
                   Répondre par Email
-                </a>
+                </a>}
               </div>
             ))}
           </div>
@@ -741,12 +712,12 @@ export default function SuperAdmin() {
               }),
               ...authEmails.filter((u) => u.email).map((u) => [u.email.toLowerCase(), { email: u.email, source: 'Firebase Authentication', date: null }]),
               ...resendEmails.filter((u) => u.email).map((u) => [u.email.toLowerCase(), { email: u.email, source: 'Resend', date: null }]),
-              ...serverContacts.map((u) => [u.email.toLowerCase(), { ...u, date: null }]),
-              ...photoboothEmails.map((e) => [e.email.toLowerCase(), { email: e.email, source: 'Photobooth', date: e.createdAt }])
+              ...serverContacts.filter(u => u.email).map((u) => [u.email.toLowerCase(), { ...u, date: null }]),
+              ...photoboothEmails.filter(e => e.email).map((e) => [e.email.toLowerCase(), { email: e.email, source: 'Photobooth', date: e.createdAt }])
             ]).values()].sort((a, b) => (b.date?.seconds || 0) - (a.date?.seconds || 0)).map((item) => (
-              <div key={item.email} className={`flex items-center justify-between gap-4 p-5 rounded-2xl border ${darkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'}`}>
+              <div key={item.email} className={`flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl border ${darkMode ? 'bg-white/5 border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'}`}>
                 <div><Mail size={16} className="inline mr-3 text-[#D080A0]" /><span className="font-bold">{item.email}</span></div>
-                <div className="flex items-center gap-3"><span className="text-[10px] uppercase font-black opacity-60">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-[#D080A0] text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-[#D080A0] text-white text-[10px] font-black uppercase">Promo</button></div>
+                <div className="flex flex-wrap items-center gap-3"><span className="text-[10px] uppercase font-black">{item.source}</span><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}`)} className="rounded-lg px-3 py-2 bg-[#D080A0] text-white text-[10px] font-black uppercase">Écrire</button><button type="button" onClick={() => router.push(`/super-admin/email?to=${encodeURIComponent(item.email)}&promo=1`)} className="rounded-lg px-3 py-2 bg-[#D080A0] text-white text-[10px] font-black uppercase">Promo</button></div>
               </div>
             ))}
           </div>
@@ -806,7 +777,7 @@ export default function SuperAdmin() {
                   <strong className="text-[#D080A0]">{(Number(order.amountTotal || 0) / 100).toFixed(2)} €</strong>
                 </div>
                 <div className="mt-4 space-y-1 text-sm">{(order.items || []).map((item, index) => <p key={`${order.id}-${index}`}>{item.name} × {item.quantity}</p>)}</div>
-                <div className="mt-4 flex flex-wrap items-center gap-3"><label className="text-[10px] font-black uppercase opacity-70">Statut</label><select value={order.status || 'paid'} onChange={(e) => updateOrderStatus(order, e.target.value)} className="rounded-lg border border-[#D080A0] bg-black/20 px-3 py-2 text-xs font-black uppercase text-[#D080A0]"><option value="pending">En attente</option><option value="paid">Payée</option><option value="processing">En préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select><button type="button" onClick={() => downloadOrderInvoice(order)} className="rounded-lg bg-[#D080A0] px-4 py-2 text-[10px] font-black uppercase text-white">Télécharger la facture PDF</button></div>
+                <div className="mt-4 flex flex-wrap items-center gap-3"><label className="text-[10px] font-black uppercase opacity-70">Statut</label><select aria-label="Statut de la commande" value={order.status || 'paid'} onChange={(e) => updateOrderStatus(order, e.target.value)} className="rounded-lg border border-[#D080A0] bg-black/20 px-3 py-2 text-xs font-black uppercase text-[#D080A0]"><option value="pending">En attente</option><option value="paid">Payée</option><option value="processing">En préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select><button type="button" onClick={() => downloadOrderInvoice(order)} className="rounded-lg bg-[#D080A0] px-4 py-2 text-[10px] font-black uppercase text-white">Télécharger la facture PDF</button></div>
               </div>
             ))}
           </div>
@@ -829,7 +800,7 @@ export default function SuperAdmin() {
                         : 'bg-white/90 border-slate-300 text-slate-900 hover:border-[#D080A0] shadow-slate-300/40'
                     }`}
                   >
-                    <div className="flex-grow min-w-[250px]">
+                    <div className="flex-grow min-w-0">
                       <p className="text-[10px] font-black text-[#D080A0] uppercase tracking-widest mb-1">
                         {e.plan || "PLAN GRATUIT / BRONZE"} {e.usbOrdered ? "• Option USB" : ""}
                       </p>
@@ -878,9 +849,10 @@ export default function SuperAdmin() {
 
         {activeTab === "logistique" && (
           <div className="grid gap-6 animate-in fade-in">
-            {events.filter((e) => e.usbOrdered || e.plan === "VIP GOLD").map((e) => {
+            {usbEvents.length === 0 && <p className="py-5 text-center">Aucune clé USB à préparer pour le moment.</p>}
+            {usbEvents.map((e) => {
               const user = users.find((u) => u.id === e.userId);
-              const shipping = getShippingInfo(e, user);
+              const shipping = shippingFor(e, user);
               const hasShipping = hasShippingInfo(shipping);
 
               return (
@@ -892,7 +864,7 @@ export default function SuperAdmin() {
                       : 'bg-white/90 border-slate-300 text-slate-900 hover:border-[#D080A0] shadow-slate-300/40'
                   }`}
                 >
-                  <div className="flex-grow min-w-[250px]">
+                  <div className="flex-grow min-w-0">
                     <p className="text-[10px] font-black text-[#D080A0] uppercase tracking-widest mb-1">
                       {e.usbStatus || "VALIDÉE"}
                     </p>
@@ -920,12 +892,14 @@ export default function SuperAdmin() {
                   <div className="flex flex-col sm:flex-row items-center gap-4">
                     <div className="flex flex-col gap-2">
                       <select
+                        aria-label="État de la livraison USB"
                         value={e.usbStatus || "en attente"}
                         onChange={(ev) => updateUsbStatus(e.id, ev.target.value)}
                         className={`border px-4 py-2 rounded-xl text-xs font-bold outline-none cursor-pointer ${
                           darkMode ? 'bg-black/40 border-white/20 text-white focus:border-[#D080A0]' : 'bg-white border-slate-300 text-slate-900 focus:border-[#D080A0] shadow-sm'
                         }`}
                       >
+                        <option value="validée">Validée</option>
                         <option value="en attente" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>En attente</option>
                         <option value="en préparation" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>En préparation</option>
                         <option value="envoyé" className={darkMode ? "bg-[#D080A0]" : "bg-white"}>Envoyé</option>
@@ -934,7 +908,7 @@ export default function SuperAdmin() {
                         type="text"
                         placeholder="N° de suivi Colissimo"
                         defaultValue={e.trackingNumber || ""}
-                        onBlur={(ev) => updateUsbStatus(e.id, e.usbStatus || "en attente", ev.target.value)}
+                        onBlur={(ev) => { if (ev.target.value !== (e.trackingNumber || "")) updateUsbStatus(e.id, e.usbStatus || "en attente", ev.target.value); }}
                         className={`border px-4 py-2 rounded-xl text-xs font-bold outline-none ${
                           darkMode ? 'bg-black/40 border-white/20 text-white focus:border-[#D080A0] placeholder:text-gray-500' : 'bg-white border-slate-300 text-slate-900 focus:border-[#D080A0] placeholder:text-slate-400 shadow-sm'
                         }`}
@@ -975,7 +949,7 @@ export default function SuperAdmin() {
               <p className={`text-center text-xs italic ${darkMode ? 'text-gray-400' : 'text-slate-500'}`}>Aucun client enregistré pour le moment.</p>
             ) : (
               users.map((u) => (
-                <div key={u.id} className={`border p-8 rounded-[40px] flex justify-between items-center backdrop-blur-xl shadow-xl ${
+                <div key={u.id} className={`border p-5 sm:p-8 rounded-[40px] flex flex-wrap gap-4 justify-between items-center backdrop-blur-xl shadow-xl ${
                   darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
                 }`}>
                   <div>
@@ -984,8 +958,8 @@ export default function SuperAdmin() {
                     <p className="text-[10px] text-gray-400 mt-1">ID : {u.id}</p>
                   </div>
                   
-                  <div className="flex items-center gap-6">
-                    <div className="text-right">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="sm:text-right">
                       <p className={`text-xs font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{u.email}</p>
                       <p className="text-[10px] text-gray-400">Inscrit le {u.createdAt?.toDate?.()?.toLocaleDateString('fr-FR') || "N/A"}</p>
                     </div>
@@ -995,7 +969,7 @@ export default function SuperAdmin() {
                     <button
                       onClick={() => deleteUser(u.id)}
                       className="bg-[#D080A0] hover:bg-[#D080A0] text-[#D080A0] hover:text-white p-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all border border-[#D080A0] flex items-center gap-2 cursor-pointer"
-                      title="Supprimer le client"
+                      title="Supprimer la fiche client"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -1010,8 +984,13 @@ export default function SuperAdmin() {
           <div className={`border p-10 rounded-[40px] backdrop-blur-xl text-center shadow-xl ${
             darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
           }`}>
-            <h3 className="text-2xl font-black italic mb-4">Espace DJs / Régie</h3>
-            <p className={`text-xs ${darkMode ? 'text-[#D080A0]' : 'text-slate-600'}`}>Gestion centralisée des accès DJ et des demandes de titres en temps réel.</p>
+            <h3 className="text-2xl font-black italic mb-4">Prestataires et DJ</h3>
+            <p className={`text-xs ${darkMode ? 'text-[#D080A0]' : 'text-slate-600'}`}>{users.some(u => u.role === 'dj') ? "Ouvrir une fiche DJ" : "Aucun DJ inscrit pour le moment."}</p>
+            <div className="mt-4 grid gap-2">
+              {users.filter(u => u.role === 'dj').map(u => (
+                <button key={u.id} onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="rounded-2xl border p-3 font-bold">{u.name || u.email || u.id}</button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -1027,12 +1006,12 @@ export default function SuperAdmin() {
 
 function StatCard({ label, value, icon, darkMode }) {
   return (
-    <div className={`border p-8 rounded-[30px] flex items-center justify-between backdrop-blur-xl shadow-xl transition-all ${
+    <div className={`border p-5 rounded-[30px] flex flex-wrap gap-3 items-center justify-between backdrop-blur-xl shadow-xl transition-all ${
       darkMode ? 'bg-[#170c2c]/80 border-white/20 text-white' : 'bg-white/90 border-slate-300 text-slate-900 shadow-slate-300/40'
     }`}>
       <div>
         <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${darkMode ? 'text-[#D080A0]' : 'text-[#D080A0]'}`}>{label}</p>
-        <p className={`text-4xl font-black italic tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>{value}</p>
+        <p className={`text-2xl lg:text-3xl font-black italic tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>{value}</p>
       </div>
       <div className={`p-4 rounded-2xl border shadow-inner ${darkMode ? 'bg-black/40 border-white/10' : 'bg-slate-100 border-slate-200'}`}>
         {icon}

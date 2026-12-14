@@ -1,5 +1,7 @@
 "use client";
 
+import { hasAdminAccess } from '@/lib/access.mjs';
+
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -23,8 +25,9 @@ export default function SuperAdminClientPage() {
   const [downloading, setDownloading] = useState('');
 
   useEffect(() => onAuthStateChanged(auth, async (user) => {
-    const claims = user ? await user.getIdTokenResult() : null;
-    if (!user || !(claims?.claims?.admin === true || (user.emailVerified && user.email === 'damiendenne.nicolastual@outlook.fr'))) {
+    const allowed = await hasAdminAccess(user);
+    if (auth.currentUser !== user) return;
+    if (!allowed) {
       router.replace('/super-admin');
       return;
     }

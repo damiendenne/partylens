@@ -14,6 +14,7 @@ export default function GaleriePage() {
   const { eventId } = useParams();
   const router = useRouter();
   
+  const [mediaError, setMediaError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -26,44 +27,34 @@ export default function GaleriePage() {
   useEffect(() => {
     if (!eventId) return;
 
-    const unsubAuth = onAuthStateChanged(auth, async (user) => {
-      if (!user) { router.push('/login'); return; }
-
+    let version = 0;
+    let cleanup = () => {};
+    const unsubAuth = onAuthStateChanged(auth, async user => {
+      const current = ++version;
+      cleanup();
+      setLoading(true);
+      if (!user || user.isAnonymous) return router.replace('/login');
       try {
-        const eventDoc = await getDoc(doc(db, "events", eventId));
-        if (eventDoc.exists()) {
-          const event = eventDoc.data();
-          const allowed = event.userId === user.uid || (Array.isArray(event.collaborators) && event.collaborators.includes(user.uid));
-          if (!allowed) { router.push('/admin'); return; }
-          setEventName(event.eventName);
-        } else {
-          router.push('/admin');
-          return;
-        }
-
-        // Écoute des Photos
-        const qPhotos = query(collection(db, "events", eventId, "photos"));
-        const unsubPhotos = onSnapshot(qPhotos, (snap) => {
-          setPhotos(snap.docs.map(d => ({ id: d.id, isVideo: false, ...d.data() })).filter((photo) => photo.moderationStatus !== 'blocked'));
-        });
-
-        // Écoute des Vidéos
-        const qVideos = query(collection(db, "events", eventId, "videos"));
-        const unsubVideos = onSnapshot(qVideos, (snap) => {
-          setVideos(snap.docs.map(d => ({ id: d.id, isVideo: true, ...d.data() })));
-        });
-
-        return () => {
-          unsubPhotos();
-          unsubVideos();
-        };
-      } catch (e) {
-        console.error("Erreur de chargement", e);
-        setLoading(false);
+        const snap = await getDoc(doc(db, "events", eventId));
+        if (version !== current) return;
+        const event = snap.data();
+        if (!event || !(event.userId === user.uid || event.collaborators?.includes(user.uid))) return router.replace('/admin');
+        setEventName(event.eventName);
+        const pending = new Set(['photos', 'videos']);
+        const subscribe = (name, update) => onSnapshot(collection(db, 'events', eventId, name), snapshot => {
+          update(snapshot.docs.map(d => ({ id: d.id, isVideo: name === 'videos', ...d.data() }))
+            .filter(media => media.moderationStatus !== 'blocked'));
+          pending.delete(name);
+          if (!pending.size) setLoading(false);
+        }, () => setMediaError(true));
+        const photos = subscribe('photos', setPhotos);
+        const videos = subscribe('videos', setVideos);
+        cleanup = () => { photos(); videos(); };
+      } catch {
+        if (current === version) setMediaError(true);
       }
     });
-
-    return () => unsubAuth();
+    return () => { version++; unsubAuth(); cleanup(); };
   }, [eventId, router]);
 
   const mediaItems = useMemo(() => [...photos, ...videos].sort((a, b) => {
@@ -71,11 +62,6 @@ export default function GaleriePage() {
       const dateB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0;
       return dateB - dateA;
     }), [photos, videos]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   const downloadSingleMedia = async (url, index, isVideo) => {
     try {
@@ -154,6 +140,7 @@ export default function GaleriePage() {
     }
   };
 
+  if (mediaError) return <main className="p-8" role="alert">Impossible de charger la galerie. <button className="underline" onClick={() => location.reload()}>Réessayer</button></main>;
   if (loading) return (
     <div className={`min-h-screen flex flex-col items-center justify-center transition-colors duration-300 ${darkMode ? 'bg-[#0f071e] text-slate-100' : 'bg-[#f4f4f6] text-slate-900'}`}>
       <Loader2 className="animate-spin text-[#D080A0] mb-4" size={40} />
@@ -197,7 +184,7 @@ export default function GaleriePage() {
         <header className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="flex items-center gap-4">
             <Link 
-              href="/admin" 
+              href="/admin" aria-label="Retour à mon espace"
               className={`p-3 rounded-xl transition-all border ${
                 darkMode ? 'bg-white/[0.04] text-slate-200 border-white/10 hover:bg-white/[0.08]' : 'bg-[#dedede] text-slate-700 border-slate-300 hover:bg-[#dedede]'
               }`}
