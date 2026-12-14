@@ -168,6 +168,10 @@ export default function HomePage() {
         
         {/* LOGO */}
         <Logo className="mb-14" classNameLogo="w-50" classNameText="text-8xl mt-24"/>
+
+        <h1 className={`mb-5 max-w-4xl text-center text-3xl font-black uppercase leading-tight md:text-5xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+          Photobooth et animations photo pour mariage, anniversaire et soirée
+        </h1>
         
         {/* SLOGAN */}
         <p className={`text-lg md:text-xl mb-10 max-w-xl text-center font-semibold leading-relaxed ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>

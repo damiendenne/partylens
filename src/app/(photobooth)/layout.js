@@ -1,3 +1,5 @@
+export const metadata = { robots: { index: false, follow: false, noarchive: true } };
+
 export default function PhotoboothLayout({ children, mode = "dark" }) {
   const darkMode = mode === "dark";
 

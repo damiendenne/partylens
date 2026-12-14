@@ -1,6 +1,13 @@
 export default function robots() {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/super-admin', '/api', '/login', '/register'] }],
-    sitemap: 'https://www.partylens.fr/sitemap.xml',
+    rules: [
+      {
+        userAgent: "*",
+        allow: ["/"],
+        disallow: ["/api/"],
+      },
+    ],
+    sitemap: "https://partylens.fr/sitemap.xml",
+    host: "https://partylens.fr",
   };
 }
