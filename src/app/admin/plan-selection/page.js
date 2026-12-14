@@ -170,17 +170,17 @@ export default function PlanSelection() {
                 </span>
               </div>
               <p className={`text-sm leading-relaxed mb-8 ${darkMode ? 'text-white/80' : 'text-slate-700'}`}>
-                Découvre PartyLens et teste la création d’un événement gratuitement, sans saisir de carte bancaire.
+                Découvre PartyLens sans carte bancaire. L’essai dure 7 jours après la création de la soirée.
               </p>
               <div className="space-y-3 mb-8">
-                {["1 événement de test", "Accès aux outils de régie", "Aucun paiement demandé"].map((item) => (
+                {["1 soirée pendant 7 jours", "Photobooth et 5 photos maximum", "Galerie, livre d’or et demandes invités désactivés", "Aucun paiement demandé"].map((item) => (
                   <div key={item} className={`flex items-start gap-3 text-xs font-bold ${darkMode ? 'text-white/90' : 'text-slate-800'}`}>
                     <Check size={16} className="text-[#D080A0] shrink-0 mt-0.5" strokeWidth={3} /> {item}
                   </div>
                 ))}
               </div>
               <p className={`text-xs leading-relaxed mb-6 ${darkMode ? 'text-white/60' : 'text-slate-600'}`}>
-                Après cet événement de test, un forfait sera nécessaire pour en créer un autre.
+                Après 7 jours, le lien invité expire. Un forfait sera nécessaire pour créer une autre soirée ou utiliser les fonctions complètes.
               </p>
             </div>
             <button

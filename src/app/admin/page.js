@@ -202,15 +202,16 @@ function AdminContent() {
       djCode,
       plan: userData?.plan || 'BRONZE',
       createdAt: serverTimestamp(),
+      ...(userData?.plan === 'DEMO' ? { demoExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) } : {}),
       status: "active",
       frameUrl: "",
       usbOrdered: false,
       guestOptions: {
         photobooth: true,
-        gallery: true,
-        guestbook: true,
+        gallery: userData?.plan !== 'DEMO',
+        guestbook: userData?.plan !== 'DEMO',
         mediaUpload: true,
-        musicRequests: true,
+        musicRequests: userData?.plan !== 'DEMO',
         karaokeRequests: false
       }
     };
@@ -324,6 +325,11 @@ function AdminContent() {
   };
 
   const handleToggleGuestOption = async (eventId, option, enabled) => {
+    if (myEvents.find((event) => event.id === eventId)?.plan === 'DEMO') {
+      setNotify({ show: true, msg: "LES OPTIONS INVITÉS SONT LIMITÉES PENDANT L’ESSAI." });
+      setTimeout(() => setNotify({ show: false, msg: "" }), 3000);
+      return;
+    }
     try {
       await updateDoc(doc(db, "events", eventId), {
         [`guestOptions.${option}`]: enabled

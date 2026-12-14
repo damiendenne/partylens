@@ -17,7 +17,15 @@ export default function EventBoundary({ children }) {
 
   useEffect(() => {
     return onSnapshot(doc(db, "events", eventId), snapshot => {
-      if (snapshot.exists()) setResult({ eventId, event: snapshot.data() });
+      if (snapshot.exists()) {
+        const event = snapshot.data();
+        const expiry = event.demoExpiresAt?.toDate?.() || (event.demoExpiresAt ? new Date(event.demoExpiresAt) : null);
+        if (event.plan === 'DEMO' && expiry && expiry.getTime() <= Date.now()) {
+          setResult({ eventId, error: "La période d’essai de cette soirée est terminée. Contacte l’organisateur pour la réactiver." });
+          return;
+        }
+        setResult({ eventId, event });
+      }
       else setResult({ eventId, error: "Événement introuvable. Vérifie le lien auprès de l’organisateur." });
     }, () => setResult({ eventId, error: "Impossible de charger l’événement. Vérifie ta connexion." }));
   }, [eventId, attempt]);
