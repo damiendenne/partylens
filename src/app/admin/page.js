@@ -171,7 +171,7 @@ function AdminContent() {
   };
 
   const isPlanValid = () => {
-    if (user?.emailVerified && user.email?.toLowerCase() === FREE_OWNER_EMAIL) return true;
+    if (user?.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) return true;
     if (!userData?.plan) return false;
     if (userData.plan === "DEMO") {
       if (myEvents && myEvents.length > 0) {

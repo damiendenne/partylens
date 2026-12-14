@@ -36,7 +36,7 @@ export default function PlanSelection() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser && !currentUser.isAnonymous) {
-        if (currentUser.emailVerified && currentUser.email?.toLowerCase() === FREE_OWNER_EMAIL) {
+        if (currentUser.email?.trim().toLowerCase() === FREE_OWNER_EMAIL) {
           router.replace('/admin');
           return;
         }

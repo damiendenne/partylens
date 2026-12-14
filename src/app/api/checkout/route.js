@@ -183,6 +183,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Utilisateur manquant." }, { status: 400 });
     }
 
+    if (authUser.email?.trim().toLowerCase() === 'damiendenne.nicolastual@outlook.fr' && planId !== 'usb_only') {
+      return NextResponse.json({ error: "Le compte propriétaire PartyLens bénéficie de l’accès gratuit." }, { status: 403 });
+    }
+
     const lineItems = [];
 
     // Logique d'ajout des articles dans le panier Stripe
