@@ -13,6 +13,7 @@ import { moderateImage } from "@/lib/moderateImage";
 import Link from "next/link";
 
 import { savePhotoLocally, getQueuedPhotos, removeQueuedPhoto } from "@/lib/photoQueue";
+import { saveEventPhoto } from "@/lib/demoPhotoLimit";
 
 const PHOTO_BACKDROP_ASSETS = {
   "birthday-rose": { src: "/photobooth-backgrounds/anniversaire-plum.jpg", title: "JOYEUX ANNIVERSAIRE" },
@@ -339,7 +340,7 @@ export default function PhotoboothPage({ params }) {
         const url = await getDownloadURL(storageRef);
         const moderation = await moderateImage(url);
         if (!moderation.allowed) {
-          await setDoc(doc(db, "events", eventId, "photos", queuedPhoto.id), {
+          await saveEventPhoto(db, eventId, queuedPhoto.id, {
             url,
             frameNumber: queuedPhoto.frameNumber,
             createdAt: queuedPhoto.createdAt,
@@ -349,7 +350,7 @@ export default function PhotoboothPage({ params }) {
           await removeQueuedPhoto(queuedPhoto.id);
           continue;
         }
-        await setDoc(doc(db, "events", eventId, "photos", queuedPhoto.id), {
+        await saveEventPhoto(db, eventId, queuedPhoto.id, {
           url,
           frameNumber: queuedPhoto.frameNumber,
           createdAt: queuedPhoto.createdAt,
@@ -1035,7 +1036,7 @@ export default function PhotoboothPage({ params }) {
 
         const moderation = await moderateImage(url);
         if (!moderation.allowed) {
-          await setDoc(doc(db, "events", eventId, "photos", photoId), {
+          await saveEventPhoto(db, eventId, photoId, {
             url,
             frameNumber: selectedFrameNumber,
             createdAt: serverTimestamp(),
@@ -1049,7 +1050,7 @@ export default function PhotoboothPage({ params }) {
         }
         setCapturedPhotoUrl(url);
 
-        await setDoc(doc(db, "events", eventId, "photos", photoId), {
+        await saveEventPhoto(db, eventId, photoId, {
           url,
           frameNumber: selectedFrameNumber,
           createdAt: serverTimestamp(),

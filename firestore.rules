@@ -48,13 +48,25 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if ownsEvent(eventId) || isAdmin();
+      allow update: if isAdmin() || (ownsEvent(eventId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['demoPhotoCount'])
+        && resource.data.plan == 'DEMO'
+        && request.resource.data.get('demoPhotoCount', 0) == resource.data.get('demoPhotoCount', 0) + 1
+        && request.resource.data.demoPhotoCount <= 5)
+        || (ownsEvent(eventId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['demoPhotoCount']));
+      allow delete: if ownsEvent(eventId) || isAdmin();
       match /{subcollection}/{itemId} {
         allow read: if true;
         allow create: if signedIn() && eventExists(eventId) && (
           (subcollection == 'photos'
             && request.resource.data.keys().hasOnly(['url', 'createdAt', 'frameNumber', 'type', 'moderationStatus'])
             && shortText(request.resource.data.url, 2000)
+            && (get(/databases/$(database)/documents/events/$(eventId)).data.plan != 'DEMO'
+              || (get(/databases/$(database)/documents/events/$(eventId)).data.get('demoPhotoCount', 0) < 5
+                && getAfter(/databases/$(database)/documents/events/$(eventId)).data.demoPhotoCount
+                  == get(/databases/$(database)/documents/events/$(eventId)).data.get('demoPhotoCount', 0) + 1
+                && getAfter(/databases/$(database)/documents/events/$(eventId)).data.demoPhotoCount <= 5))
             && (!('moderationStatus' in request.resource.data) || request.resource.data.moderationStatus in ['approved', 'blocked'])) ||
           (subcollection == 'videos'
             && request.resource.data.keys().hasOnly(['url', 'createdAt'])

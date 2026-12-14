@@ -12,6 +12,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { moderateImage } from '@/lib/moderateImage';
+import { saveEventPhoto } from '@/lib/demoPhotoLimit';
 
 export default function GuestPage({ params }) {
   const unwrappedParams = use(params);
@@ -187,8 +188,9 @@ export default function GuestPage({ params }) {
       await ensureGuestSession();
       if (eventData?.plan === "DEMO") {
         const photosSnapshot = await getDocs(query(collection(db, "events", eventId, "photos")));
-        if (photosSnapshot.size >= 5 || (photosSnapshot.size + selectedFiles.length) > 5) {
-          alert(`Limite de 5 photos pour la version démo ! (Actuelles : ${photosSnapshot.size})`);
+        const remaining = Math.max(0, 5 - (eventData.demoPhotoCount ?? photosSnapshot.size));
+        if (remaining === 0 || selectedFiles.filter((file) => !file.type.startsWith('video/')).length > remaining) {
+          alert(`Limite de 5 photos pour la version démo ! Il en reste ${remaining}.`);
           setFile(null);
           fileInput.value = "";
           setLoading(false);
@@ -232,11 +234,13 @@ export default function GuestPage({ params }) {
             isBlockedByModeration = true;
           }
         }
-        await addDoc(collection(db, "events", eventId, targetCollection), {
+        const photoData = {
           url,
           ...(isVideo ? {} : { moderationStatus: isBlockedByModeration ? "blocked" : "approved" }),
           createdAt: serverTimestamp()
-        });
+        };
+        if (isVideo) await addDoc(collection(db, "events", eventId, targetCollection), photoData);
+        else await saveEventPhoto(db, eventId, storageRef.name.split('/').pop(), photoData);
       }
 
       const publishedCount = selectedFiles.length - blockedCount;
