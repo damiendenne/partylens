@@ -366,18 +366,6 @@ export default function PhotoboothPage({ params }) {
       }, {
         number: 30,
         url: '/photobooth-frames/30.png'
-      }, {
-        number: 31,
-        url: '/photobooth-frames/31.png'
-      }, {
-        number: 32,
-        url: '/photobooth-frames/32.png'
-      }, {
-        number: 33,
-        url: '/photobooth-frames/33.png'
-      }, {
-        number: 34,
-        url: '/photobooth-frames/34.png'
       }];
 
       const storedFrames = await Promise.all(Array.from({ length: 26 }, (_, offset) => {

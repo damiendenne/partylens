@@ -72,7 +72,7 @@ export async function POST(req) {
           if (!reservationSnap.exists) throw new Error('Réservation photobooth introuvable.');
           if (availabilitySnap.exists && availabilitySnap.data()?.reservationId !== reservationId) throw new Error('La date photobooth est déjà utilisée.');
           transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', depositStatus: session.metadata?.depositPaymentMethod === 'cheque' ? 'cheque_pending' : 'held', depositPaymentMethod: session.metadata?.depositPaymentMethod || 'card', stripeSessionId: session.id, paymentIntentId: session.payment_intent || '', paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-          transaction.set(availabilityRef, { date, status: 'reserved', label: `Réservé — ${session.metadata?.name || 'Client'}`, reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          transaction.set(availabilityRef, { date, status: 'reserved', label: 'Réservé', reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
         });
         const rentalUserId = session.metadata?.userId || session.client_reference_id;
         if (rentalUserId) {

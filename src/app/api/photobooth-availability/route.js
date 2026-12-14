@@ -20,7 +20,7 @@ export async function POST(request) {
         const linkedReservation = linkedReservationRef ? await transaction.get(linkedReservationRef) : null;
         const activeLinkedReservation = linkedReservation?.exists && ["pending", "confirmed"].includes(linkedReservation.data()?.status);
         if (activeLinkedReservation) throw new Error("Cette date contient déjà une réservation active.");
-        transaction.set(ref, { date, status: "reserved", label: `Réservé — ${booking.name.trim()}`, reservationId: reservationRef.id, manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+        transaction.set(ref, { date, status: "reserved", label: "Réservé", reservationId: reservationRef.id, manual: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
         transaction.set(reservationRef, {
           date, name: booking.name.trim().slice(0, 120), email: booking.email.trim().toLowerCase().slice(0, 254), phone: booking.phone.trim().slice(0, 40), address: booking.address.trim().slice(0, 300),
           deliveryTime: booking.deliveryTime || "10:00", pickupTime: booking.pickupTime || booking.deliveryTime || "10:00", projector: Boolean(booking.projector), printsQuantity: Number(booking.printsQuantity) || 0,

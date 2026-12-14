@@ -88,16 +88,37 @@ export async function POST(req) {
 
     if (body.purchaseType === 'product_order') {
       const cartItems = Array.isArray(body.cartItems) ? body.cartItems : [];
-      if (!cartItems.length) return NextResponse.json({ error: 'Panier vide.' }, { status: 400 });
+      if (!cartItems.length || cartItems.length > 30) return NextResponse.json({ error: 'Panier vide ou trop volumineux.' }, { status: 400 });
       const siteOrigin = new URL(req.url).origin;
 
-      const lineItems = cartItems.map((item) => ({
+      // Never trust prices, names, or quantities sent by the browser.
+      let normalizedItems;
+      try {
+        normalizedItems = await Promise.all(cartItems.map(async (item) => {
+          const productId = String(item?.id || '');
+          const quantity = Number(item?.quantity);
+          if (!productId || productId.length > 200 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+            throw new Error('Un article du panier est invalide.');
+          }
+          const productSnap = await adminDb.collection('products').doc(productId).get();
+          if (!productSnap.exists || productSnap.data()?.active === false) throw new Error('Un article du panier n’est plus disponible.');
+          const product = productSnap.data();
+          const price = Number(product.price);
+          if (!Number.isFinite(price) || price < 0 || price > 100000) throw new Error('Le prix d’un article est invalide.');
+          const customization = product.customizable ? String(item.customization || '').trim().slice(0, 2000) : '';
+          if (product.customizable && !customization) throw new Error('Ajoute les détails de personnalisation demandés.');
+          return { id: productId, name: String(product.name || 'Article PartyLens').slice(0, 250), price, quantity, customization };
+        }));
+      } catch (validationError) {
+        return NextResponse.json({ error: validationError.message || 'Un article du panier est invalide.' }, { status: 400 });
+      }
+      const lineItems = normalizedItems.map((item) => ({
         price_data: {
           currency: 'eur',
-          product_data: { name: String(item.name || 'Article PartyLens').slice(0, 250) },
-          unit_amount: Math.round(Number(item.price) * 100)
+          product_data: { name: item.name },
+          unit_amount: Math.round(item.price * 100)
         },
-        quantity: Math.max(1, Math.min(99, Number(item.quantity) || 1))
+        quantity: item.quantity
       }));
 
       const session = await stripe.checkout.sessions.create({
@@ -112,8 +133,7 @@ export async function POST(req) {
         metadata: {
           purchaseType: 'product_order',
           userId: authUser.uid,
-          customerName: String(body.customerName || '').slice(0, 150),
-          items: JSON.stringify(cartItems).slice(0, 450)
+          customerName: String(body.customerName || '').slice(0, 150)
         }
       });
       await adminDb.collection('orders').doc(session.id).set({
@@ -121,7 +141,7 @@ export async function POST(req) {
         email: body.customerEmail || authUser.email || '',
         customerName: String(body.customerName || '').slice(0, 150),
         customerAddress: String(body.customerAddress || '').slice(0, 300),
-        items: cartItems,
+        items: normalizedItems,
         amountTotal: lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0),
         currency: 'eur',
         stripeSessionId: session.id,

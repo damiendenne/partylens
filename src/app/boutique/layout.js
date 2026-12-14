@@ -1,9 +1,6 @@
-import { pageMetadata } from "@/lib/seoMetadata";
-
-export const metadata = pageMetadata({
-  title: "Boutique PartyLens | Options et souvenirs photo",
-  description: "Retrouvez les produits et options PartyLens pour compléter votre événement et conserver vos souvenirs photo.",
-  path: "/boutique",
-});
+export const metadata = {
+  title: "Boutique PartyLens",
+  robots: { index: false, follow: false },
+};
 
 export default function ShopLayout({ children }) { return children; }
