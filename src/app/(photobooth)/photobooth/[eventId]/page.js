@@ -444,6 +444,7 @@ export default function PhotoboothPage({ params }) {
     let lastVideoTime = -1;
     let lastMaskImage = null;
     let lastMaskSize = "";
+    let smoothedConfidence = null;
     const video = videoRef.current;
     const output = virtualCanvasRef.current;
     const personCanvas = document.createElement("canvas");
@@ -496,7 +497,7 @@ export default function PhotoboothPage({ params }) {
         return;
       }
 
-      if (video.currentTime !== lastVideoTime && now - lastInferenceAt >= 90) {
+      if (video.currentTime !== lastVideoTime && now - lastInferenceAt >= 60) {
         lastVideoTime = video.currentTime;
         lastInferenceAt = now;
         try {
@@ -509,16 +510,27 @@ export default function PhotoboothPage({ params }) {
               maskSourceCanvas.height = mask.height;
               alphaCanvas.width = mask.width;
               alphaCanvas.height = mask.height;
+              smoothedConfidence = null;
               lastMaskSize = key;
             }
             const values = mask.getAsFloat32Array();
+            if (!smoothedConfidence || smoothedConfidence.length !== values.length) {
+              smoothedConfidence = new Float32Array(values.length);
+              smoothedConfidence.set(values);
+            } else {
+              // Les petites variations du modèle d'une image à l'autre font
+              // trembler le contour. On stabilise les pixels sans figer le sujet.
+              for (let index = 0; index < values.length; index += 1) {
+                smoothedConfidence[index] = smoothedConfidence[index] * 0.4 + values[index] * 0.6;
+              }
+            }
             lastMaskImage = new ImageData(mask.width, mask.height);
-            for (let index = 0; index < values.length; index += 1) {
+            for (let index = 0; index < smoothedConfidence.length; index += 1) {
               const pixel = index * 4;
               lastMaskImage.data[pixel] = 255;
               lastMaskImage.data[pixel + 1] = 255;
               lastMaskImage.data[pixel + 2] = 255;
-              const confidence = Math.max(0, Math.min(1, (values[index] - 0.3) / 0.48));
+              const confidence = Math.max(0, Math.min(1, (smoothedConfidence[index] - 0.3) / 0.48));
               const featheredConfidence = confidence * confidence * (3 - 2 * confidence);
               lastMaskImage.data[pixel + 3] = Math.round(featheredConfidence * 255);
             }
