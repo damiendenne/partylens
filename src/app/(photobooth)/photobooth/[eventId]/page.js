@@ -8,10 +8,11 @@ import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moo
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { doc, getDoc } from "firebase/firestore";
 import { moderateImage } from "@/lib/moderateImage";
 import Link from "next/link";
 
-import { savePhotoLocally, getQueuedPhotos, removeQueuedPhoto } from "@/lib/photoQueue";
+import { savePhotoLocally, getQueuedPhotos, getCaseVariantQueuedPhotos, removeQueuedPhoto } from "@/lib/photoQueue";
 import { saveEventPhoto } from "@/lib/demoPhotoLimit";
 
 const PHOTO_BACKDROP_ASSETS = {
@@ -320,6 +321,14 @@ export default function PhotoboothPage({ params }) {
     syncing.current = true;
     try {
       const queuedPhotos = await getQueuedPhotos(eventId);
+      const caseVariantPhotos = await getCaseVariantQueuedPhotos(eventId);
+      for (const queuedPhoto of caseVariantPhotos) {
+        const originalEvent = await getDoc(doc(db, "events", queuedPhoto.eventId));
+        if (originalEvent.exists()) continue;
+        queuedPhoto.eventId = eventId;
+        await savePhotoLocally(queuedPhoto);
+        queuedPhotos.push(queuedPhoto);
+      }
       if (!queuedPhotos.length) {
         setPhotoQueueError("");
         return;

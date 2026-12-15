@@ -27,3 +27,9 @@ export async function getQueuedPhotos(eventId) {
   return photos.filter(photo => photo.eventId === eventId);
 }
 
+export async function getCaseVariantQueuedPhotos(eventId) {
+  const normalizedId = eventId.toLowerCase();
+  const photos = await transaction('readonly', store => store.getAll());
+  return photos.filter(photo => photo.eventId !== eventId && photo.eventId?.toLowerCase() === normalizedId);
+}
+
