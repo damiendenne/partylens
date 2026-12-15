@@ -400,6 +400,32 @@ export default function HomePage() {
           <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Pas d'abonnement caché, payez uniquement pour votre événement.</p>
         </div>
 
+        <div className={`mb-8 rounded-3xl border p-7 md:p-8 text-left ${darkMode ? 'border-[#D080A0]/60 bg-[#1b0d36] shadow-lg shadow-[#D080A0]/10' : 'border-[#D080A0]/50 bg-white shadow-sm'}`}>
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex-1">
+              <div className="flex flex-wrap items-baseline gap-3 mb-2">
+                <h3 className="text-xl font-black italic text-[#D080A0]">ESSAI GRATUIT</h3>
+                <span className={`text-3xl font-black ${darkMode ? 'text-white' : 'text-slate-900'}`}>0€</span>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>une seule soirée test</span>
+              </div>
+              <p className={`mb-4 text-sm ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>Découvre PartyLens sans carte bancaire. La soirée d’essai dure 7 jours après sa création.</p>
+              <ul className={`grid gap-2 sm:grid-cols-2 xl:grid-cols-4 text-xs font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                {[
+                  'Date de soirée dans les 7 prochains jours',
+                  'Photobooth limité à 5 photos, sans vidéo',
+                  'Options invitées et diaporama désactivés',
+                  'Régie en lecture seule, sans export'
+                ].map((feature) => <li key={feature} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#D080A0]" />{feature}</li>)}
+              </ul>
+              <p className={`mt-3 text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Après l’essai, le propriétaire garde l’accès en consultation. Aucun paiement n’est demandé.</p>
+            </div>
+            {authReady ? <Link
+              href={signedInUser ? '/admin/plan-selection?trial=1' : '/register?demo=true'}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D080A0] px-7 py-4 text-center text-xs font-black uppercase tracking-wide text-white shadow-md transition hover:brightness-105"
+            >Créer mon test gratuit <ArrowRight size={16} /></Link> : <span aria-live="polite" className="shrink-0 rounded-xl border border-[#D080A0]/40 px-7 py-4 text-center text-xs font-bold text-[#D080A0]">Vérification du compte…</span>}
+          </div>
+        </div>
+
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-20 text-left">
           {plans.map((plan, index) => (
             <div 
