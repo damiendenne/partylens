@@ -317,7 +317,7 @@ export default function GuestPage({ params }) {
       await addDoc(collection(db, "events", eventId, "guestbook"), {
         message: guestMsg.trim() || "🎙️ Mémo vocal laissé dans le Grimoire",
         author: guestName.trim(),
-        audioUrl: uploadedAudioUrl,
+        ...(uploadedAudioUrl ? { audioUrl: uploadedAudioUrl } : {}),
         createdAt: serverTimestamp()
       });
 
