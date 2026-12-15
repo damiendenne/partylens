@@ -7,6 +7,7 @@ import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, LogOut, MapPin, Plus, Check, X, Loader2, Trash2 } from "lucide-react";
+import { showConfirm } from "@/lib/dialogs";
 
 const OWNER_EMAIL = "damiendenne.nicolastual@outlook.fr";
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
@@ -102,7 +103,7 @@ export default function PhotoboothAdminPage() {
   const statusFor = (id) => availability.find((item) => item.id === id);
   const processReservation = async (reservation, status) => {
     if (busy) return;
-    if (status === "cancelled" && !window.confirm("Refuser cette demande et libérer la date ?")) return;
+    if (status === "cancelled" && !(await showConfirm("Refuser cette demande et libérer la date ?"))) return;
     setBusy(reservation.id);
     try {
       const token = await user.getIdToken();
@@ -133,7 +134,7 @@ export default function PhotoboothAdminPage() {
   };
 
   const removeManualBlock = async (item) => {
-    if (busy || !window.confirm(`Supprimer cet élément et libérer le ${displayDate(item.date)} ?`)) return;
+    if (busy || !(await showConfirm(`Supprimer cet élément et libérer le ${displayDate(item.date)} ?`))) return;
     setBusy(item.date);
     try {
       const token = await user.getIdToken();
@@ -147,7 +148,7 @@ export default function PhotoboothAdminPage() {
 
   const removeConfirmedReservation = async (item) => {
     const action = item.manual ? "Supprimer cette location ajoutée manuellement et libérer la date ?" : "Annuler cette réservation et libérer la date ? Une confirmation sera tentée par e-mail. Cette action ne déclenche aucun remboursement.";
-    if (busy || !window.confirm(action)) return;
+    if (busy || !(await showConfirm(action))) return;
     setBusy(item.id);
     try {
       const token = await user.getIdToken();
@@ -239,8 +240,8 @@ function DateDetails({ date, availability, reservations, user, onClose, onMessag
   };
 
   const updatePayment = (paymentStatus) => postReservationAction({ paymentStatus }, paymentStatus === "paid" ? "Réservation marquée comme payée." : "Réservation marquée comme non payée.");
-  const refundDeposit = () => {
-    if (window.confirm("Confirmer le remboursement de la caution de 300 € ?")) {
+  const refundDeposit = async () => {
+    if (await showConfirm("Confirmer le remboursement de la caution de 300 € ?")) {
       postReservationAction({ depositAction: "refund" }, "Caution remboursée.");
     }
   };

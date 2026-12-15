@@ -9,6 +9,7 @@ import { ensureGuestSession } from '@/lib/guestAuth';
 import { onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import { showConfirm } from '@/lib/dialogs';
 
 export default function FinalGallery({ params }) {
   const unwrappedParams = use(params);
@@ -24,7 +25,7 @@ export default function FinalGallery({ params }) {
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   const reportPhoto = async () => {
-    if (!selectedPhoto || !window.confirm("Signaler cette photo comme contenu inapproprié ?")) return;
+    if (!selectedPhoto || !(await showConfirm("Signaler cette photo comme contenu inapproprié ?"))) return;
     try {
       await ensureGuestSession();
       await addDoc(collection(db, "photoReports"), {

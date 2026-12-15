@@ -9,6 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { Music, Image as ImageIcon, ArrowLeft, Loader2, ExternalLink, Trash2, Layout, Lock, Power, Star, Sun, Moon, Mic2 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
+import { showConfirm } from '@/lib/dialogs';
 
 export default function DJDashboard() {
   const router = useRouter();
@@ -107,7 +108,7 @@ export default function DJDashboard() {
 
   const handleEndEvent = async () => {
     if (eventData?.plan === 'DEMO') return;
-    if (!confirm("Voulez-vous vraiment clôturer cette soirée ? L'organisateur pourra télécharger les photos.")) return;
+    if (!(await showConfirm("Voulez-vous vraiment clôturer cette soirée ? L'organisateur pourra télécharger les photos."))) return;
     try {
       await updateDoc(doc(db, "events", eventId), { status: "terminé", closedAt: serverTimestamp() });
       setEventData(prev => ({ ...prev, status: "terminé" }));
@@ -131,7 +132,7 @@ export default function DJDashboard() {
 
   const handleDeletePhoto = async (id) => {
     if (eventData?.plan === 'DEMO') return;
-    if (!confirm("Supprimer cette photo ?")) return;
+    if (!(await showConfirm("Supprimer cette photo ?"))) return;
     try { await deleteDoc(doc(db, "events", eventId, "photos", id)); } catch (e) { console.error(e); }
   };
 
@@ -153,7 +154,7 @@ export default function DJDashboard() {
   };
 
   const handleRejectRequest = async (id) => {
-    if (!confirm('Refuser cette demande ? Elle sera supprimée et ne sera pas ajoutée à la playlist.')) return;
+    if (!(await showConfirm('Refuser cette demande ? Elle sera supprimée et ne sera pas ajoutée à la playlist.'))) return;
     await handleDeleteRequest(id);
   };
 

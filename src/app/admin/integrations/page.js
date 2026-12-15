@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, Loader2, Moon, Music2, Sun, Unplug } from 'luc
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useThemeMode } from '@/hooks/useThemeMode';
+import { showConfirm } from '@/lib/dialogs';
 
 const providers = [
   { id: 'youtube', label: 'YouTube', description: 'Ajouter les demandes validées à une playlist YouTube.' },
@@ -89,8 +90,8 @@ export default function IntegrationsPage() {
     if (playlist) change(provider, 'playlist', { playlistId, playlistName: playlist.name });
   }
 
-  function disconnect(provider) {
-    if (confirm('Déconnecter ' + (provider === 'youtube' ? 'YouTube' : 'Spotify') + ' ?')) change(provider, 'disconnect', {});
+  async function disconnect(provider) {
+    if (await showConfirm('Déconnecter ' + (provider === 'youtube' ? 'YouTube' : 'Spotify') + ' ?')) change(provider, 'disconnect', {});
   }
 
   return (

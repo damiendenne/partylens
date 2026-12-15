@@ -5,6 +5,7 @@ import { useThemeMode } from "@/hooks/useThemeMode";
 import Link from "next/link";
 import LyjyAd from "@/components/LyjyAd";
 import CookieConsent from "@/components/CookieConsent";
+import DialogLayer from "@/components/DialogLayer";
 
 export default function SiteChrome({ children }) {
   const pathname = usePathname() || "/";
@@ -22,6 +23,7 @@ export default function SiteChrome({ children }) {
           <div className="blob blob-blue" />
         </div>
       )}
+      <DialogLayer darkMode={darkMode} />
       <div className="relative z-10 flex min-h-full min-w-0 flex-col">
         {needsSwitch && <div className="flex justify-end px-5 pt-4">
           <button type="button" className="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-bold" onClick={() => setDarkMode(!darkMode)}>

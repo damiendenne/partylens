@@ -1,6 +1,7 @@
 "use client";
 
 import { hasAdminAccess } from '@/lib/access.mjs';
+import { showConfirm } from '@/lib/dialogs';
 
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, useMemo } from 'react';
@@ -275,7 +276,7 @@ export default function SuperAdmin() {
   };
 
   const deleteProduct = async (product) => {
-    if (!confirm(`Supprimer « ${product.name} » ?`)) return;
+    if (!(await showConfirm(`Supprimer « ${product.name} » ?`))) return;
     await deleteDoc(doc(db, 'products', product.id));
   };
 
@@ -379,7 +380,7 @@ export default function SuperAdmin() {
   };
 
   const purgeEvent = async (eventId) => {
-    if (!confirm("Voulez-vous supprimer définitivement cette soirée et toutes ses données ?")) return;
+    if (!(await showConfirm("Voulez-vous supprimer définitivement cette soirée et toutes ses données ?"))) return;
 
     try {
       const photosSnap = await getDocs(collection(db, "events", eventId, "photos"));
@@ -398,7 +399,7 @@ export default function SuperAdmin() {
   };
 
   const deleteFeedback = async (id) => {
-    if (!confirm("Supprimer cet avis ?")) return;
+    if (!(await showConfirm("Supprimer cet avis ?"))) return;
     try {
       await deleteDoc(doc(db, "publicFeedbacks", id));
       setNotify({ show: true, msg: "AVIS SUPPRIMÉ" });
@@ -411,7 +412,7 @@ export default function SuperAdmin() {
 
   // NOUVEAU : Fonction pour supprimer un client / utilisateur
   const deleteUser = async (userId) => {
-    if (!confirm("Supprimer la fiche de ce client ? Son compte de connexion et ses commandes seront conservés.")) return;
+    if (!(await showConfirm("Supprimer la fiche de ce client ? Son compte de connexion et ses commandes seront conservés."))) return;
     try {
       await deleteDoc(doc(db, "users", userId));
       setNotify({ show: true, msg: "FICHE CLIENT SUPPRIMÉE" });

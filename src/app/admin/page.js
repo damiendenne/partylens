@@ -1,6 +1,7 @@
 "use client";
 
 import { canManageEvent } from "@/lib/access.mjs";
+import { showConfirm } from "@/lib/dialogs";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
@@ -341,7 +342,7 @@ function AdminContent() {
   };
 
   const handleHideEvent = async (eventId) => {
-    if (!confirm("Voulez-vous masquer cette soirée ?")) return;
+    if (!(await showConfirm("Voulez-vous masquer cette soirée ?"))) return;
 
     try {
       await updateDoc(doc(db, "events", eventId), {
