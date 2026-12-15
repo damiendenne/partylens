@@ -29,6 +29,23 @@ export default function HomePage() {
 
   const plans = [
     {
+      name: "ESSAI GRATUIT",
+      price: "0€",
+      period: "/ 1 SOIRÉE TEST",
+      desc: "Découvre PartyLens sans carte bancaire. L’essai dure 7 jours après la création.",
+      features: [
+        "UNE SEULE SOIRÉE, DATÉE DANS LES 7 PROCHAINS JOURS",
+        "PHOTOBOOTH : 5 PHOTOS MAXIMUM, SANS VIDÉO",
+        "OPTIONS INVITÉS ET DIAPORAMA DÉSACTIVÉS",
+        "RÉGIE EN LECTURE SEULE, SANS EXPORT",
+        "APRÈS 7 JOURS, LE PROPRIÉTAIRE GARDE L’ACCÈS EN CONSULTATION",
+        "AUCUN PAIEMENT DEMANDÉ"
+      ],
+      isTrial: true,
+      isUsb: false,
+      href: "/register?demo=true"
+    },
+    {
       name: "FORFAIT UNIQUE",
       price: "9.99€",
       period: "/ SOIRÉE UNIQUE",
@@ -400,41 +417,19 @@ export default function HomePage() {
           <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Pas d'abonnement caché, payez uniquement pour votre événement.</p>
         </div>
 
-        <div className={`mb-8 rounded-3xl border p-7 md:p-8 text-left ${darkMode ? 'border-[#D080A0]/60 bg-[#1b0d36] shadow-lg shadow-[#D080A0]/10' : 'border-[#D080A0]/50 bg-white shadow-sm'}`}>
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="flex-1">
-              <div className="flex flex-wrap items-baseline gap-3 mb-2">
-                <h3 className="text-xl font-black italic text-[#D080A0]">ESSAI GRATUIT</h3>
-                <span className={`text-3xl font-black ${darkMode ? 'text-white' : 'text-slate-900'}`}>0€</span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>une seule soirée test</span>
-              </div>
-              <p className={`mb-4 text-sm ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>Découvre PartyLens sans carte bancaire. La soirée d’essai dure 7 jours après sa création.</p>
-              <ul className={`grid gap-2 sm:grid-cols-2 xl:grid-cols-4 text-xs font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-700'}`}>
-                {[
-                  'Date de soirée dans les 7 prochains jours',
-                  'Photobooth limité à 5 photos, sans vidéo',
-                  'Options invitées et diaporama désactivés',
-                  'Régie en lecture seule, sans export'
-                ].map((feature) => <li key={feature} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#D080A0]" />{feature}</li>)}
-              </ul>
-              <p className={`mt-3 text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Après l’essai, le propriétaire garde l’accès en consultation. Aucun paiement n’est demandé.</p>
-            </div>
-            {authReady ? <Link
-              href={signedInUser ? '/admin/plan-selection?trial=1' : '/register?demo=true'}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D080A0] px-7 py-4 text-center text-xs font-black uppercase tracking-wide text-white shadow-md transition hover:brightness-105"
-            >Créer mon test gratuit <ArrowRight size={16} /></Link> : <span aria-live="polite" className="shrink-0 rounded-xl border border-[#D080A0]/40 px-7 py-4 text-center text-xs font-bold text-[#D080A0]">Vérification du compte…</span>}
-          </div>
-        </div>
-
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-20 text-left">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-20 text-left items-stretch">
           {plans.map((plan, index) => (
             <div 
               key={index}
-              className={`relative p-8 md:p-10 rounded-3xl flex flex-col transition-all duration-300 backdrop-blur-2xl ${
+              className={`relative p-6 xl:p-7 rounded-3xl flex flex-col transition-all duration-300 backdrop-blur-2xl ${
                 plan.isUsb 
                   ? darkMode 
                     ? 'border-2 border-[#D080A0] bg-[#1b0d36] shadow-2xl shadow-[#D080A0]/20' 
                     : 'border-2 border-[#D080A0] bg-[#eaeaea] shadow-xl shadow-[#D080A0]/20'
+                  : plan.isTrial
+                    ? darkMode
+                      ? 'border border-[#D080A0]/60 bg-[#1b0d36]/80 shadow-lg shadow-[#D080A0]/10'
+                      : 'border border-[#D080A0]/50 bg-white shadow-sm'
                   : darkMode 
                     ? 'border border-white/10 bg-[#150a28]/80' 
                     : 'border border-slate-300/90 bg-[#eaeaea]/80 shadow-sm hover:shadow-md'
@@ -446,14 +441,14 @@ export default function HomePage() {
                 </div>
               )}
 
-              <h3 className={`text-2xl font-extrabold tracking-tight mb-1 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+              <h3 className={`text-xl xl:text-2xl font-extrabold tracking-tight mb-1 ${plan.isTrial ? 'text-[#D080A0]' : darkMode ? 'text-white' : 'text-slate-900'}`}>
                 {plan.name}
               </h3>
               <p className={`text-xs font-medium mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>{plan.desc}</p>
 
               <div className={`flex items-baseline gap-1.5 mb-8 pb-6 border-b ${darkMode ? 'border-white/10' : 'border-slate-300/70'}`}>
-                <span className={`text-5xl font-black tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>{plan.price.split('€')[0]}</span>
-                <span className="text-3xl font-black text-[#D080A0]">€</span>
+                <span className={`text-4xl xl:text-5xl font-black tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>{plan.price.split('€')[0]}</span>
+                <span className="text-2xl xl:text-3xl font-black text-[#D080A0]">€</span>
                 <span className={`text-[10px] font-bold uppercase tracking-wider ml-2 px-3 py-1 rounded-md border ${
                   darkMode ? 'bg-white/5 text-slate-400 border-white/10' : 'bg-[#dedede] text-slate-800 border-slate-300'
                 }`}>{plan.period}</span>
@@ -468,14 +463,16 @@ export default function HomePage() {
                 ))}
               </ul>
 
-              <Link href={plan.href} className={`w-full py-4 text-center rounded-xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 ${
-                plan.isUsb 
+              <Link href={plan.isTrial ? (signedInUser ? '/admin/plan-selection?trial=1' : plan.href) : plan.href} aria-disabled={plan.isTrial && !authReady} className={`w-full py-3.5 text-center rounded-xl font-bold uppercase tracking-wider text-[10px] xl:text-xs transition-all flex items-center justify-center gap-2 ${
+                plan.isTrial
+                  ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white shadow-lg shadow-[#D080A0]/20 hover:brightness-110 active:scale-[0.98]'
+                  : plan.isUsb
                   ? 'bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white shadow-lg shadow-[#D080A0]/20 hover:brightness-110 active:scale-[0.98]' 
                   : darkMode 
                     ? 'bg-white/10 text-white border border-white/10 hover:bg-white hover:text-slate-950 active:scale-[0.98]' 
                     : 'bg-[#dedede] text-slate-900 border border-slate-300 hover:bg-slate-900 hover:text-white active:scale-[0.98]'
               }`}>
-                {plan.isUsb ? 'Commander le Forfait Clé USB' : 'Choisir ce forfait'}
+                {plan.isTrial ? (authReady ? 'Créer mon test gratuit' : 'Vérification du compte…') : plan.isUsb ? 'Commander le Forfait Clé USB' : 'Choisir ce forfait'}
               </Link>
             </div>
           ))}
