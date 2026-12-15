@@ -8,7 +8,6 @@ import { X, Maximize2, Images, Mail, ArrowRight, CheckCircle2, Shuffle, Sun, Moo
 import { db, storage } from "@/lib/firebase";
 import { ensureGuestSession } from "@/lib/guestAuth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { setDoc, serverTimestamp, doc } from "firebase/firestore";
 import { moderateImage } from "@/lib/moderateImage";
 import Link from "next/link";
 
@@ -301,6 +300,7 @@ export default function PhotoboothPage({ params }) {
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+  const [photoQueueError, setPhotoQueueError] = useState("");
 
   useEffect(() => {
     const updateConnection = () => setIsOnline(navigator.onLine);
@@ -320,7 +320,10 @@ export default function PhotoboothPage({ params }) {
     syncing.current = true;
     try {
       const queuedPhotos = await getQueuedPhotos(eventId);
-      if (!queuedPhotos.length) return;
+      if (!queuedPhotos.length) {
+        setPhotoQueueError("");
+        return;
+      }
       await ensureGuestSession();
       for (const queuedPhoto of queuedPhotos) {
         if (inFlight.current.has(queuedPhoto.id)) continue;
@@ -336,14 +339,13 @@ export default function PhotoboothPage({ params }) {
             if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 1200));
           }
         }
-        if (uploadError) continue;
+        if (uploadError) throw uploadError;
         const url = await getDownloadURL(storageRef);
         const moderation = await moderateImage(url);
         if (!moderation.allowed) {
           await saveEventPhoto(db, eventId, queuedPhoto.id, {
             url,
             frameNumber: queuedPhoto.frameNumber,
-            createdAt: queuedPhoto.createdAt,
             type: "photo",
             moderationStatus: "blocked"
           }, { merge: true });
@@ -353,14 +355,15 @@ export default function PhotoboothPage({ params }) {
         await saveEventPhoto(db, eventId, queuedPhoto.id, {
           url,
           frameNumber: queuedPhoto.frameNumber,
-          createdAt: queuedPhoto.createdAt,
           moderationStatus: "approved",
           type: "photo"
         }, { merge: true });
         await removeQueuedPhoto(queuedPhoto.id);
       }
+      setPhotoQueueError("");
     } catch (error) {
       console.error("Erreur de synchronisation des photos locales:", error);
+      setPhotoQueueError(error?.message || "Le serveur n’a pas accepté l’envoi.");
     } finally {
       syncing.current = false;
     }
@@ -1039,7 +1042,6 @@ export default function PhotoboothPage({ params }) {
           await saveEventPhoto(db, eventId, photoId, {
             url,
             frameNumber: selectedFrameNumber,
-            createdAt: serverTimestamp(),
             type: "photo",
             moderationStatus: "blocked"
           });
@@ -1053,7 +1055,6 @@ export default function PhotoboothPage({ params }) {
         await saveEventPhoto(db, eventId, photoId, {
           url,
           frameNumber: selectedFrameNumber,
-          createdAt: serverTimestamp(),
           type: "photo",
           moderationStatus: "approved"
         });
@@ -1068,7 +1069,10 @@ export default function PhotoboothPage({ params }) {
       } catch (error) {
         console.error("Erreur upload:", error);
         setStep("live");
-        alert(saved ? "Photo enregistrée sur cet appareil. Ouvre ce photobooth une fois la connexion rétablie pour terminer l’envoi." : "Photo non enregistrée. Vérifie la connexion et réessaie.");
+        const detail = error?.message ? `\n\nDétail : ${error.message}` : "";
+        alert(saved
+          ? `Photo gardée sur cet appareil, mais l’enregistrement sur la soirée a échoué.${detail}\n\nElle sera renvoyée automatiquement à la prochaine ouverture de ce photobooth.`
+          : `Photo non enregistrée. ${error?.message || "Réessaie."}`);
       } finally {
         inFlight.current.delete(photoId);
         setIsUploading(false);
@@ -1173,6 +1177,16 @@ export default function PhotoboothPage({ params }) {
           <div className="on-dark max-w-[520px] rounded-full border border-[#D080A0] bg-black/70 px-4 py-2 text-center text-[10px] font-black uppercase tracking-wider text-[#D080A0] shadow-lg backdrop-blur-md md:text-xs">
             Pour une photo plus lumineuse : désactivez la luminosité automatique et mettez l’écran au maximum.
           </div>
+        </div>
+      )}
+
+      {photoQueueError && step === 'live' && (
+        <div role="status" className="fixed left-1/2 top-20 z-[90] w-[min(92vw,460px)] -translate-x-1/2 rounded-2xl border border-[#D080A0] bg-[#170c20]/95 p-4 text-center text-sm text-white shadow-xl backdrop-blur-md">
+          <p>Une photo gardée sur cet appareil attend encore son envoi.</p>
+          <p className="mt-1 break-words text-[#f3b2cc]">Détail : {photoQueueError}</p>
+          <button type="button" className="mt-3 min-h-10 rounded-xl bg-[#D080A0] px-4 font-bold text-[#170c20]" onClick={flushPhotoQueue}>
+            Réessayer l’envoi
+          </button>
         </div>
       )}
 
