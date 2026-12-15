@@ -19,8 +19,13 @@ service firebase.storage {
     function eventData(eventId) {
       return firestore.get(/databases/(default)/documents/events/$(eventId)).data;
     }
+    function eventPlan(eventId) {
+      // Older events may not have a plan field. Treat them as regular events
+      // instead of making every upload fail while evaluating a missing field.
+      return eventData(eventId).get('plan', 'BRONZE');
+    }
     function trialActive(eventId) {
-      return eventData(eventId).plan != 'DEMO'
+      return eventPlan(eventId) != 'DEMO'
         || (eventData(eventId).get('demoExpiresAt', null) is timestamp
           && eventData(eventId).demoExpiresAt > request.time);
     }
@@ -29,7 +34,7 @@ service firebase.storage {
     match /events/{eventId}/{allPaths=**} {
       allow read: if true;
       allow write: if request.auth != null && validMedia()
-        && (eventData(eventId).plan != 'DEMO'
+        && (eventPlan(eventId) != 'DEMO'
           || (trialActive(eventId)
             && eventData(eventId).get('guestOptions', {}).get('photobooth', false) == true
             && eventData(eventId).get('demoPhotoCount', 0) < 5
