@@ -5,11 +5,11 @@ import { isActiveReservation } from "@/lib/reservations.mjs";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import { hasAdminAccess } from "@/lib/access.mjs";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, LogOut, MapPin, Plus, Check, X, Loader2, Trash2 } from "lucide-react";
 import { showConfirm } from "@/lib/dialogs";
 
-const OWNER_EMAIL = "damiendenne.nicolastual@outlook.fr";
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 function dateId(date) {
@@ -68,11 +68,28 @@ export default function PhotoboothAdminPage() {
   const [manualBooking, setManualBooking] = useState({ name: "", email: "", phone: "", address: "", deliveryTime: "10:00", pickupTime: "10:00", paymentStatus: "unpaid" });
   const [selectedDate, setSelectedDate] = useState("");
 
-  useEffect(() => onAuthStateChanged(auth, (current) => {
-    if (!current || current.isAnonymous) router.replace(`/login?redirect=${encodeURIComponent('/agenda')}`);
-    else if (!current.emailVerified || current.email?.toLowerCase() !== OWNER_EMAIL) router.replace("/admin");
-    else { setUser(current); setLoading(false); }
-  }), [router]);
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (current) => {
+      if (!current || current.isAnonymous) {
+        router.replace(`/login?redirect=${encodeURIComponent('/agenda')}`);
+        return;
+      }
+
+      const allowed = await hasAdminAccess(current);
+      if (!active) return;
+      if (!allowed) {
+        router.replace("/admin");
+        return;
+      }
+      setUser(current);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [router]);
 
   useEffect(() => {
     if (!user) return undefined;
