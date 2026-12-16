@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { isActiveReservation } from "@/lib/reservations.mjs";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { hasAdminAccess } from "@/lib/access.mjs";
+import { onAuthStateChanged, sendEmailVerification, signOut } from "firebase/auth";
+import { adminAccessStatus } from "@/lib/access.mjs";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, LogOut, MapPin, Plus, Check, X, Loader2, Trash2 } from "lucide-react";
 import { showConfirm } from "@/lib/dialogs";
@@ -53,7 +53,109 @@ function calendarFile(reservation) {
 export default function PhotoboothAdminPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+
+  useEffect(() => onAuthStateChanged(auth, (current) => {
+    if (!current || current.isAnonymous) {
+      setUser(null);
+      router.replace("/login?redirect=%2Fagenda");
+      return;
+    }
+    setUser(current);
+  }), [router]);
+
+  return user ? <AgendaAccess key={user.uid} user={user} /> : <AgendaLoading />;
+}
+
+function AgendaLoading() {
+  return <main className="min-h-screen grid place-items-center" role="status">
+    <Loader2 className="animate-spin text-[#f0a0c0]" aria-hidden="true" />
+    <span className="sr-only">Chargement de l’agenda…</span>
+  </main>;
+}
+
+function AgendaAccess({ user }) {
+  const [status, setStatus] = useState("checking");
+  const [attempt, setAttempt] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    adminAccessStatus(user).then((result) => {
+      if (active && auth.currentUser?.uid === user.uid) setStatus(result);
+    });
+    return () => { active = false; };
+  }, [user, attempt]);
+
+  useEffect(() => {
+    if (status !== "verify") return;
+    const refresh = () => {
+      if (!document.hidden) setAttempt((value) => value + 1);
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [status]);
+
+  async function sendLink() {
+    if (sending || auth.currentUser?.uid !== user.uid) return;
+    setSending(true);
+    setError("");
+    try {
+      auth.languageCode = "fr";
+      try {
+        await sendEmailVerification(user, { url: window.location.origin + "/agenda" });
+      } catch (reason) {
+        if (reason.code !== "auth/unauthorized-continue-uri") throw reason;
+        await sendEmailVerification(user);
+      }
+      setSent(true);
+    } catch (reason) {
+      setError(reason.code === "auth/too-many-requests"
+        ? "Trop de demandes. Utilise le dernier lien reçu ou réessaie un peu plus tard."
+        : "L’envoi a échoué. Réessaie ou reconnecte-toi à ton compte.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (status === "checking") return <AgendaLoading />;
+  if (status === "allowed") return <RentalAgenda user={user} />;
+
+  return <main className="grid min-h-[70vh] place-items-center p-5">
+    <section className="w-full max-w-md rounded-3xl border border-white/15 bg-[var(--panel)] p-6 shadow-xl sm:p-8">
+      <CalendarDays className="mb-4 text-[var(--highlight)]" size={32} aria-hidden="true" />
+      <h1 className="text-2xl font-black">Agenda photobooth</h1>
+      <p className="mt-2 text-sm text-[var(--muted)]">{user.email}</p>
+      {status === "verify" && <>
+        <p className="my-5" role="status">{sent
+          ? "Lien envoyé. Ouvre l’e-mail de vérification, clique sur le lien puis reviens ici. Pense à vérifier tes courriers indésirables."
+          : "Confirme ton adresse e-mail pour ouvrir l’agenda des locations."}</p>
+        <button type="button" className="w-full rounded-xl bg-[#D080A0] p-3 font-bold disabled:opacity-60" disabled={sending} onClick={sendLink}>
+          {sending ? "Envoi en cours…" : sent ? "Renvoyer le lien" : "Recevoir le lien de vérification"}
+        </button>
+        {error && <p className="mt-3 text-sm text-[var(--error)]" role="alert">{error}</p>}
+      </>}
+      {status === "denied" && <p className="mt-5">Ce compte n’a pas accès à l’agenda des locations.</p>}
+      {status === "unavailable" && <p className="mt-5" role="alert">Impossible de vérifier ton accès pour le moment.</p>}
+      {status !== "denied" && <button type="button" className="mt-3 w-full rounded-xl border border-white/20 p-3 font-bold" disabled={sending}
+        onClick={() => { setStatus("checking"); setAttempt((value) => value + 1); }}>
+        {status === "verify" ? "J’ai confirmé mon adresse" : "Réessayer"}
+      </button>}
+      <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm font-bold text-[var(--highlight)]">
+        <a href="/admin">Mon espace</a>
+        <button type="button" onClick={() => signOut(auth)}>Changer de compte</button>
+      </div>
+    </section>
+  </main>;
+}
+
+function RentalAgenda({ user }) {
+  const router = useRouter();
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [availability, setAvailability] = useState([]);
   const [reservations, setReservations] = useState([]);
@@ -69,30 +171,6 @@ export default function PhotoboothAdminPage() {
   const [selectedDate, setSelectedDate] = useState("");
 
   useEffect(() => {
-    let active = true;
-    const unsubscribe = onAuthStateChanged(auth, async (current) => {
-      if (!current || current.isAnonymous) {
-        router.replace(`/login?redirect=${encodeURIComponent('/agenda')}`);
-        return;
-      }
-
-      const allowed = await hasAdminAccess(current);
-      if (!active) return;
-      if (!allowed) {
-        router.replace("/admin");
-        return;
-      }
-      setUser(current);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, [router]);
-
-  useEffect(() => {
-    if (!user) return undefined;
     const failed = () => setReadError(true);
     const unavailability = onSnapshot(collection(db, "photoboothAvailability"), snap => {
       setAvailability(snap.docs.map(item => ({ id: item.id, ...item.data() })));
@@ -180,7 +258,7 @@ export default function PhotoboothAdminPage() {
   };
 
   if (readError) return <main className="p-8" role="alert">Agenda indisponible. <button className="underline" onClick={() => location.reload()}>Réessayer</button></main>;
-  if (loading || !slotsReady || !bookingsReady) return <main className="min-h-screen bg-[#0f071e] text-white grid place-items-center"><Loader2 className="animate-spin text-[#f0a0c0]" /></main>;
+  if (!slotsReady || !bookingsReady) return <AgendaLoading />;
 
   return <main className="min-h-screen bg-[#0f071e] text-white px-4 py-5 sm:px-8 lg:px-12">
     <div className="mx-auto max-w-7xl">
