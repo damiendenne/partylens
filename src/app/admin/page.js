@@ -72,6 +72,7 @@ function AdminContent() {
 
   const [isEditingCode, setIsEditingCode] = useState(false);
   const [newDjCode, setNewDjCode] = useState("");
+  const [savingDjCode, setSavingDjCode] = useState(false);
 
   useEffect(() => {
     let unsubUser = () => {};
@@ -158,19 +159,31 @@ function AdminContent() {
   }, []);
 
   const handleUpdateDjCode = async () => {
-    if (!newDjCode.trim() || !user) return;
+    const code = newDjCode.trim().toUpperCase();
+    if (!code || !user || savingDjCode) return;
 
+    setSavingDjCode(true);
     try {
-      await updateDoc(doc(db, "users", user.uid), {
-        linkedDjCode: newDjCode.trim().toUpperCase()
+      const response = await fetch("/api/admin/link-dj-code", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await user.getIdToken()}`
+        },
+        body: JSON.stringify({ code })
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Impossible d’ajouter ce code DJ.");
 
       setIsEditingCode(false);
-      setNotify({ show: true, msg: "CODE DJ MIS À JOUR !" });
+      setNotify({ show: true, msg: result.message || "CODE DJ AJOUTÉ : ACCÈS À LA RÉGIE ACTIVÉ." });
       setTimeout(() => setNotify({ show: false, msg: "" }), 3000);
     } catch (e) {
       console.error(e);
-      alert("Erreur de mise à jour");
+      setNotify({ show: true, msg: e.message || "ERREUR LORS DE L’AJOUT DU CODE DJ." });
+      setTimeout(() => setNotify({ show: false, msg: "" }), 5000);
+    } finally {
+      setSavingDjCode(false);
     }
   };
 
@@ -478,7 +491,7 @@ function AdminContent() {
               </div>
             </header>
 
-            {userData?.linkedDjCode && (
+            {userData && (
               <div className={`mb-10 p-6 rounded-[30px] flex flex-col md:flex-row items-center justify-between gap-6 ${cardBg}`}>
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-[#D080A0] rounded-xl border border-[#D080A0] text-white">
@@ -486,15 +499,17 @@ function AdminContent() {
                   </div>
 
                   <div>
-                    <p className={`text-[10px] font-black uppercase ${darkMode ? 'text-gray-400' : 'text-slate-500'}`}>Votre Code DJ actuel</p>
-                    <p className="text-xl font-black tracking-widest uppercase">{userData.linkedDjCode}</p>
+                    <p className={`text-[10px] font-black uppercase ${darkMode ? 'text-gray-400' : 'text-slate-500'}`}>{userData.linkedDjCode ? 'Votre code DJ lié' : 'Accéder à une régie DJ'}</p>
+                    <p className="mt-1 text-sm font-medium">{userData.linkedDjCode ? `Code actuel : ${userData.linkedDjCode}` : 'Saisis le code DJ communiqué par l’organisateur.'}</p>
                   </div>
                 </div>
 
                 {isEditingCode ? (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                     <input
                       type="text"
+                      aria-label="Code DJ communiqué par l’organisateur"
+                      placeholder="DJ-123"
                       className={`px-6 py-3 rounded-xl border border-[#D080A0] font-black uppercase text-center outline-none ${inputBg}`}
                       value={newDjCode}
                       onChange={(e) => setNewDjCode(e.target.value.toUpperCase())}
@@ -502,9 +517,10 @@ function AdminContent() {
 
                     <button
                       onClick={handleUpdateDjCode}
-                      className="bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md"
+                      disabled={savingDjCode || !newDjCode.trim()}
+                      className="bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] border-none cursor-pointer shadow-md disabled:cursor-wait disabled:opacity-60"
                     >
-                      OK
+                      {savingDjCode ? 'VÉRIFICATION…' : 'VALIDER'}
                     </button>
 
                     <button
@@ -517,7 +533,7 @@ function AdminContent() {
                 ) : (
                   <button
                     onClick={() => {
-                      setNewDjCode(userData.linkedDjCode);
+                      setNewDjCode(userData.linkedDjCode || '');
                       setIsEditingCode(true);
                     }}
                     className={`px-8 py-3 rounded-xl font-black uppercase text-[10px] cursor-pointer transition-all ${
@@ -526,7 +542,7 @@ function AdminContent() {
                         : 'bg-slate-200 hover:bg-slate-300 text-slate-700 border border-slate-300'
                     }`}
                   >
-                    MODIFIER MON CODE DJ
+                    {userData.linkedDjCode ? 'MODIFIER MON CODE DJ' : 'AJOUTER UN CODE DJ'}
                   </button>
                 )}
               </div>
