@@ -15,6 +15,7 @@ export default function App() {
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [canGoBack, setCanGoBack] = useState(false);
   const [cameraError, setCameraError] = useState('');
+  const [pendingInviteUrl, setPendingInviteUrl] = useState(null);
   const scannedRef = useRef(false);
   const webViewRef = useRef(null);
   const scheme = useColorScheme();
@@ -44,6 +45,18 @@ export default function App() {
     return () => sub.remove();
   }, [scannerOpen]);
 
+  // Let CameraView fully unmount before the WebView navigates to the scanned event.
+  // Updating both in the same React render can crash some Android camera stacks.
+  useEffect(() => {
+    if (scannerOpen || !pendingInviteUrl) return undefined;
+    const timer = setTimeout(() => {
+      setCanGoBack(true);
+      setUrl(pendingInviteUrl);
+      setPendingInviteUrl(null);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [scannerOpen, pendingInviteUrl]);
+
   const startScanner = async () => {
     if (!cameraPermission?.granted) {
       const result = await requestCameraPermission();
@@ -60,8 +73,7 @@ export default function App() {
     if (!id) return;
     scannedRef.current = true;
     setScannerOpen(false);
-    setCanGoBack(true);
-    setUrl(eventUrl(id));
+    setPendingInviteUrl(eventUrl(id));
   };
 
   const goBack = () => {
@@ -98,7 +110,7 @@ export default function App() {
         configurable: filterDescriptor.configurable,
         enumerable: filterDescriptor.enumerable,
         get: filterDescriptor.get,
-        set(value) { filterDescriptor.set.call(this, String(value).replaceAll('brightness(4)', 'brightness(1.12)')); }
+        set(value) { filterDescriptor.set.call(this, String(value).replace(/brightness\\s*\\(\\s*4(?:\\.0+)?\\s*\\)/gi, 'brightness(0.95)')); }
       });
       CanvasRenderingContext2D.prototype.__partylensFilterWrapped = true;
     }
