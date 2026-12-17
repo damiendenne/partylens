@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "PartyLens",
+    "slug": "partylens",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "scheme": "partylens",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fr.partylens.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Choisis des photos et vidéos à partager avec ta soirée.",
+        "NSPhotoLibraryAddUsageDescription": "Enregistre tes souvenirs PartyLens dans ta photothèque."
+      }
+    },
+    "android": {
+      "package": "fr.partylens.app",
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#1a0e20"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scanne une invitation ou prends une photo avec PartyLens.",
+          "microphonePermission": "Enregistre un message vocal pour le livre d’or.",
+          "recordAudioAndroid": true,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d1f135e1-4247-483c-83d1-22be1034e96b"
+      }
+    },
+    "owner": "partylens"
+  }
+}
