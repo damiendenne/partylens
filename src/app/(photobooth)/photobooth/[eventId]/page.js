@@ -980,7 +980,7 @@ export default function PhotoboothPage({ params }) {
     ctx.filter = selectedPhotoFilter === "natural"
       ? hasVirtualBackground
         ? "brightness(1.12) contrast(1.04) saturate(1.06)"
-        : "brightness(1.12) contrast(1.04) saturate(1.06)"
+        : "brightness(4) contrast(1) saturate(1.1)"
       : activePhotoFilter?.css || "none";
     if (!hasVirtualBackground) {
       ctx.translate(canvas.width, 0);
@@ -1086,7 +1086,7 @@ export default function PhotoboothPage({ params }) {
         inFlight.current.delete(photoId);
         setIsUploading(false);
       }
-    }, "image/jpeg", 0.84);
+    }, "image/jpeg");
   };
 
   const handleSendEmail = async (e) => {
