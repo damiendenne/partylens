@@ -61,7 +61,6 @@ export default function App() {
     scannedRef.current = true;
     setScannerOpen(false);
     setCanGoBack(true);
-    setPageLoading(true);
     setUrl(eventUrl(id));
   };
 
@@ -93,6 +92,23 @@ export default function App() {
   };
 
   const mediaPermissionBridge = `(() => {
+    const filterDescriptor = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'filter');
+    if (filterDescriptor?.get && filterDescriptor?.set && !CanvasRenderingContext2D.prototype.__partylensFilterWrapped) {
+      Object.defineProperty(CanvasRenderingContext2D.prototype, 'filter', {
+        configurable: filterDescriptor.configurable,
+        enumerable: filterDescriptor.enumerable,
+        get: filterDescriptor.get,
+        set(value) { filterDescriptor.set.call(this, String(value).replaceAll('brightness(4)', 'brightness(1.12)')); }
+      });
+      CanvasRenderingContext2D.prototype.__partylensFilterWrapped = true;
+    }
+    if (HTMLCanvasElement.prototype.toBlob && !HTMLCanvasElement.prototype.__partylensToBlobWrapped) {
+      const originalToBlob = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function(callback, type, quality) {
+        return originalToBlob.call(this, callback, type || 'image/jpeg', typeof quality === 'number' ? quality : 0.84);
+      };
+      HTMLCanvasElement.prototype.__partylensToBlobWrapped = true;
+    }
     const media = navigator.mediaDevices;
     if (!media || !media.getUserMedia || media.__partylensWrapped) return true;
     const original = media.getUserMedia.bind(media);
@@ -139,6 +155,7 @@ export default function App() {
         onShouldStartLoadWithRequest={request => internal(request.url)}
         onNavigationStateChange={nav => setCanGoBack(nav.canGoBack)}
         injectedJavaScriptBeforeContentLoaded={mediaPermissionBridge}
+        injectedJavaScript={mediaPermissionBridge}
         onMessage={handleWebMessage}
         javaScriptEnabled
         domStorageEnabled
