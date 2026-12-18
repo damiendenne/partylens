@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowDownToLine, ArrowLeft, Smartphone } from 'lucide-react';
+import { ArrowLeft, Smartphone } from 'lucide-react';
+import { AndroidDownloadButton } from '@/components/AndroidDownloadButton';
 
 const ANDROID_APK_URL = 'https://github.com/damiendenne/partylens/releases/download/android-v1.0.0-build7/partylens-v7-20261218.apk';
 
@@ -25,9 +26,7 @@ export default function DownloadAppPage() {
           Télécharge l’application officielle PartyLens pour scanner les invitations et retrouver les outils de tes événements.
         </p>
 
-        <a href={ANDROID_APK_URL} className="mt-9 inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-[#e88caf] px-8 py-4 text-base font-extrabold text-[#24121d] shadow-xl shadow-[#e88caf]/20 transition hover:brightness-110">
-          <ArrowDownToLine size={21} /> Télécharger l’APK Android
-        </a>
+        <AndroidDownloadButton href={ANDROID_APK_URL} external className="mt-9" />
         <p className="mt-4 text-xs text-white/50">Fichier APK · Android uniquement</p>
 
         <section className="mt-12 w-full rounded-3xl border border-white/10 bg-white/[0.04] p-6 text-left sm:p-8">

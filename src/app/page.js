@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { GoogleReviewsSection } from '@/components/GoogleReviewsSection';
+import { AndroidDownloadButton } from '@/components/AndroidDownloadButton';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, Mic, QrCode, Download, Smartphone, Disc, Image as ImageIcon, UserPlus, Sliders } from 'lucide-react';
 
 export default function HomePage() {
@@ -236,9 +237,7 @@ export default function HomePage() {
           <Zap size={14} className="text-[#D080A0]" /> Plateforme interactive pour mariages, anniversaires & soirées
         </div>
 
-        <Link href="/telecharger" className={`-mt-12 mb-20 inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 ${darkMode ? 'border-white/15 bg-white/5 text-white hover:bg-white/10' : 'border-slate-300 bg-white/80 text-slate-800 hover:bg-white'}`}>
-          <Smartphone size={17} className="text-[#D080A0]" /> Télécharger l’application Android <ArrowRight size={16} />
-        </Link>
+        <AndroidDownloadButton href="/telecharger" darkMode={darkMode} className="-mt-12 mb-20" />
 
         {/* NOUVEAUTÉ : LOCATION DU PHOTOBOOTH */}
         <section className={`mb-24 grid w-full overflow-hidden rounded-[2rem] border shadow-2xl md:grid-cols-[1fr_1.05fr] ${
