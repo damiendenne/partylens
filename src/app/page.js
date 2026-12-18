@@ -236,6 +236,10 @@ export default function HomePage() {
           <Zap size={14} className="text-[#D080A0]" /> Plateforme interactive pour mariages, anniversaires & soirées
         </div>
 
+        <Link href="/telecharger" className={`-mt-12 mb-20 inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 ${darkMode ? 'border-white/15 bg-white/5 text-white hover:bg-white/10' : 'border-slate-300 bg-white/80 text-slate-800 hover:bg-white'}`}>
+          <Smartphone size={17} className="text-[#D080A0]" /> Télécharger l’application Android <ArrowRight size={16} />
+        </Link>
+
         {/* NOUVEAUTÉ : LOCATION DU PHOTOBOOTH */}
         <section className={`mb-24 grid w-full overflow-hidden rounded-[2rem] border shadow-2xl md:grid-cols-[1fr_1.05fr] ${
           darkMode ? 'border-[#D080A0]/40 bg-[#170c2c]' : 'border-[#D080A0]/50 bg-white'
@@ -507,6 +511,7 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6">
           <p className="text-xs">© 2026 PartyLens. Tous droits réservés.</p>
           <div className={`flex items-center gap-6 text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+            <Link href="/telecharger" className="hover:underline">Application Android</Link>
             <Link href="/mentions-legales" className="hover:underline">Mentions légales</Link>
             <Link href="/cgv" className="hover:underline">CGV</Link>
             <Link href="/avis" className="hover:underline">Avis clients</Link>
