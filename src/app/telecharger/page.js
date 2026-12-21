@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, Smartphone } from 'lucide-react';
 import { AndroidDownloadButton } from '@/components/AndroidDownloadButton';
 
-const ANDROID_APK_URL = 'https://github.com/damiendenne/partylens/releases/download/android-v1.0.0-build7/partylens-v7-20261218.apk';
+const ANDROID_APK_URL = 'https://github.com/damiendenne/partylens/releases/download/android-v1.0.0-build7/partylens-v29-20261221.apk';
 
 export const metadata = {
   title: 'Télécharger PartyLens pour Android',

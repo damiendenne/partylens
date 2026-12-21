@@ -79,6 +79,13 @@ function AdminContent() {
     let unsubEvents = () => {};
 
     const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      if (window.ReactNativeWebView) {
+        if (currentUser && !currentUser.isAnonymous) {
+          currentUser.getIdToken().then(token => window.ReactNativeWebView?.postMessage(JSON.stringify({ type:'partylens-auth-token', token }))).catch(() => {});
+        } else {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type:'partylens-auth-token', token:null }));
+        }
+      }
       unsubUser();
       unsubEvents();
       setMyEvents([]);
@@ -127,6 +134,16 @@ function AdminContent() {
           }
 
           setMyEvents(evts);
+          if (window.ReactNativeWebView) {
+            window.ReactNativeWebView.postMessage(JSON.stringify({
+              type: 'partylens-events',
+              events: evts.map(event => ({
+                id: event.id,
+                name: event.eventName || 'Soirée PartyLens',
+                date: event.eventDate?.toDate?.()?.toISOString?.() || event.eventDate?.toISOString?.() || (typeof event.eventDate === 'string' ? event.eventDate : null),
+              })),
+            }));
+          }
           setLoading(false);
         }, (error) => {
           console.error("Erreur Firestore events:", error);
@@ -197,6 +214,8 @@ function AdminContent() {
       return true;
     }
 
+    if (userData.plan === "VIP GOLD" || userData.manualPlanOverride === true) return true;
+
     if (!userData?.lastPaymentDate) return false;
 
     const lastPay = typeof userData.lastPaymentDate.toDate === 'function'
@@ -205,7 +224,7 @@ function AdminContent() {
 
     const now = new Date();
     const diffInDays = (now - lastPay) / (1000 * 60 * 60 * 24);
-    const limitDays = userData.plan === "VIP GOLD" ? 365 : 30;
+    const limitDays = 30;
 
     return diffInDays <= limitDays;
   };
@@ -559,7 +578,7 @@ function AdminContent() {
               {visibleEvents.map((event) => {
                 const canManage = canManageEvent(event, user.uid);
                 const isDemoEvent = event.plan === 'DEMO';
-                const gallery = canManage ? `/admin/${event.id}/galerie` : `/event/${event.id}/gallery`;
+                const gallery = `/admin/${event.id}/galerie`;
                 return (
                 <div
                   key={event.id}

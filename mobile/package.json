@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "bundle": "expo export --platform all"
   },
   "dependencies": {
@@ -16,11 +16,17 @@
     "expo-camera": "~58.0.15",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
+    "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
+    "expo-notifications": "~58.1.12",
     "expo-sharing": "~58.0.24",
+    "expo-speech-recognition": "^58.2.0",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "lucide-react-native": "^1.94.0",
     "react": "19.3.0",

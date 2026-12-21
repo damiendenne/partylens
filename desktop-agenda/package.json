@@ -1,0 +1,46 @@
+{
+  "name": "partylens-agenda-windows",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Agenda photobooth PartyLens autonome pour Windows, synchronisé avec le site.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "fr.partylens.agenda",
+    "productName": "PartyLens Agenda",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json",
+      "assets/**/*",
+      "src/**/*"
+    ],
+    "win": {
+      "icon": "assets/partylens.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PartyLens Agenda"
+    }
+  }
+}

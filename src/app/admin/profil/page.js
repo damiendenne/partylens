@@ -13,6 +13,7 @@ export default function ProfilPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [musicStatus, setMusicStatus] = useState({});
   const [saving, setSaving] = useState(false);
   const [notify, setNotify] = useState({ show: false, msg: "", type: "success" });
   const [darkMode, setDarkMode] = useThemeMode();
@@ -76,6 +77,26 @@ export default function ProfilPage() {
 
     return () => unsub();
   }, [router]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    (async () => {
+      try {
+        const token = await user.getIdToken();
+        const entries = await Promise.all(['youtube', 'spotify'].map(async provider => {
+          const response = await fetch(`/api/integrations/${provider}/status`, { headers: { Authorization: `Bearer ${token}` } });
+          if (!response.ok) return [provider, false];
+          const data = await response.json();
+          return [provider, Boolean(data.connected)];
+        }));
+        if (active) setMusicStatus(Object.fromEntries(entries));
+      } catch {
+        if (active) setMusicStatus({});
+      }
+    })();
+    return () => { active = false; };
+  }, [user]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -197,9 +218,18 @@ export default function ProfilPage() {
           <h1 className={`text-4xl md:text-5xl font-black italic uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             MON <span className="text-[#D080A0]">COMPTE</span>
           </h1>
-          <Link href="/admin/integrations" className={`w-full text-center sm:w-auto sm:ml-auto rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
-            Connexions musique
-          </Link>
+          <div className="profile-music-links flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
+            <Link href="/admin/integrations?provider=youtube" aria-label="Connecter YouTube Music" className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all sm:flex-none ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
+              <svg aria-hidden="true" viewBox="0 0 28 20" width="22" height="16"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.3 20 10l-9 4.7z" fill="white"/></svg>
+              YouTube Music
+              {musicStatus.youtube && <span aria-label="Connecté" title="YouTube connecté" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
+            </Link>
+            <Link href="/admin/integrations?provider=spotify" aria-label="Connecter Spotify" className={`relative inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-black uppercase tracking-wider transition-all sm:flex-none ${darkMode ? 'border-white/10 bg-white/5 text-[#F0A0C0] hover:bg-white/10' : 'border-slate-300 bg-white text-[#A04070] hover:bg-slate-100'}`}>
+              <svg aria-hidden="true" viewBox="0 0 28 28" width="20" height="20"><circle cx="14" cy="14" r="14" fill="#1ed760"/><path d="M6 11c5.8-1.6 11.4-.8 16 2M7.2 14.5c4.9-1.2 9.4-.5 13.2 1.6M8.2 17.7c3.9-.9 7.3-.3 10.2 1.2" fill="none" stroke="#102617" strokeWidth="1.7" strokeLinecap="round"/></svg>
+              Spotify
+              {musicStatus.spotify && <span aria-label="Connecté" title="Spotify connecté" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
+            </Link>
+          </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -5,8 +5,9 @@ import { hasAdminAccess } from '@/lib/access.mjs';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
-import { ArrowLeft, CalendarDays, Download, FileText, Loader2, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Download, FileText, Loader2, Mail, MapPin, Phone, ShieldCheck, Pencil, Save, X } from 'lucide-react';
 import { auth } from '@/lib/firebase';
+import { ACCOUNT_PLANS, accountPlanLabel } from '@/lib/accountPlans.mjs';
 
 const dateLabel = (value) => {
   if (!value) return '—';
@@ -23,6 +24,10 @@ export default function SuperAdminClientPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [form, setForm] = useState({ name: '', email: '', phone: '', street: '', zip: '', city: '', plan: 'DEMO' });
 
   useEffect(() => onAuthStateChanged(auth, async (user) => {
     const allowed = await hasAdminAccess(user);
@@ -37,6 +42,16 @@ export default function SuperAdminClientPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Impossible de charger le client.');
       setData(result);
+      const address = result.client?.address;
+      setForm({
+        name: result.client?.name || result.client?.displayName || '',
+        email: result.client?.email || '',
+        phone: result.client?.phone || '',
+        street: typeof address === 'string' ? address : address?.street || '',
+        zip: typeof address === 'object' ? address?.zip || '' : '',
+        city: typeof address === 'object' ? address?.city || '' : '',
+        plan: result.client?.plan || 'DEMO',
+      });
     } catch (loadError) { setError(loadError.message); }
     finally { setLoading(false); }
   }), [clientId, router]);
@@ -57,6 +72,26 @@ export default function SuperAdminClientPage() {
     finally { setDownloading(''); }
   }, [clientId]);
 
+  const saveClient = async (event) => {
+    event.preventDefault();
+    if (!auth.currentUser) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch(`/api/admin/clients/${encodeURIComponent(clientId)}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.name, email: form.email, phone: form.phone, address: { street: form.street, zip: form.zip, city: form.city }, plan: form.plan }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Enregistrement impossible.');
+      setData((current) => ({ ...current, client: result.client, events: (current?.events || []).map((item) => item.accessRole === 'code DJ' ? item : ({ ...item, plan: result.client.plan })) }));
+      setEditing(false);
+      setNotice(`Fiche mise à jour. ${result.updatedEvents} soirée(s) synchronisée(s).`);
+    } catch (saveError) { setError(saveError.message); }
+    finally { setSaving(false); }
+  };
+
   if (loading) return <main className="min-h-screen bg-[#0f071e] p-8 text-white"><div className="mx-auto flex max-w-5xl items-center gap-3"><Loader2 className="animate-spin" /> Chargement de la fiche client…</div></main>;
   if (error && !data) return <main className="min-h-screen bg-[#0f071e] p-8 text-white"><button onClick={() => router.push('/super-admin')} className="mb-6 inline-flex items-center gap-2"><ArrowLeft size={18} /> Retour à la console</button><p className="rounded-2xl border border-red-300/30 p-5">{error}</p></main>;
   const { client, events = [], rentals = [], orders = [], stripeInvoices = [] } = data || {};
@@ -70,18 +105,35 @@ export default function SuperAdminClientPage() {
         <div className="mt-5 grid gap-3 text-sm text-white/75 sm:grid-cols-2 lg:grid-cols-4">
           <p className="flex items-center gap-2 break-all"><Mail size={16} className="shrink-0 text-[#D080A0]" />{client?.email || 'E-mail non renseigné'}</p>
           <p className="flex items-center gap-2"><Phone size={16} className="shrink-0 text-[#D080A0]" />{client?.phone || 'Téléphone non renseigné'}</p>
-          <p className="flex items-center gap-2"><ShieldCheck size={16} className="shrink-0 text-[#D080A0]" />Forfait : {client?.plan || 'Gratuit'}{client?.photoboothRentalAccess ? ' · accès location inclus' : ''}</p>
+          <p className="flex items-center gap-2"><ShieldCheck size={16} className="shrink-0 text-[#D080A0]" />Forfait : {accountPlanLabel(client?.plan)}{client?.photoboothRentalAccess ? ' · accès location inclus' : ''}</p>
           <p className="flex items-center gap-2"><CalendarDays size={16} className="shrink-0 text-[#D080A0]" />Inscription : {dateLabel(client?.createdAt)}</p>
         </div>
         {client?.address && <p className="mt-4 flex gap-2 text-sm text-white/65"><MapPin size={16} className="shrink-0 text-[#D080A0]" />{typeof client.address === 'string' ? client.address : [client.address.street, client.address.zip, client.address.city].filter(Boolean).join(', ')}</p>}
       </header>
 
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-300/30 bg-red-300/10 p-4 text-sm">{error}</p>}
+      {notice && <p role="status" className="mt-5 rounded-xl border border-emerald-300/30 bg-emerald-300/10 p-4 text-sm">{notice}</p>}
+
+      <section className={`${panel} mt-6`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-xl font-black">Informations du compte</h2><p className="mt-1 text-sm text-white/60">Coordonnées, accès et forfait PartyLens.</p></div>
+          {!editing && <button type="button" onClick={() => { setError(''); setNotice(''); setEditing(true); }} className="inline-flex items-center gap-2 rounded-xl bg-[#D080A0] px-4 py-3 text-sm font-black text-[#170c2c]"><Pencil size={16} /> Modifier la fiche</button>}
+        </div>
+        {editing && <form onSubmit={saveClient} className="mt-5 grid gap-4 sm:grid-cols-2">
+          {[
+            ['name', 'Nom du compte', 'text'], ['email', 'Adresse e-mail', 'email'], ['phone', 'Téléphone', 'tel'],
+            ['street', 'Adresse', 'text'], ['zip', 'Code postal', 'text'], ['city', 'Ville', 'text'],
+          ].map(([key, label, type]) => <label key={key} className="grid gap-2 text-sm font-bold text-white/75">{label}<input required={key === 'name' || key === 'email'} type={type} value={form[key]} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} className="rounded-xl border border-white/15 bg-[#0f071e] px-4 py-3 text-white outline-none focus:border-[#D080A0]" /></label>)}
+          <label className="grid gap-2 text-sm font-bold text-white/75 sm:col-span-2">Forfait<select value={form.plan} onChange={(event) => setForm((current) => ({ ...current, plan: event.target.value }))} className="rounded-xl border border-white/15 bg-[#0f071e] px-4 py-3 text-white outline-none focus:border-[#D080A0]">{ACCOUNT_PLANS.map((plan) => <option key={plan.value} value={plan.value}>{plan.label}</option>)}</select></label>
+          <p className="text-xs text-white/55 sm:col-span-2">Un forfait attribué manuellement n’enregistre aucun paiement. « Unique » donne un accès complet permanent et gratuit.</p>
+          <div className="flex flex-wrap gap-3 sm:col-span-2"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#D080A0] px-5 py-3 font-black text-[#170c2c] disabled:opacity-60">{saving ? <Loader2 className="animate-spin" size={17} /> : <Save size={17} />} Enregistrer</button><button type="button" disabled={saving} onClick={() => setEditing(false)} className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 font-bold"><X size={17} /> Annuler</button></div>
+        </form>}
+      </section>
 
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-black">Historique des soirées ({events.length})</h2>
         <div className="grid gap-3">{events.length ? events.map((event) => <article key={event.id} className={panel}>
-          <div className="flex flex-wrap items-center justify-between gap-4"><div><h3 className="font-black">{event.eventName || 'Soirée PartyLens'}</h3><p className="mt-1 text-sm text-white/55">{event.date || dateLabel(event.createdAt)} · Code DJ : {event.djCode || '—'} · Statut : {event.status || '—'}</p></div><div className="flex flex-wrap gap-2"><a href={`/event/${event.id}`} target="_blank" rel="noreferrer" className="rounded-xl border border-[#D080A0]/50 px-4 py-3 text-xs font-black uppercase text-[#f0a0c0]">Page invité / galerie</a><a href={`/admin/${event.id}/galerie`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-4 py-3 text-xs font-black uppercase">Galerie admin</a></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-4"><div><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{event.eventName || 'Soirée PartyLens'}</h3><span className="rounded-full border border-[#D080A0]/35 bg-[#D080A0]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#f0a0c0]">{event.accessRole === 'code DJ' ? 'Accès par code DJ' : 'Organisateur'}</span></div><p className="mt-1 text-sm text-white/55">{event.date || dateLabel(event.createdAt)} · Code DJ : {event.djCode || '—'} · Statut : {event.status || '—'}</p></div><div className="flex flex-wrap gap-2"><a href={`/event/${event.id}`} target="_blank" rel="noreferrer" className="rounded-xl border border-[#D080A0]/50 px-4 py-3 text-xs font-black uppercase text-[#f0a0c0]">Page invité / galerie</a><a href={`/admin/${event.id}/galerie`} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-4 py-3 text-xs font-black uppercase">Galerie admin</a></div></div>
         </article>) : <p className={panel + ' text-sm text-white/55'}>Aucune soirée rattachée directement à ce compte.</p>}</div>
       </section>
 

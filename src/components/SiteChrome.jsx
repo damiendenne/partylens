@@ -11,28 +11,29 @@ export default function SiteChrome({ children }) {
   const pathname = usePathname() || "/";
   const [darkMode, setDarkMode] = useThemeMode();
   const isPhotobooth = pathname.startsWith("/photobooth/") || pathname.endsWith("/live");
+  const isBlindTest = pathname === "/blind-test" || pathname.startsWith("/buzzlive");
   const needsSwitch = ["/agenda", "/admin/photobooth", "/location-photobooth", "/super-admin/email"].includes(pathname) || pathname.startsWith("/super-admin/clients/");
   const isSuperAdmin = pathname.startsWith("/super-admin");
 
   return (
-    <div className="h-full antialiased">
-      {!isPhotobooth && (
+    <div className={isBlindTest ? "h-full antialiased blind-test-theme" : "h-full antialiased"}>
+      {!isPhotobooth && !isBlindTest && (
         <div className="bg-blobs" aria-hidden="true">
           <div className="blob blob-pink" />
           <div className="blob blob-purple" />
           <div className="blob blob-blue" />
         </div>
       )}
-      <DialogLayer darkMode={darkMode} />
+      <DialogLayer darkMode={isBlindTest || darkMode} />
       <div className="relative z-10 flex min-h-full min-w-0 flex-col">
-        {needsSwitch && <div className="flex justify-end px-5 pt-4">
+        {!isBlindTest && needsSwitch && <div className="flex justify-end px-5 pt-4">
           <button type="button" className="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-bold" onClick={() => setDarkMode(!darkMode)}>
             {darkMode ? '☀ Mode clair' : '☾ Mode sombre'}
           </button>
         </div>}
         {children}
       </div>
-      {!isPhotobooth && (
+      {!isPhotobooth && !isBlindTest && (
         <>
           <footer className="relative z-10 mt-auto w-full border-t border-white/5 bg-transparent py-8 text-center">
             {!isSuperAdmin && !pathname.startsWith("/admin") && pathname !== "/agenda" && <LyjyAd />}

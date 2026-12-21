@@ -255,6 +255,7 @@ export default function PhotoboothPage({ params }) {
 
   const videoRef = useRef(null);
   const virtualCanvasRef = useRef(null);
+  const captureVirtualFrameRef = useRef(null);
   const segmenterWorkerRef = useRef(null);
   const latestMaskRef = useRef(null);
   const inferencePendingRef = useRef(false);
@@ -442,6 +443,8 @@ export default function PhotoboothPage({ params }) {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: "user",
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
             aspectRatio: { ideal: 16 / 9 }
           }
         });
@@ -616,6 +619,34 @@ export default function PhotoboothPage({ params }) {
       context.fillRect(0, height * 0.83, width, height * 0.17);
     };
 
+    // Keep the live preview lightweight. At shutter time use the camera pixels
+    // directly, with the same crop and mirrored mask as the preview.
+    captureVirtualFrameRef.current = () => {
+      if (!processedMask || !output.width || !output.height) return null;
+      const scale = Math.min(video.videoWidth / output.width, video.videoHeight / output.height);
+      const photo = document.createElement("canvas");
+      photo.width = Math.max(1, Math.round(output.width * scale));
+      photo.height = Math.max(1, Math.round(output.height * scale));
+      const { width, height } = photo;
+      const context = photo.getContext("2d");
+      if (!context) return null;
+      context.save();
+      context.translate(width, 0);
+      context.scale(-1, 1);
+      drawCameraCover(context, width, height);
+      context.restore();
+      context.globalCompositeOperation = "destination-in";
+      context.drawImage(alphaCanvas, 0, 0, width, height);
+      // Repaint all backdrop layers in order, then put them behind the subject.
+      lastBackgroundKey = "";
+      backdropCanvas.width = width;
+      backdropCanvas.height = height;
+      drawBackground(backdropContext, width, height, selectedVirtualBackground);
+      context.globalCompositeOperation = "destination-over";
+      context.drawImage(backdropCanvas, 0, 0);
+      return photo;
+    };
+
     const renderFrame = (now) => {
       if (video.readyState < 2 || !video.videoWidth || !outputContext) {
         animationFrame = requestAnimationFrame(renderFrame);
@@ -777,7 +808,10 @@ export default function PhotoboothPage({ params }) {
     };
 
     animationFrame = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(animationFrame);
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      captureVirtualFrameRef.current = null;
+    };
   }, [selectedVirtualBackground, physicalBackdropColor]);
 
   const toggleFullScreen = async () => {
@@ -959,8 +993,13 @@ export default function PhotoboothPage({ params }) {
 
     const canvas = document.createElement("canvas");
 
-    const virtualCanvas = virtualCanvasRef.current;
-    const hasVirtualBackground = Boolean(selectedVirtualBackground && virtualCanvas?.width && virtualCanvas?.height);
+    const hasVirtualBackground = Boolean(selectedVirtualBackground);
+    const virtualCanvas = hasVirtualBackground ? captureVirtualFrameRef.current?.() : null;
+    if (hasVirtualBackground && !virtualCanvas) {
+      setFlash(false);
+      alert("Le fond virtuel est en préparation. Réessaie dans un instant.");
+      return;
+    }
     canvas.width = hasVirtualBackground ? virtualCanvas.width : video.videoWidth;
     canvas.height = hasVirtualBackground ? virtualCanvas.height : video.videoHeight;
 
@@ -1086,7 +1125,7 @@ export default function PhotoboothPage({ params }) {
         inFlight.current.delete(photoId);
         setIsUploading(false);
       }
-    }, "image/jpeg");
+    }, "image/jpeg", 0.95);
   };
 
   const handleSendEmail = async (e) => {

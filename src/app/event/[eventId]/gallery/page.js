@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { ensureGuestSession } from '@/lib/guestAuth';
 import { onSnapshot, collection, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
-import { Download, Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
+import { Lock, ArrowRight, X, Loader2, Maximize2, Sun, Moon, Flag } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { showConfirm } from '@/lib/dialogs';
 
@@ -71,22 +71,6 @@ export default function FinalGallery({ params }) {
       try { sessionStorage.setItem(`auth_event_${eventId}`, 'true'); } catch {}
     } else {
       setError(true);
-    }
-  };
-
-  const downloadImage = async (url, index) => {
-    try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = `PartyLens_${eventData?.eventName || 'Souvenir'}_${index + 1}.jpg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch {
-      window.open(url, '_blank');
     }
   };
 
@@ -221,7 +205,7 @@ export default function FinalGallery({ params }) {
             Album Souvenir : {eventData?.eventName || "Événement"}
           </h1>
           <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Retrouvez et téléchargez tous les clichés partagés par les invités.
+            Sélectionnez une photo pour l’agrandir.
           </p>
         </header>
 
@@ -243,25 +227,18 @@ export default function FinalGallery({ params }) {
                   darkMode ? 'bg-white/[0.02] border-white/10' : 'bg-[#eaeaea] border-slate-300/60'
                 }`}
                 onClick={() => setSelectedPhoto({ photo, index })}
+                onContextMenu={e => e.preventDefault()}
+                style={{ WebkitTouchCallout: 'none' }}
               >
                 <img 
                   src={photo.url} 
+                  draggable={false}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                   alt={`Souvenir ${index + 1}`} 
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 p-4">
                   <div className="flex gap-2">
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        downloadImage(photo.url, index);
-                      }} 
-                      className="bg-white/10 hover:bg-[#D080A0] text-white p-3 rounded-xl border border-white/20 transition-all active:scale-95 cursor-pointer"
-                      title="Télécharger"
-                    >
-                      <Download size={18} />
-                    </button>
                     <button 
                       className="bg-white/10 hover:bg-white/20 text-white p-3 rounded-xl border border-white/20 transition-all active:scale-95 cursor-pointer"
                       title="Agrandir"
@@ -298,18 +275,14 @@ export default function FinalGallery({ params }) {
 
             <img 
               src={selectedPhoto.photo.url} 
+              draggable={false}
+              onContextMenu={e => e.preventDefault()}
+              style={{ WebkitTouchCallout: 'none' }}
               alt="Agrandissement" 
               className="max-h-[80vh] w-auto object-contain rounded-2xl border border-white/15 shadow-2xl"
             />
 
             <div className="mt-4 flex items-center gap-4">
-              <button
-                onClick={() => downloadImage(selectedPhoto.photo.url, selectedPhoto.index)}
-                className="py-3 px-6 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold text-xs shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center gap-2"
-              >
-                <Download size={16} />
-                Télécharger la photo
-              </button>
               <button onClick={reportPhoto} className="flex items-center gap-2 rounded-xl border border-red-300/40 px-4 py-3 text-xs font-bold text-red-200 transition-colors hover:bg-red-400/15">
                 <Flag size={16} /> Signaler
               </button>

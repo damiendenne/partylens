@@ -26,7 +26,7 @@
   --color-accent-pink: #F4A5BB;
 }
 
-:root {
+:root, .blind-test-theme {
   color-scheme: dark;
   --page: #100b15;
   --panel: #241829;

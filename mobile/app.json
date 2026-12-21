@@ -10,7 +10,7 @@
       "ios"
     ],
     "scheme": "partylens",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon-foreground.png",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "fr.partylens.app",
@@ -21,10 +21,12 @@
     },
     "android": {
       "package": "fr.partylens.app",
-      "versionCode": 5,
+      "googleServicesFile": "./android/app/google-services.json",
+      "versionCode": 29,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#1a0e20"
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#fff5fa"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -42,8 +44,34 @@
           "barcodeScannerEnabled": true
         }
       ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Enregistre un mémo vocal et transcris-le dans le livre d’or.",
+          "speechRecognitionPermission": "Transcris les mémos vocaux en français.",
+          "androidSpeechServicePackages": [
+            "com.google.android.tts",
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-clear.png",
+          "imageWidth": 1,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/splash-clear.png",
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      ],
+      "expo-video",
+      "expo-notifications"
     ],
     "extra": {
       "eas": {

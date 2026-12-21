@@ -72,7 +72,21 @@ export async function POST(req) {
 
     console.log(`💰 Paiement reçu (Type: ${purchaseType}) pour l'utilisateur : ${userId}`);
 
-    if (purchaseType === 'photobooth_rental') {
+    if (purchaseType === 'buzzlive_room') {
+      const roomId = session.metadata?.roomId;
+      const hostUid = session.metadata?.hostUid;
+      if (!roomId || !hostUid || session.client_reference_id !== hostUid || session.amount_subtotal !== 499 ||
+          session.amount_total > 499 || session.currency !== 'eur') {
+        await eventMarker.update({ status: 'failed', lastError: 'Paiement BuzzLive invalide', failedAt: admin.firestore.FieldValue.serverTimestamp() });
+        return NextResponse.json({ error: 'Paiement BuzzLive invalide.' }, { status: 400 });
+      }
+      const roomRef = adminDb.collection('blindTestRooms').doc(roomId);
+      await adminDb.runTransaction(async tx => {
+        const room = (await tx.get(roomRef)).data();
+        if (!room || room.hostUid !== hostUid) throw new Error('Salon BuzzLive introuvable.');
+        tx.update(roomRef, { paid: true, paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      });
+    } else if (purchaseType === 'photobooth_rental') {
       try {
         const reservationId = session.metadata?.reservationId;
         const date = session.metadata?.date;
@@ -244,6 +258,7 @@ export async function POST(req) {
           billingCycle: billingCycle || 'Unique',
           status: "active",
           lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
+          manualPlanOverride: false,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 

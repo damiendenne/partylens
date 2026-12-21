@@ -1,0 +1,536 @@
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { collection, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
+import { Check, Pause, Play, RotateCw, Volume2, Zap } from 'lucide-react';
+import { playbackClock } from './playbackClock';
+
+let api;
+function loadYouTube() {
+  if (window.YT?.Player) return Promise.resolve();
+  if (!api) api = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { previous?.(); resolve(); };
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => { api = null; reject(new Error('YouTube est inaccessible.')); };
+    document.head.appendChild(script);
+  });
+  return api;
+}
+
+const DRIFT = 0.22;
+const SEEK_COOLDOWN = 1800;
+const POLL = 250;
+export const REVIEW_PAUSED = 'review-paused';
+// Keep lastBuzz locked in Firestore while the DJ plays the solution for everyone.
+function reviewing(room) {
+  return !!room.lastBuzz && !!room.syncId?.startsWith('review-') && room.syncId !== REVIEW_PAUSED;
+}
+
+
+export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound }) {
+  const mount = useRef(null);
+  const control = useRef(null);
+  const latest = useRef({ room, players });
+  const hold = useRef(false);
+  const clockRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [silent, setSilent] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [countdown, setCountdown] = useState(0);
+  const [playingId, setPlayingId] = useState(null);
+  const { videoId, syncId, playing } = room;
+  const { ref: roomRef, me } = game;
+  const buzzed = room.lastBuzz;
+  const locked = sendingBuzz || !!buzzed;
+  const review = reviewing(room);
+  const deciding = !!buzzed && syncId === REVIEW_PAUSED && !playing;
+  const held = locked && !review;
+  const preparing = !!syncId && !playing && !held;
+  const waiting = players.filter(p => p.readyFor !== syncId);
+  const localWaiting = preparing && waiting.some(p => p.uid === me.uid);
+  const running = playing && !held && !countdown;
+  const canBuzz = !locked && running && ready && !failure && !blocked && playingId === (syncId || 'legacy');
+
+  useEffect(() => {
+    const clock = playbackClock();
+    clockRef.current = clock;
+    function refresh() {
+      if (!document.hidden) clock.calibrate();
+    }
+    refresh();
+    const timer = setInterval(refresh, 300000);
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clock.stop();
+      clearInterval(timer);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    latest.current = { room, players };
+    hold.current = held;
+    control.current?.sync();
+  }, [room, players, held]);
+
+  useEffect(() => {
+    setReady(false);
+    setBlocked(false);
+    setSilent(false);
+    setFailure('');
+    setCountdown(0);
+    setPlayingId(null);
+    if (!videoId) return;
+    let active = true;
+    let player;
+    let timer;
+    let startTimer;
+    let scheduled;
+    let preparingId;
+    let prepareStarted;
+    let bufferingSince;
+    let failed = false;
+    let seekAttempts = 0;
+    let lastManual = -Infinity;
+    let mutedRetry = false;
+    let primed = false;
+    let mutedForLoad = false;
+    let needsTap = false;
+    let lastSeek = -Infinity;
+    let lastPlay = -Infinity;
+    let driftDirection = 0;
+    let stableSince;
+    let stalledSince;
+    let lastPosition;
+    let lastAdvance;
+    let announced;
+    let retryAfter = 0;
+    let writing = false;
+    let startedId;
+    let lastCorrection = -Infinity;
+    let nextCalibration = 0;
+    let ignorePauseUntil = 0;
+    const clock = clockRef.current;
+    const memberRef = doc(roomRef, 'participants', me.uid);
+    const container = mount.current;
+    const timeout = setTimeout(() => {
+      if (active && !control.current) setFailure('Le lecteur met trop de temps à charger.');
+    }, 15000);
+    function announce(readyFor, stalledFor = '') {
+      const key = readyFor + ':' + stalledFor;
+      if (key === announced || performance.now() < retryAfter) return;
+      announced = key;
+      updateDoc(memberRef, { readyFor, stalledFor }).catch(() => {
+        if (active && announced === key) {
+          announced = null;
+          retryAfter = performance.now() + 3000;
+          report('Connexion au salon interrompue. Vérifie ton réseau.');
+        }
+      });
+    }
+    function command(values) {
+      if (!host || writing || !active) return;
+      writing = true;
+      updateDoc(roomRef, values).catch(() => {
+        if (active) report('La commande YouTube n’a pas été transmise. Vérifie ta connexion.');
+      }).finally(() => { writing = false; });
+    }
+    function stopAt(time, prepare = false, reviewMode = reviewing(latest.current.room)) {
+      const id = prepare ? doc(collection(roomRef, 'participants')).id : '';
+      command({
+        playing: false, currentTime: Math.max(0, time || 0), updatedAt: serverTimestamp(),
+        syncId: reviewMode ? (prepare ? 'review-' + id : REVIEW_PAUSED) : id,
+      });
+    }
+    function verify(play) {
+      const current = latest.current.room;
+      if (!host || !current.lastBuzz || writing) return;
+      if (play) {
+        if (current.playing || reviewing(current)) return;
+        stopAt(current.currentTime, true, true);
+      } else {
+        const position = current.playing && scheduled === undefined && startedId
+          ? player.getCurrentTime() : current.currentTime;
+        pause();
+        stopAt(position, false, true);
+      }
+    }
+    function pause() {
+      ignorePauseUntil = performance.now() + 450;
+      player.pauseVideo();
+    }
+    function askToPlay(manual = false) {
+      if (manual) {
+        lastManual = performance.now();
+        needsTap = false;
+        setBlocked(false);
+      }
+      const now = performance.now();
+      if (needsTap || (!manual && now - lastPlay < 1200)) return;
+      lastPlay = now;
+      player.playVideo();
+    }
+    function unmute() {
+      if (mutedForLoad) {
+        mutedForLoad = false;
+        player.unMute();
+      }
+    }
+    function promptPlayback() {
+      needsTap = true;
+      setBlocked(true);
+      if (latest.current.room.syncId) announce('', latest.current.room.syncId);
+    }
+    function retryMuted() {
+      mutedRetry = true;
+      setSilent(true);
+      player.mute();
+      askToPlay(true);
+    }
+    function failPlayback(message) {
+      failed = true;
+      cancelStart();
+      setFailure(message);
+      if (latest.current.room.syncId) announce('', latest.current.room.syncId);
+    }
+    function warm(manual = false) {
+      if (!player.isMuted()) {
+        mutedForLoad = true;
+        player.mute();
+      }
+      askToPlay(manual);
+    }
+    function seek(target) {
+      lastSeek = performance.now();
+      driftDirection = 0;
+      player.seekTo(target, true);
+    }
+    function cancelStart() {
+      if (scheduled !== undefined) {
+        clearTimeout(startTimer);
+        scheduled = undefined;
+        setCountdown(0);
+      }
+    }
+    // A cued iframe may not have downloaded any media. Wait for actual
+    // playback, then pause and align at the requested position before voting.
+    function prepare(current, roster, state, now) {
+      const id = current.syncId;
+      if (preparingId !== id) {
+        preparingId = id;
+        prepareStarted = now;
+        bufferingSince = undefined;
+        seekAttempts = 0;
+        primed = false;
+        stableSince = undefined;
+        lastSeek = lastPlay = -Infinity;
+        startedId = undefined;
+        stalledSince = undefined;
+        lastPosition = undefined;
+        lastAdvance = now;
+        driftDirection = 0;
+      }
+      if (!clock.calibrated() && now > nextCalibration) {
+        nextCalibration = now + 6000;
+        clock.calibrate();
+      }
+      if (document.hidden || needsTap) {
+        if (state === 1) pause();
+        announce('', needsTap ? id : '');
+        return;
+      }
+      if (state === 3) {
+        bufferingSince ??= now;
+        if (now - bufferingSince > 20000) {
+          failPlayback('Le chargement de la vidéo est bloqué. Relance le lecteur.');
+          return;
+        }
+      } else bufferingSince = undefined;
+      if (!primed) {
+        if (state === 1) {
+          primed = true;
+          pause();
+        } else if (now - Math.max(prepareStarted, lastManual) > 4500 && state !== 3) {
+          promptPlayback();
+        } else if (state !== 3) warm();
+        return;
+      }
+      if (state === 1) { pause(); return; }
+      if (state !== 2) {
+        stableSince = undefined;
+        if (announced === id + ':') announce('');
+        if (state !== 3) primed = false;
+        return;
+      }
+      const target = current.currentTime || 0;
+      // Some mobile players land on a nearby keyframe. Once playback has
+      // succeeded, finish alignment during playback instead of seeking forever.
+      if (Math.abs(player.getCurrentTime() - target) > DRIFT && seekAttempts < 2) {
+        if (now - lastSeek > 1200) {
+          seekAttempts++;
+          seek(target);
+        }
+        if (announced === id + ':') announce('');
+        stableSince = undefined;
+        return;
+      }
+      stableSince ??= now;
+      if (!clock.calibrated() && now - prepareStarted < 5000) return;
+      if (now - stableSince < 450 || now - lastSeek < 450) return;
+      const duration = player.getDuration();
+      const loaded = player.getVideoLoadedFraction() * duration;
+      if (duration > 0 && loaded > 0 && loaded < Math.min(duration, target + 2) && now - stableSince < 4000) return;
+      announce(id);
+      if (host && !writing && roster.every(p => p.readyFor === id)) {
+        command({ playing: true, updatedAt: Timestamp.fromMillis(Math.round(clock.now() + 3000)) });
+      }
+    }
+
+    function sync() {
+      if (!active || !control.current) return;
+      const { room: current, players: roster } = latest.current;
+      if (current.videoId !== videoId) return;
+      const state = player.getPlayerState();
+      const now = performance.now();
+      const time = player.getCurrentTime() || 0;
+      const id = current.syncId;
+      if (failed && !hold.current) return;
+      if (hold.current || !current.playing) {
+        setPlayingId(null);
+        cancelStart();
+        if (hold.current) {
+          if (state === 1 || state === 3) pause();
+          if (host && current.lastBuzz && !writing && (current.playing || (id && id !== REVIEW_PAUSED))) {
+            stopAt(time, false, false);
+          }
+          return;
+        }
+        if (id) { prepare(current, roster, state, now); return; }
+        preparingId = undefined;
+        startedId = undefined;
+        if (state === 1) {
+          if (host && !writing && now > ignorePauseUntil) stopAt(time, true);
+          pause();
+        }
+        if (!host && state === 2 && Math.abs(time - current.currentTime) > DRIFT && now - lastSeek > SEEK_COOLDOWN) seek(current.currentTime);
+        return;
+      }
+      const stamp = current.updatedAt?.toMillis?.();
+      if (!Number.isFinite(stamp)) return;
+      const remaining = stamp - clock.now();
+      if (host && id && !writing && roster.some(p => p.stalledFor === id || (remaining > 0 && p.readyFor !== id))) {
+        stopAt(remaining > 0 ? current.currentTime : time, true);
+        return;
+      }
+      if (remaining > 0 && startedId !== id) {
+        if (id && (document.hidden || needsTap || state === 3)) {
+          announce('', id);
+          return;
+        }
+        if (state === 1) pause();
+        if (scheduled !== stamp) {
+          cancelStart();
+          scheduled = stamp;
+          startTimer = setTimeout(sync, remaining + 1);
+        }
+        setCountdown(Math.ceil(remaining / 1000));
+        return;
+      }
+      cancelStart();
+      const target = current.currentTime + Math.max(0, -remaining) / 1000;
+      const duration = player.getDuration();
+      if (state === 0 && duration && target >= duration - DRIFT) {
+        if (host) stopAt(0);
+        return;
+      }
+      if (startedId !== (id || 'legacy')) {
+        startedId = id || 'legacy';
+        lastAdvance = now;
+        lastPlay = -Infinity;
+        lastPosition = time;
+        lastCorrection = now;
+        lastSeek = -Infinity;
+        stalledSince = undefined;
+        if (!mutedRetry) unmute();
+        if (Math.abs(time - target) > DRIFT && state !== 3) seek(target);
+        askToPlay();
+        return;
+      }
+      if (time !== lastPosition) { lastAdvance = now; lastPosition = time; }
+      const stalled = state === 3 || state !== 1 || now - lastAdvance > 800 || needsTap;
+      if (stalled) {
+        setPlayingId(null);
+        stalledSince ??= now;
+        if (state !== 3 && state !== 1 && !needsTap && now - stalledSince > 1800) {
+          // Some embedded browsers never fire onAutoplayBlocked.
+          if (!mutedRetry) {
+            stalledSince = now;
+            retryMuted();
+            return;
+          }
+          promptPlayback();
+        }
+        if (id && now - stalledSince > 2000) {
+          if (host) stopAt(time, true);
+          else announce('', id);
+        } else if (state !== 3 && state !== 1) askToPlay();
+        return;
+      }
+      stalledSince = undefined;
+      setPlayingId(id || 'legacy');
+      const gap = Math.abs(target - time);
+      if (host) {
+        if (gap > 0.45 || now - lastCorrection > 6000) {
+          lastCorrection = now;
+          command({ currentTime: time, updatedAt: Timestamp.fromMillis(Math.round(clock.now())) });
+        }
+        return;
+      }
+      const direction = gap > DRIFT ? Math.sign(target - time) : 0;
+      if (now - lastSeek > SEEK_COOLDOWN && (gap > 1 || (direction && direction === driftDirection))) {
+        seek(Math.min(target, duration || target));
+      } else driftDirection = direction;
+    }
+    function toggle() {
+      if (hold.current) return;
+      const current = latest.current.room;
+      if ((!host || needsTap || (mutedRetry && current.playing && scheduled === undefined)) && (current.syncId || current.playing)) {
+        if (!current.playing) {
+          primed = false;
+          stableSince = bufferingSince = undefined;
+          prepareStarted = performance.now();
+          announce('');
+        }
+        mutedForLoad = false;
+        mutedRetry = false;
+        setSilent(false);
+        player.unMute();
+        lastSeek = -Infinity;
+        driftDirection = 0;
+        askToPlay(true);
+        if (current.playing) sync();
+      } else if (host) {
+        if (current.playing || current.syncId) {
+          pause();
+          const inPlayback = current.playing && scheduled === undefined;
+          stopAt(inPlayback ? player.getCurrentTime() : current.currentTime, false, inPlayback && reviewing(current));
+        } else {
+          const time = player.getPlayerState() === 0 ? 0 : player.getCurrentTime();
+          stopAt(time, true);
+          warm(true);
+        }
+      }
+    }
+    loadYouTube().then(() => {
+      if (!active) return;
+      const element = document.createElement('div');
+      container.replaceChildren(element);
+      player = new window.YT.Player(element, {
+        width: '100%', height: '100%', videoId,
+        playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        events: {
+          onReady: () => {
+            if (!active) return;
+            clearTimeout(timeout);
+            setFailure('');
+            control.current = { sync, toggle, verify };
+            setReady(true);
+            sync();
+            timer = setInterval(sync, POLL);
+            document.addEventListener('visibilitychange', sync);
+          },
+          onStateChange: ({ data }) => {
+            if (!active || !control.current) return;
+            const current = latest.current.room;
+            if (data !== 1) setPlayingId(null);
+            if (failed) {
+              if (data === 1) pause();
+              return;
+            }
+            if (data === 1) {
+              setBlocked(false);
+              needsTap = false;
+              if (current.playing) setSilent(mutedRetry || (!host && player.isMuted()));
+            }
+            if (hold.current && (data === 1 || data === 3)) { pause(); return; }
+            if (host && current.playing && startedId && !hold.current && !writing) {
+              if (data === 2 && performance.now() > ignorePauseUntil) { stopAt(player.getCurrentTime()); return; }
+              if (data === 0) { stopAt(0); return; }
+            }
+            if (data === 1) sync();
+          },
+          onAutoplayBlocked: () => {
+            if (!active || failed || hold.current) return;
+            if (!latest.current.room.playing && !latest.current.room.syncId) return;
+            if (latest.current.room.playing && !mutedRetry && scheduled === undefined) {
+              retryMuted();
+            } else promptPlayback();
+          },
+          onError: () => {
+            if (!active) return;
+            failPlayback('Lecture impossible. Essaie un autre lien YouTube.');
+          },
+        },
+      });
+    }).catch(() => { if (active) setFailure('YouTube est inaccessible.'); });
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      clearTimeout(startTimer);
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', sync);
+      control.current = null;
+      player?.destroy?.();
+    };
+  }, [videoId, roomRef, me, host, attempt, report]);
+
+  function buzz() {
+    if (busy || hold.current || !canBuzz || room.updatedAt?.toMillis?.() > clockRef.current.now()) return;
+    hold.current = true;
+    onBuzz();
+    control.current?.sync();
+  }
+  const activate = ready && !failure && !held && ((blocked && (playing || preparing)) || (!host && localWaiting));
+  const status = deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
+    : activate ? (blocked ? 'Action requise' : 'Préparation…') : running && silent ? 'Vidéo sans son'
+    : preparing ? (waiting.length ? 'En attente de ' + waiting.map(p => p.name).join(', ') : 'Lecteurs prêts')
+    : review ? 'Vérification en cours' : playing ? 'En lecture' : videoId ? 'En pause' : 'En attente du DJ';
+  return <>
+    <div className="bt-player">
+      <div ref={mount} />
+      {(!videoId || failure) && <div className="bt-empty">
+        <Play fill="currentColor" />
+        <strong>{failure || (host ? 'Ajoute une vidéo YouTube' : 'Le DJ prépare le premier extrait')}</strong>
+        {failure && <button onClick={() => setAttempt(n => n + 1)}><RotateCw /> Réessayer</button>}
+      </div>}
+    </div>
+    <div className="bt-playback">
+      <span role="status" title={status}>{status}</span>
+      {deciding && host && <button disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
+      {!held && <button className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || !!failure || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
+        {activate ? <><Play /> Activer YouTube</> : running && silent ? <><Volume2 /> Son</> : host ? preparing || countdown ? 'Annuler' : playing ? <><Pause /> Pause</> : <><Play /> Lancer</>
+          : running ? <><RotateCw /> Recaler</> : preparing && !waiting.some(p => p.uid === me.uid) ? 'Prêt' : 'Joueur'}
+      </button>}
+    </div>
+    {locked ? <div className="bt-answer">
+      <strong role="status"><Zap />
+        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')}</span>
+      </strong>
+      {host && !sendingBuzz && <div className="bt-row">
+        {deciding ? <Fragment key="decision">
+          <button disabled={busy} onClick={() => playRound(2)}>+2 points</button>
+          <button disabled={busy} onClick={() => playRound(1)}>+1 point</button>
+          <button disabled={busy} onClick={() => playRound(0)}>Passer</button>
+        </Fragment> : review ? <button disabled={busy} onClick={() => control.current?.verify(false)}><Check /> Décider</button>
+          : <>
+            <button disabled={busy || playing || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Vérifier en vidéo</button>
+            <button disabled={busy || playing} onClick={() => control.current?.verify(false)}><Check /> Réponse vérifiée</button>
+          </>}
+      </div>}
+    </div> : canBuzz && <button type="button" className="bt-buzz" disabled={busy} onClick={buzz}><Zap fill="currentColor" /> Buzzer !</button>}
+  </>;
+}

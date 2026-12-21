@@ -21,6 +21,7 @@ export default function IntegrationsPage() {
   const [playlists, setPlaylists] = useState({});
   const [selected, setSelected] = useState({});
   const [busy, setBusy] = useState('');
+  const [autoConnectStarted, setAutoConnectStarted] = useState('');
 
   const [error, setError] = useState('');
   const router = useRouter();
@@ -60,6 +61,13 @@ export default function IntegrationsPage() {
       setBusy('');
     }
   };
+
+  useEffect(() => {
+    const provider = new URLSearchParams(window.location.search).get('provider');
+    if (!user || !['youtube', 'spotify'].includes(provider) || status[provider] !== false || autoConnectStarted === provider) return;
+    setAutoConnectStarted(provider);
+    connect(provider);
+  }, [user, status, autoConnectStarted]);
 
   async function change(provider, operation, body) {
     if (!user || busy) return;

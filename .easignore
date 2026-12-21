@@ -1,0 +1,13 @@
+.git/
+.next/
+node_modules/
+desktop-agenda/
+tmp/
+output/
+PartyLensCelebration.lsproj/
+*.mov
+*.mp4
+*.zip
+*.apk
+*.aab
+*.exe

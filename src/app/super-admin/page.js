@@ -2,6 +2,7 @@
 
 import { hasAdminAccess } from '@/lib/access.mjs';
 import { showConfirm } from '@/lib/dialogs';
+import { accountPlanLabel } from '@/lib/accountPlans.mjs';
 
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, useMemo } from 'react';
@@ -955,7 +956,8 @@ export default function SuperAdmin() {
                 }`}>
                   <div>
                     <button type="button" onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="text-left text-xl font-black italic tracking-tighter mb-1 hover:text-[#D080A0]">{u.name || u.email}</button>
-                    <p className={`text-xs ${darkMode ? 'text-[#D080A0]' : 'text-slate-600'}`}>Plan : <span className="text-[#D080A0] font-bold">{u.plan || "Gratuit"}</span></p>
+                    <p className={`text-xs ${darkMode ? 'text-[#D080A0]' : 'text-slate-600'}`}>Forfait : <span className="text-[#D080A0] font-bold">{accountPlanLabel(u.plan)}</span></p>
+                    <p className="mt-1 text-xs text-gray-400">{u.phone || 'Téléphone non renseigné'}{u.address?.city ? ` · ${u.address.city}` : ''}</p>
                     <p className="text-[10px] text-gray-400 mt-1">ID : {u.id}</p>
                   </div>
                   
@@ -965,7 +967,7 @@ export default function SuperAdmin() {
                       <p className="text-[10px] text-gray-400">Inscrit le {u.createdAt?.toDate?.()?.toLocaleDateString('fr-FR') || "N/A"}</p>
                     </div>
 
-                    <button type="button" onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="rounded-2xl border border-[#D080A0]/50 px-4 py-3 text-xs font-black uppercase text-[#D080A0] hover:bg-[#D080A0] hover:text-white">Fiche client</button>
+                    <button type="button" onClick={() => router.push(`/super-admin/clients/${encodeURIComponent(u.id)}`)} className="rounded-2xl border border-[#D080A0]/50 px-4 py-3 text-xs font-black uppercase text-[#D080A0] hover:bg-[#D080A0] hover:text-white">Modifier la fiche</button>
 
                     <button
                       onClick={() => deleteUser(u.id)}
