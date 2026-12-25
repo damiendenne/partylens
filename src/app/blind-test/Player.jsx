@@ -30,7 +30,7 @@ function youtubeErrorMessage(code) {
   if (code === 2) return 'YouTube refuse ce lien (erreur 2). Vérifie que le lien est complet.';
   if (code === 5) return 'Le lecteur YouTube de cet appareil ne peut pas lire cette vidéo (erreur 5). Essaie un autre navigateur.';
   if (code === 100) return 'Cette vidéo est privée ou a été supprimée (erreur 100).';
-  if (code === 101 || code === 150) return 'YouTube bloque la lecture intégrée de cette vidéo sur cet appareil (erreur ' + code + '). Essaie une autre vidéo.';
+  if (code === 101 || code === 150) return 'YouTube refuse la lecture intégrée de cette vidéo (erreur ' + code + ').';
   if (code === 153) return 'YouTube ne reçoit pas l’adresse de ce site depuis ton navigateur (erreur 153). Recharge BuzzLive hors navigation privée, puis réessaie sans bloqueur de contenu.';
   return 'Le lecteur YouTube a rencontré une erreur (' + (Number.isFinite(code) ? 'code ' + code : 'inconnue') + '). Réessaie ou ouvre BuzzLive dans un autre navigateur.';
 }
@@ -118,9 +118,11 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     let startTimer;
     let scheduled;
     let preparingId;
+    let alreadyPlayedId;
     let prepareStarted;
     let bufferingSince;
     let failed = false;
+    let failedSync;
     let seekAttempts = 0;
     let lastManual = -Infinity;
     let mutedRetry = false;
@@ -145,7 +147,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     const memberRef = doc(roomRef, 'participants', me.uid);
     const container = mount.current;
     const timeout = setTimeout(() => {
-      if (active && !control.current) setFailure('Le lecteur met trop de temps à charger.');
+      if (active && !control.current) failPlayback('Le lecteur met trop de temps à charger.');
     }, 15000);
     function announce(readyFor, stalledFor = '') {
       const key = readyFor + ':' + stalledFor;
@@ -168,10 +170,12 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     }
     function stopAt(time, prepare = false, reviewMode = reviewing(latest.current.room)) {
       const id = prepare ? doc(collection(roomRef, 'participants')).id : '';
+      const syncId = reviewMode ? (prepare ? 'review-' + id : REVIEW_PAUSED) : id;
       command({
         playing: false, currentTime: Math.max(0, time || 0), updatedAt: serverTimestamp(),
-        syncId: reviewMode ? (prepare ? 'review-' + id : REVIEW_PAUSED) : id,
+        syncId,
       });
+      return syncId;
     }
     function verify(play) {
       const current = latest.current.room;
@@ -219,10 +223,34 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       askToPlay(true);
     }
     function failPlayback(message) {
+      if (failed || !active) return;
       failed = true;
+      clearTimeout(timeout);
       cancelStart();
+      if (player?.getPlayerState?.() === 1) pause();
+      setPlayingId(null);
+      setReady(false);
       setFailure(message);
-      if (latest.current.room.syncId) announce('', latest.current.room.syncId);
+      // Errors may arrive before onReady, or while a DJ command is in flight.
+      // Keep listening for a new syncId until the player is retried or replaced.
+      control.current = { sync: syncFailure };
+      syncFailure();
+    }
+    function syncFailure() {
+      const current = latest.current.room;
+      if (!active || current.videoId !== videoId || current.status !== 'open') return;
+      if (!host) {
+        if (current.syncId) announce('', current.syncId);
+        return;
+      }
+      if (writing || (!current.playing && (!current.syncId || current.syncId === REVIEW_PAUSED))) return;
+      // Avoid repeatedly writing the same pause if Firestore rejects it.
+      if (failedSync === (current.syncId || 'legacy')) return;
+      failedSync = current.syncId || 'legacy';
+      // The iframe can report zero after an error. Preserve the last shared position.
+      const position = current.playing && startedId === (current.syncId || 'legacy') && lastPosition > 0
+        ? lastPosition : current.currentTime;
+      stopAt(position);
     }
     function warm(manual = false) {
       if (!player.isMuted()) {
@@ -252,9 +280,11 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
         prepareStarted = now;
         bufferingSince = undefined;
         seekAttempts = 0;
-        primed = false;
+        primed = id === alreadyPlayedId;
+        alreadyPlayedId = undefined;
         stableSince = undefined;
-        lastSeek = lastPlay = -Infinity;
+        // Keep the cooldown of the DJ's playVideo() from the click handler.
+        lastSeek = -Infinity;
         startedId = undefined;
         stalledSince = undefined;
         lastPosition = undefined;
@@ -319,13 +349,13 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
 
     function sync() {
       if (!active || !control.current) return;
+      if (failed) { syncFailure(); return; }
       const { room: current, players: roster } = latest.current;
       if (current.videoId !== videoId) return;
       const state = player.getPlayerState();
       const now = performance.now();
       const time = player.getCurrentTime() || 0;
       const id = current.syncId;
-      if (failed && !hold.current) return;
       if (hold.current || !current.playing) {
         setPlayingId(null);
         cancelStart();
@@ -340,7 +370,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
         preparingId = undefined;
         startedId = undefined;
         if (state === 1) {
-          if (host && !writing && now > ignorePauseUntil) stopAt(time, true);
+          if (host && !writing && now > ignorePauseUntil) alreadyPlayedId = stopAt(time, true);
           pause();
         }
         if (!host && state === 2 && Math.abs(time - current.currentTime) > DRIFT && now - lastSeek > SEEK_COOLDOWN) seek(current.currentTime);
@@ -446,14 +476,15 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
           const inPlayback = current.playing && scheduled === undefined;
           stopAt(inPlayback ? player.getCurrentTime() : current.currentTime, false, inPlayback && reviewing(current));
         } else {
-          const time = player.getPlayerState() === 0 ? 0 : player.getCurrentTime();
-          stopAt(time, true);
+          const state = player.getPlayerState();
+          const time = state === -1 || state === 5 ? current.currentTime : player.getCurrentTime();
+          stopAt(state === 0 ? 0 : time, true);
           warm(true);
         }
       }
     }
     loadYouTube().then(() => {
-      if (!active) return;
+      if (!active || failed) return;
       const element = document.createElement('div');
       container.replaceChildren(element);
       player = new window.YT.Player(element, {
@@ -461,7 +492,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
         playerVars: { playsinline: 1, rel: 0, origin: location.origin },
         events: {
           onReady: () => {
-            if (!active) return;
+            if (!active || failed) return;
             clearTimeout(timeout);
             setFailure('');
             control.current = { sync, toggle, verify };
@@ -503,7 +534,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
           },
         },
       });
-    }).catch(() => { if (active) setFailure('YouTube est inaccessible.'); });
+    }).catch(() => failPlayback('YouTube est inaccessible.'));
     return () => {
       active = false;
       clearTimeout(timeout);
@@ -531,7 +562,8 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     control.current?.sync();
   }
   const activate = ready && !failure && !held && ((blocked && (playing || preparing)) || (!host && localWaiting));
-  const status = deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
+  const status = failure ? 'Lecture bloquée' : deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
+    : running && !playingId && !activate ? 'Chargement…'
     : activate ? (blocked ? 'Action requise' : 'Préparation…') : running && silent ? 'Vidéo sans son'
     : preparing ? (waiting.length ? 'En attente de ' + waiting.map(p => p.name).join(', ') : 'Lecteurs prêts')
     : review ? 'Vérification en cours' : playing ? 'En lecture' : videoId ? 'En pause' : 'En attente du DJ';
@@ -547,7 +579,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     <div className="bt-playback">
       <span role="status" title={status}>{status}</span>
       {deciding && host && <button disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
-      {!held && <button className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || !!failure || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
+      {!held && !failure && <button className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
         {activate ? <><Play /> Activer YouTube</> : running && silent ? <><Volume2 /> Son</> : host ? preparing || countdown ? 'Annuler' : playing ? <><Pause /> Pause</> : <><Play /> Lancer</>
           : running ? <><RotateCw /> Recaler</> : preparing && !waiting.some(p => p.uid === me.uid) ? 'Prêt' : 'Joueur'}
       </button>}
