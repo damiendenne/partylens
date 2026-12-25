@@ -162,7 +162,7 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['hostUid', 'hostSession', 'title', 'inviteCode', 'videoId', 'playing', 'currentTime', 'status', 'paid', 'trialUsed', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['hostUid', 'hostSession', 'title', 'inviteCode', 'videoId', 'videoQueue', 'answerTimeLimit', 'playing', 'currentTime', 'status', 'paid', 'trialUsed', 'createdAt', 'updatedAt'])
         && request.resource.data.hostUid == request.auth.uid
         && shortText(request.resource.data.hostSession, 100)
         && shortText(request.resource.data.title, 80)
@@ -170,13 +170,18 @@ service cloud.firestore {
         && shortText(request.resource.data.videoId, 20)
         && request.resource.data.playing == false
         && request.resource.data.paid == false
-        && request.resource.data.trialUsed == false
+        && request.resource.data.trialUsed is bool
+        && request.resource.data.answerTimeLimit in [5, 10, 15, 20, 30]
         && request.resource.data.status == 'open';
       allow update: if signedIn() && (
         (request.auth.uid == resource.data.hostUid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'videoId', 'playing', 'currentTime', 'status', 'updatedAt', 'lastBuzz', 'scores', 'round', 'syncId', 'trialUsed'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'videoId', 'videoQueue', 'answerTimeLimit', 'playing', 'currentTime', 'status', 'updatedAt', 'lastBuzz', 'scores', 'round', 'syncId', 'trialUsed'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['answerTimeLimit'])
+            || request.resource.data.answerTimeLimit in [5, 10, 15, 20, 30])
           && (resource.data.get('paid', false) == true
             || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['videoId']))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['videoQueue'])
+            || (request.resource.data.videoQueue is list && request.resource.data.videoQueue.size() <= 30))
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trialUsed'])
             || (resource.data.get('trialUsed', false) == false && request.resource.data.trialUsed == true))
           && shortText(request.resource.data.get('syncId', ''), 64)
@@ -205,9 +210,13 @@ service cloud.firestore {
           && request.resource.data.lastSeen is int;
         allow update: if signedIn() && (
           (request.auth.uid == participantId
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name', 'sessionId', 'readyFor', 'stalledFor'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name', 'sessionId', 'readyFor', 'stalledFor', 'reaction', 'reactionAt'])
             && shortText(request.resource.data.get('readyFor', ''), 64)
-            && shortText(request.resource.data.get('stalledFor', ''), 64))
+            && shortText(request.resource.data.get('stalledFor', ''), 64)
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['reaction'])
+              || request.resource.data.reaction in ['👏', '😂', '🔥', '🎶'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['reactionAt'])
+              || request.resource.data.reactionAt is int))
           || (roomHost() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score']))
         );
         allow delete: if signedIn() && (request.auth.uid == participantId || roomHost()

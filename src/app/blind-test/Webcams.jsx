@@ -14,7 +14,7 @@ function Retry({ retry, name }) {
   return <button className="bt-retry" aria-label={'Reconnecter la caméra de ' + name} title="Réessayer" onClick={retry}><RotateCw /></button>;
 }
 
-function Feed({ stream, camera, local = false, retry, name }) {
+function Feed({ stream, camera, local = false, retry, name, volume = 1 }) {
   const video = useRef(null);
   const [blocked, setBlocked] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -43,6 +43,9 @@ function Feed({ stream, camera, local = false, retry, name }) {
       node.srcObject = null;
     };
   }, [stream, local]);
+  useEffect(() => {
+    if (video.current) video.current.volume = Math.max(0, Math.min(1, volume));
+  }, [volume]);
   useEffect(() => {
     if (camera !== 'on') { setPlaying(false); setLate(false); return; }
     const node = video.current;
@@ -84,13 +87,13 @@ function Feed({ stream, camera, local = false, retry, name }) {
   const visible = playing && camera === 'on';
   return <>
     <video ref={video} autoPlay playsInline muted={local || blocked} style={{ opacity: visible ? 1 : 0 }} />
-    {!visible && <small>{labels[camera] || (late ? 'Image indisponible' : 'Chargement…')}</small>}
+    {!visible && <div className="bt-camera-placeholder"><b className="bt-avatar" aria-hidden="true">{(name || 'Joueur').trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</b><small>{labels[camera] || (late ? 'Image indisponible' : 'Chargement…')}</small></div>}
     {late && retry && <Retry retry={retry} name={name} />}
     {blocked && <button className="bt-listen" onClick={listen} aria-label={'Activer le son de ' + name}><Volume2 /></button>}
   </>;
 }
 
-function RemoteFeed({ roomRef, me, remote, media, camera }) {
+function RemoteFeed({ roomRef, me, remote, media, camera, volume }) {
   const peer = useRef(null);
   const [view, setView] = useState({ status: 'Connexion…' });
   const { uid, sessionId, name } = remote;
@@ -102,7 +105,7 @@ function RemoteFeed({ roomRef, me, remote, media, camera }) {
   }, [roomRef, me, uid, sessionId]);
   useEffect(() => { peer.current?.setMedia(media, camera); }, [media, camera, roomRef, me, uid, sessionId]);
   const retry = () => peer.current?.retry();
-  return view.stream ? <Feed stream={view.stream} camera={view.camera} retry={retry} name={name} />
+  return view.stream ? <Feed stream={view.stream} camera={view.camera} retry={retry} name={name} volume={volume} />
     : <><small>{view.status}</small>{view.error && <Retry retry={retry} name={name} />}</>;
 }
 
@@ -111,6 +114,9 @@ export default function Webcams({ game, players }) {
   const [mic, setMic] = useState(false);
   const [camera, setCamera] = useState('pending');
   const [attempt, setAttempt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const [volumes, setVolumes] = useState({});
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 700); return () => clearInterval(timer); }, []);
   useEffect(() => {
     let active = true;
     let stream;
@@ -169,8 +175,10 @@ export default function Webcams({ game, players }) {
         const local = p.uid === game.me.uid;
         return <article key={p.uid + ':' + p.sessionId}>
           {local ? media && camera === 'on' ? <Feed stream={media} camera={camera} local retry={retry} name={p.name} />
-            : <><small><CameraOff />{labels[camera]}</small>{['paused', 'denied'].includes(camera) && <Retry retry={retry} name={p.name} />}</>
-            : <RemoteFeed roomRef={game.ref} me={game.me} remote={p} media={media} camera={camera} />}
+            : <><div className="bt-camera-placeholder"><b className="bt-avatar" aria-hidden="true">{(p.name || 'Joueur').trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</b><small><CameraOff /> {labels[camera]}</small></div>{['paused', 'denied'].includes(camera) && <Retry retry={retry} name={p.name} />}</>
+            : <RemoteFeed roomRef={game.ref} me={game.me} remote={p} media={media} camera={camera} volume={volumes[p.uid] ?? 1} />}
+          {!local && <label className="bt-volume-control" title={`Volume de ${p.name}`}><Volume2 aria-hidden="true"/><input aria-label={`Volume de ${p.name}`} type="range" min="0" max="1" step="0.1" value={volumes[p.uid] ?? 1} onChange={event => setVolumes(current => ({ ...current, [p.uid]: Number(event.target.value) }))} /></label>}
+          {p.reaction && now - p.reactionAt < 3000 && <b className="bt-feed-reaction" aria-label={`Réaction de ${p.name}`}>{p.reaction}</b>}
           <span>{p.name}{local && ' · toi'}</span>
         </article>;
       })}

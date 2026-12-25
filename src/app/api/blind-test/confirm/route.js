@@ -19,12 +19,15 @@ export async function GET(request) {
     }
     if (!['paid', 'no_payment_required'].includes(session.payment_status)) return Response.json({ paid: false }, { status: 202 });
     const roomRef = adminDb.collection('blindTestRooms').doc(roomId);
-    await adminDb.runTransaction(async tx => {
+    const paidAtMs = await adminDb.runTransaction(async tx => {
       const room = (await tx.get(roomRef)).data();
       if (!room || room.hostUid !== hostUid) throw new Error('Salon BuzzLive introuvable.');
-      if (!room.paid) tx.update(roomRef, { paid: true, paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      if (room.paid) return room.paidAt?.toMillis?.() || Date.now();
+      const paidAt = admin.firestore.Timestamp.now();
+      tx.update(roomRef, { paid: true, paidAt, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      return paidAt.toMillis();
     });
-    return Response.json({ paid: true });
+    return Response.json({ paid: true, roomId, paidAtMs });
   } catch (error) {
     console.error('BuzzLive payment confirmation:', error);
     return Response.json({ error: 'Confirmation en attente. Réessaie dans un instant.' }, { status: 503 });

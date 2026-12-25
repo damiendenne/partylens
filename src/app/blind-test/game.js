@@ -1,13 +1,15 @@
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, inMemoryPersistence, signInAnonymously } from 'firebase/auth';
+import { initializeAuth, browserLocalPersistence, signInAnonymously } from 'firebase/auth';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
-import { collection, doc, getDoc, getDocs, getFirestore, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, getFirestore, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { auth as siteAuth } from '@/lib/firebase';
 
 export const LIMIT = 6;
 export const EXPIRY = 90000;
+const HOST_ROOM_KEY = 'buzzlive:host-room';
+const RESUME_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-// One isolated Firebase client per browsing context. The site's signed-in
+// One isolated Firebase client per browser profile. The site's signed-in
 // account is never used for player IDs, signaling or host permissions.
 let client;
 let signingIn;
@@ -18,9 +20,10 @@ export async function gameClient() {
     if (key) initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(key), isTokenAutoRefreshEnabled: true,
     });
-    const auth = initializeAuth(app, { persistence: inMemoryPersistence });
+    const auth = initializeAuth(app, { persistence: browserLocalPersistence });
     client = { auth, db: getFirestore(app) };
   }
+  await client.auth.authStateReady();
   if (!client.auth.currentUser) {
     signingIn ??= signInAnonymously(client.auth).finally(() => { signingIn = null; });
     await signingIn;
@@ -62,20 +65,22 @@ function player(uid, name, sessionId, host) {
 }
 
 export async function openGame({ db, uid }, name, videoId) {
+  let trialUsed = false;
   const token = await client.auth.currentUser.getIdToken();
   const trial = await fetch('/api/blind-test/trial', {
     method: 'POST', headers: { authorization: `Bearer ${token}` }
   });
   const trialResult = await trial.json().catch(() => ({}));
-  if (!trial.ok) throw new Error(trialResult.error || 'Essai gratuit indisponible.');
+  if (!trial.ok && trialResult.code === 'TRIAL_ALREADY_USED') trialUsed = true;
+  else if (!trial.ok) throw new Error(trialResult.error || 'Essai gratuit indisponible.');
   const ref = doc(collection(db, 'blindTestRooms'));
   const sessionId = ref.id;
   const me = player(uid, name, sessionId, true);
   for (let attempt = 0; attempt < 12; attempt++) {
     const inviteCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
     const codeRef = doc(db, 'blindTestRoomCodes', inviteCode);
-    const room = { hostUid: uid, hostSession: sessionId, title: 'BuzzLive by PartyLens', inviteCode,
-      videoId, playing: false, currentTime: 0, status: 'open', paid: false, trialUsed: false,
+    const room = { hostUid: uid, hostSession: sessionId, title: 'BuzzLive by PartyLens', inviteCode, videoQueue: [], answerTimeLimit: 15,
+      videoId, playing: false, currentTime: 0, status: 'open', paid: false, trialUsed,
       createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
     const reserved = await runTransaction(db, async tx => {
       if ((await tx.get(codeRef)).exists()) return false;
@@ -91,9 +96,79 @@ export async function openGame({ db, uid }, name, videoId) {
       await runTransaction(db, async tx => { tx.delete(ref); tx.delete(codeRef); }).catch(() => {});
       throw error;
     }
+    try { localStorage.setItem(HOST_ROOM_KEY, JSON.stringify({ roomId: ref.id, name, createdAtMs: Date.now() })); } catch {}
     return { ref, room, me, auth: client.auth };
   }
   throw new Error('Impossible de réserver un code, réessaie.');
+}
+
+export async function beginRoomCheckout(game) {
+  const token = await game.auth?.currentUser?.getIdToken();
+  if (!token) throw new Error('Session expirée. Recharge BuzzLive puis réessaie.');
+  const response = await fetch('/api/blind-test/checkout', {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ roomId: game.ref.id })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'Paiement indisponible.');
+  return result;
+}
+
+export function hasSavedHostRoom() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HOST_ROOM_KEY) || 'null');
+    if (!saved?.roomId) return false;
+    const anchor = saved.paidAtMs || saved.createdAtMs;
+    if (anchor && Date.now() - anchor >= RESUME_WINDOW_MS) {
+      localStorage.removeItem(HOST_ROOM_KEY);
+      return false;
+    }
+    return true;
+  }
+  catch { return false; }
+}
+
+export function noteHostRoomPaid(roomId, paidAtMs) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HOST_ROOM_KEY) || 'null');
+    if (saved?.roomId === roomId && Number.isFinite(paidAtMs)) {
+      localStorage.setItem(HOST_ROOM_KEY, JSON.stringify({ ...saved, paidAtMs }));
+    }
+  } catch {}
+}
+
+export async function resumeHostGame() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(HOST_ROOM_KEY) || 'null'); } catch {}
+  if (!saved?.roomId) throw new Error('Aucun salon à reprendre sur cet appareil.');
+  const { db, uid } = await gameClient();
+  const ref = doc(db, 'blindTestRooms', saved.roomId);
+  const snapshot = await getDoc(ref);
+  const room = snapshot.data();
+  if (!room || room.hostUid !== uid || room.status !== 'open') {
+    try { localStorage.removeItem(HOST_ROOM_KEY); } catch {}
+    throw new Error('Ce salon est fermé ou introuvable.');
+  }
+  const createdAtMs = room.createdAt?.toMillis?.() || saved.createdAtMs;
+  const paidAtMs = room.paidAt?.toMillis?.() || saved.paidAtMs;
+  const resumeAnchor = paidAtMs || createdAtMs;
+  if (resumeAnchor && Date.now() - resumeAnchor >= RESUME_WINDOW_MS) {
+    try { localStorage.removeItem(HOST_ROOM_KEY); } catch {}
+    throw new Error('Le délai de reprise de 24 h pour ce salon est dépassé.');
+  }
+  const memberRef = doc(ref, 'participants', uid);
+  const memberSnapshot = await getDoc(memberRef);
+  const existing = memberSnapshot.data();
+  const name = existing?.name || saved.name || 'DJ';
+  const me = existing ? { ...existing, lastSeen: Date.now() } : player(uid, name, room.hostSession, true);
+  if (existing) await updateDoc(memberRef, { lastSeen: me.lastSeen });
+  else await setDoc(memberRef, me);
+  try { localStorage.setItem(HOST_ROOM_KEY, JSON.stringify({ roomId: ref.id, name, createdAtMs, ...(paidAtMs ? { paidAtMs } : {}) })); } catch {}
+  return { ref, room, me: { ...me, host: true }, auth: client.auth };
+}
+
+export function forgetSavedHostRoom() {
+  try { localStorage.removeItem(HOST_ROOM_KEY); } catch {}
 }
 
 export async function joinGame({ db, uid }, name, value) {

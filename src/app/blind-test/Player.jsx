@@ -30,6 +30,7 @@ function reviewing(room) {
 export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound }) {
   const mount = useRef(null);
   const control = useRef(null);
+  const buzzAudio = useRef(null);
   const latest = useRef({ room, players });
   const hold = useRef(false);
   const clockRef = useRef(null);
@@ -40,9 +41,14 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   const [attempt, setAttempt] = useState(0);
   const [countdown, setCountdown] = useState(0);
   const [playingId, setPlayingId] = useState(null);
+  const [answerSeconds, setAnswerSeconds] = useState(15);
+  const playRoundRef = useRef(playRound);
   const { videoId, syncId, playing } = room;
   const { ref: roomRef, me } = game;
   const buzzed = room.lastBuzz;
+  const hasBuzzed = Boolean(buzzed);
+  const buzzedAt = buzzed?.at;
+  const answerLimit = [5, 10, 15, 20, 30].includes(room.answerTimeLimit) ? room.answerTimeLimit : 15;
   const locked = sendingBuzz || !!buzzed;
   const review = reviewing(room);
   const deciding = !!buzzed && syncId === REVIEW_PAUSED && !playing;
@@ -52,6 +58,18 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   const localWaiting = preparing && waiting.some(p => p.uid === me.uid);
   const running = playing && !held && !countdown;
   const canBuzz = !locked && running && ready && !failure && !blocked && playingId === (syncId || 'legacy');
+
+  useEffect(() => { playRoundRef.current = playRound; }, [playRound]);
+  useEffect(() => {
+    if (!hasBuzzed) { setAnswerSeconds(15); return; }
+    let passed = false;
+    const timer = setInterval(() => {
+      const remaining = Math.max(0, answerLimit - (Date.now() - buzzedAt) / 1000);
+      setAnswerSeconds(Math.ceil(remaining));
+      if (!remaining && host && !passed) { passed = true; playRoundRef.current(0); }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [answerLimit, buzzedAt, hasBuzzed, host]);
 
   useEffect(() => {
     const clock = playbackClock();
@@ -491,6 +509,15 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   function buzz() {
     if (busy || hold.current || !canBuzz || room.updatedAt?.toMillis?.() > clockRef.current.now()) return;
     hold.current = true;
+    try {
+      if (!buzzAudio.current) {
+        buzzAudio.current = new Audio('/buzzlive-buzzer.mp3');
+        buzzAudio.current.preload = 'auto';
+        buzzAudio.current.volume = 0.62;
+      }
+      buzzAudio.current.currentTime = 0;
+      buzzAudio.current.play().catch(() => {});
+    } catch {}
     onBuzz();
     control.current?.sync();
   }
@@ -518,7 +545,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     </div>
     {locked ? <div className="bt-answer">
       <strong role="status"><Zap />
-        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')}</span>
+        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')} {!sendingBuzz && <small className="bt-answer-timer">{answerSeconds}s pour décider</small>}</span>
       </strong>
       {host && !sendingBuzz && <div className="bt-row">
         {deciding ? <Fragment key="decision">

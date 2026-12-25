@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { noteHostRoomPaid } from '../../blind-test/game';
 
 export default function BuzzLivePaymentReturn() {
   const [message, setMessage] = useState('Confirmation du paiement…');
   const [confirmed, setConfirmed] = useState(false);
+  const [openedFromSalon, setOpenedFromSalon] = useState(false);
   useEffect(() => {
+    setOpenedFromSalon(Boolean(window.opener && !window.opener.closed));
     const sessionId = new URLSearchParams(location.search).get('session_id');
     let active = true;
     let attempts = 0;
@@ -15,11 +18,12 @@ export default function BuzzLivePaymentReturn() {
       if (!sessionId || !active) return;
       try {
         const response = await fetch('/api/blind-test/confirm?session_id=' + encodeURIComponent(sessionId), { cache: 'no-store' });
-        if (response.ok && (await response.json()).paid) {
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.paid) {
           if (!active) return;
+          noteHostRoomPaid(result.roomId, result.paidAtMs);
           setConfirmed(true);
-          setMessage('Ton salon est débloqué. Retourne à l’autre fenêtre BuzzLive.');
-          timer = setTimeout(() => window.close(), 1600);
+          setMessage('Ton salon est débloqué. Retourne dans le salon déjà ouvert, ou reprends-le depuis BuzzLive sur ce navigateur.');
           return;
         }
       } catch {}
@@ -38,9 +42,10 @@ export default function BuzzLivePaymentReturn() {
         <CheckCircle2 className={`mx-auto mb-4 ${confirmed ? 'text-emerald-400' : 'text-[#D080A0]'}`} size={48} />
         <h1 className="text-2xl font-black">{confirmed ? 'Paiement confirmé' : 'Vérification du paiement'}</h1>
         <p className="mt-3 text-white/75">{message}</p>
-        <button type="button" className="mt-6 rounded-xl bg-[#D080A0] px-6 py-3 font-bold text-white" onClick={() => confirmed ? window.close() : location.reload()}>
-          {confirmed ? 'Fermer cette fenêtre' : 'Vérifier à nouveau'}
+        {confirmed ? <button type="button" className="mt-6 rounded-xl bg-[#D080A0] px-6 py-3 font-bold text-white" onClick={() => window.opener && !window.opener.closed ? window.close() : location.assign('/buzzlive?resume=1')}>
+          {openedFromSalon ? 'Retourner au salon ouvert' : 'Ouvrir mon salon BuzzLive'}
         </button>
+          : <button type="button" className="mt-6 rounded-xl bg-[#D080A0] px-6 py-3 font-bold text-white" onClick={() => location.reload()}>Vérifier à nouveau</button>}
       </section>
     </main>
   );

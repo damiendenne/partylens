@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "buzzlive-anonymous-cleanup": {
+      "path": "/api/cron/buzzlive-anonymous-cleanup",
+      "schedule": "*/15 * * * *",
+      "requestMethod": "GET"
+    }
+  }
+}

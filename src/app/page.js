@@ -8,6 +8,7 @@ import { auth } from '@/lib/firebase';
 import { GoogleReviewsSection } from '@/components/GoogleReviewsSection';
 import { AndroidDownloadButton } from '@/components/AndroidDownloadButton';
 import { Camera, Music, Check, ArrowRight, Sparkles, MessageSquareText, LayoutGrid, ShieldCheck, Zap, Sun, Moon, BookOpen, Mic } from 'lucide-react';
+import './home-promo.css';
 
 export default function HomePage() {
   const [darkMode, setDarkMode] = useThemeMode();
@@ -106,8 +107,8 @@ export default function HomePage() {
         <Link href="/tutoriel" className={`absolute left-0 top-0 inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 ${darkMode ? 'border-white/15 bg-white/5 text-white hover:bg-white/10' : 'border-[#d8c6d0] bg-white/80 text-[#401b32] hover:bg-white'}`}>
           <BookOpen size={17} /> Tutoriel du site
         </Link>
-        <Link href="/buzzlive" className={`absolute right-0 top-0 inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 ${darkMode ? 'border-[#f0a0c0]/40 bg-[#d080a0]/15 text-[#ffd4e4] hover:bg-[#d080a0]/25' : 'border-[#d8c6d0] bg-white/80 text-[#8f315e] hover:bg-white'}`}>
-          <Zap size={17} /> BuzzLive
+        <Link href="/buzzlive" className={`buzzlive-play-nav absolute right-0 top-0 inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 ${darkMode ? 'border-[#f0a0c0]/40 bg-[#d080a0]/15 text-[#ffd4e4] hover:bg-[#d080a0]/25' : 'border-[#d8c6d0] bg-white/80 text-[#8f315e] hover:bg-white'}`}>
+          <Zap size={17} /> Jouer à BuzzLive
         </Link>
         
         {/* LOGO */}
@@ -160,35 +161,42 @@ export default function HomePage() {
 
         <AndroidDownloadButton href="/telecharger" darkMode={darkMode} className="-mt-12 mb-20" />
 
-        {/* NOUVEAUTÉ : LOCATION DU PHOTOBOOTH */}
-        <section className={`mb-24 grid w-full overflow-hidden rounded-[2rem] border shadow-2xl md:grid-cols-[1fr_1.05fr] ${
-          darkMode ? 'border-[#D080A0]/40 bg-[#170c2c]' : 'border-[#D080A0]/50 bg-white'
-        }`} aria-labelledby="photobooth-rental-title">
-          <div className="relative min-h-64 md:min-h-[25rem]">
-            <img src="/photobooth-location-1.jpg" alt="Photobooth PartyLens installé dans une salle de réception" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#10071d]/80 via-transparent to-[#10071d]/10" />
-            <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#170c2c]/85 px-4 py-2 text-xs font-black uppercase tracking-wider text-[#ffd4e4] backdrop-blur">
-              <Sparkles size={15} /> Nouveauté PartyLens
-            </span>
-          </div>
-          <div className="flex flex-col items-start justify-center p-7 sm:p-10 md:p-12">
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-[#c45b86]">Votre événement, en version clé en main</p>
-            <h2 id="photobooth-rental-title" className={`mt-4 text-3xl font-black uppercase leading-tight sm:text-4xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              La location du photobooth est arrivée !
-            </h2>
-            <p className={`mt-4 max-w-xl text-base leading-7 ${darkMode ? 'text-white/70' : 'text-slate-600'}`}>
-              Profitez du photobooth numérique PartyLens livré et installé chez vous. Choisissez votre date, vos horaires et vos options directement en ligne.
-            </p>
-            <div className="mt-6 flex flex-wrap items-end gap-x-3 gap-y-1">
-              <span className={`text-4xl font-black ${darkMode ? 'text-white' : 'text-slate-900'}`}>159 €</span>
-              <span className={darkMode ? 'pb-1 text-white/60' : 'pb-1 text-slate-500'}>pour 24 h, hors livraison et options</span>
+        <div className="mb-16 grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+          <section className="buzzlive-promo h-full w-full" aria-label="Nouveauté BuzzLive">
+            <div className="buzzlive-promo__art">
+              <img src="/buzzlive-home-promo-festive.png" alt="Nouveau chez PartyLens : BuzzLive, le blind test en visio. Essai gratuit puis 4,99 euros pour créer un salon." className="buzzlive-promo__image" />
+              <img src="/buzzlive-home-promo-festive.png" alt="" aria-hidden="true" className="buzzlive-promo__pulse-copy buzzlive-promo__pulse-copy--badge" />
+              <img src="/buzzlive-home-promo-festive.png" alt="" aria-hidden="true" className="buzzlive-promo__pulse-copy buzzlive-promo__pulse-copy--title" />
+              <img src="/buzzlive-home-promo-festive.png" alt="" aria-hidden="true" className="buzzlive-promo__pulse-copy buzzlive-promo__pulse-copy--offer" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--cyan" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--pink" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--small" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--left" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--right" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--lower" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--upper-right" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--mid-left" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--mid-right" aria-hidden="true" />
+              <Music className="buzzlive-promo__note buzzlive-promo__note--far-right" aria-hidden="true" />
+              <Link href="/buzzlive" className="buzzlive-promo__cta-hit" aria-label="Jouer à BuzzLive : ouvrir le blind test en visio"><span className="sr-only">Jouer à BuzzLive</span></Link>
             </div>
-            <Link href="/location-photobooth" className="mt-8 inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#c45b86] to-[#D080A0] px-7 py-5 text-center text-base font-black uppercase tracking-wide text-white shadow-xl shadow-[#D080A0]/25 transition hover:brightness-110 active:scale-[0.99] sm:w-auto sm:min-w-[22rem] sm:text-lg">
-              Découvrir et réserver <ArrowRight size={22} />
-            </Link>
-            <p className={`mt-3 text-xs ${darkMode ? 'text-white/45' : 'text-slate-500'}`}>Réservation en ligne · Livraison et installation incluses dans le parcours</p>
-          </div>
-        </section>
+          </section>
+          <section className={`grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-[2rem] border shadow-2xl ${darkMode ? 'border-[#D080A0]/40 bg-[#170c2c]' : 'border-[#D080A0]/50 bg-white'}`} aria-labelledby="photobooth-rental-title">
+            <div className="relative aspect-[16/9]">
+              <img src="/photobooth-location-1.jpg" alt="Photobooth PartyLens installé dans une salle de réception" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#10071d]/80 via-transparent to-[#10071d]/10" />
+              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#170c2c]/85 px-4 py-2 text-xs font-black uppercase tracking-wider text-[#ffd4e4] backdrop-blur"><Sparkles size={15} /> Nouveauté PartyLens</span>
+            </div>
+            <div className="flex flex-col items-start p-6 sm:p-8">
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-[#c45b86]">Votre événement, en version clé en main</p>
+              <h2 id="photobooth-rental-title" className={`mt-3 text-2xl font-black uppercase leading-tight sm:text-3xl ${darkMode ? 'text-white' : 'text-slate-900'}`}>La location du photobooth est arrivée !</h2>
+              <p className={`mt-3 text-sm leading-6 ${darkMode ? 'text-white/70' : 'text-slate-600'}`}>Profitez du photobooth numérique PartyLens livré et installé chez vous. Choisissez votre date, vos horaires et vos options directement en ligne.</p>
+              <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-1"><span className={`text-3xl font-black ${darkMode ? 'text-white' : 'text-slate-900'}`}>159 €</span><span className={darkMode ? 'pb-1 text-sm text-white/60' : 'pb-1 text-sm text-slate-500'}>pour 24 h, hors livraison et options</span></div>
+              <Link href="/location-photobooth" className="mt-auto inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#c45b86] to-[#D080A0] px-5 py-4 text-center text-sm font-black uppercase tracking-wide text-white shadow-xl shadow-[#D080A0]/25 transition hover:brightness-110 active:scale-[0.99] sm:text-base">Découvrir et réserver <ArrowRight size={20} /></Link>
+              <p className={`mt-3 text-xs ${darkMode ? 'text-white/45' : 'text-slate-500'}`}>Réservation en ligne · Livraison et installation incluses dans le parcours</p>
+            </div>
+          </section>
+        </div>
 
         {/* SECTION FONCTIONNALITÉS */}
         <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-24 text-left">
