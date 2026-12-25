@@ -1,0 +1,136 @@
+import { useEffect, useRef, useState } from 'react';
+import { Layers, X } from 'lucide-react';
+import { JOKERS } from './jokers';
+
+export async function jokerRequest(game, generation, action, options = {}) {
+  const token = await game.auth.currentUser?.getIdToken();
+  if (!token) throw new Error('Session expirée. Rejoins le salon.');
+  const response = await fetch('/api/blind-test/jokers', {
+    method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify({ roomId: game.ref.id, sessionId: game.me.sessionId, generation, action, ...options }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Impossible de jouer ce joker.');
+  return result;
+}
+
+export function useJokers(game, room, report) {
+  const [picked, setPicked] = useState(null);
+  const [pending, setPending] = useState(false);
+  const sending = useRef(false);
+  const generation = room.jokers?.generation ?? 0;
+  const canPlay = room.paid && room.playing && !room.lastBuzz;
+  const cancel = () => setPicked(null);
+  useEffect(() => { setPicked(null); }, [generation, room.syncId, canPlay]);
+  async function play(kind, target) {
+    if (!canPlay || sending.current) return;
+    sending.current = true;
+    setPending(true);
+    cancel();
+    try { await jokerRequest(game, generation, 'play', { kind, target, syncId: room.syncId }); }
+    catch (error) { report(error.message); }
+    finally { sending.current = false; setPending(false); }
+  }
+  const choose = picked && canPlay ? uid => play(picked, uid) : null;
+  return { generation, pending, picked, choose, cancel, play, setPicked, canPlay };
+}
+
+export default function JokerMenu({ game, room, players, actions, clock }) {
+  const { generation, picked, pending, cancel, play, setPicked, canPlay } = actions;
+  const [hand, setHand] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [confirm, setConfirm] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [started, setStarted] = useState(false);
+  const dialog = useRef(null);
+  const previousGeneration = useRef(generation);
+  const uid = game.me.uid;
+  const latest = room.jokers?.events.at(-1);
+  const spent = new Set(room.jokers?.events.filter(e => e.by === uid).map(e => e.kind));
+  const shield = room.jokers?.mirrors.includes(uid);
+  const stamp = room.updatedAt?.toMillis?.();
+  const names = useRef(players);
+  names.current = players;
+  useEffect(() => {
+    let active = true;
+    setHand(null);
+    setConfirm(null);
+    jokerRequest(game, generation, 'deal')
+      .then(result => { if (active) setHand(result.cards); })
+      .catch(() => { if (active) setHand([]); });
+    return () => { active = false; };
+  }, [game, generation, retry]);
+  useEffect(() => {
+    if (!canPlay) { setStarted(false); return; }
+    const delay = stamp - clock.now();
+    if (!(delay > 0)) { setStarted(true); return; }
+    setStarted(false);
+    const timer = setTimeout(() => setStarted(true), delay + 40);
+    return () => clearTimeout(timer);
+  }, [stamp, canPlay, clock]);
+  useEffect(() => {
+    if (!picked) return;
+    function escape(event) { if (event.key === 'Escape') setPicked(null); }
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [picked, setPicked]);
+  useEffect(() => {
+    setNotice('');
+    if (previousGeneration.current !== generation) {
+      previousGeneration.current = generation;
+      dialog.current?.close();
+      setNotice('🃏 Scores à zéro · 3 nouveaux jokers !');
+      const timer = setTimeout(() => setNotice(''), 3200);
+      return () => clearTimeout(timer);
+    }
+    if (!latest || clock.now() - latest.at > 3500) return;
+    const name = id => names.current.find(p => p.uid === id)?.name || 'Joueur';
+    const card = JOKERS[latest.kind];
+    const target = card.group ? 'Tous les adversaires' : latest.kind === 'mirror' ? '' : name(latest.targets[0]);
+    const bounce = latest.reflected.length ? ' · 🪞 Renvoi de ' + latest.reflected.map(name).join(', ') : '';
+    setNotice(card.icon + ' ' + name(latest.by) + ' · ' + card.name + (target ? ' → ' + target : '') + bounce);
+    const timer = setTimeout(() => setNotice(''), 3200);
+    return () => clearTimeout(timer);
+  }, [generation, latest?.id, clock]); // eslint-disable-line react-hooks/exhaustive-deps
+  const available = canPlay && started && players.length > 1 && !pending;
+  function select(kind) {
+    if (kind === 'mirror' || JOKERS[kind].group) { setConfirm(kind); return; }
+    dialog.current.close();
+    setPicked(kind);
+    if (window.matchMedia('(orientation: portrait) and (max-width:760px)').matches)
+      document.querySelector('.bt-feeds')?.scrollIntoView({ block: 'center' });
+  }
+  return <>
+    <button className="bt-hand" aria-label={'Mes jokers, ' + (3 - spent.size) + ' sur 3'} onClick={() => {
+      cancel(); setConfirm(null); dialog.current.showModal();
+    }}><Layers /><b>Jokers</b>{shield && '🪞'}<i>{3 - spent.size}</i></button>
+    <dialog className="bt-jokers" ref={dialog} aria-label="Mes jokers" onClick={e => {
+      if (e.target === dialog.current) dialog.current.close();
+    }}>
+      <section>
+        <div className="bt-between"><h2>Mes jokers · {3 - spent.size}/3</h2>
+          <button aria-label="Fermer" onClick={() => dialog.current.close()}><X /></button></div>
+        {!hand ? <p>Tirage en cours…</p> : !hand.length ?
+          <button onClick={() => setRetry(n => n + 1)}>Tirage indisponible · Réessayer</button> : <>
+          <p>{spent.size === 3 ? 'Le DJ redistribue les jokers en remettant les scores à zéro.' :
+            players.length < 2 ? 'En attente d’un adversaire.' : !available ? 'Joue tes cartes pendant la lecture.' :
+              'Choisis une carte, puis touche la webcam de ta cible.'}</p>
+          {hand.map(kind => {
+            const card = JOKERS[kind];
+            return <button key={kind} className="bt-card-choice" aria-pressed={confirm === kind}
+              disabled={!available || spent.has(kind)} onClick={() => select(kind)}>
+              <i>{card.icon}</i><span><b>{card.name}</b><small>{card.text}</small></span>
+              <em>{spent.has(kind) ? 'Utilisé' : card.group ? 'Tous' : kind === 'mirror' ? 'Moi' : 'Cibler'}</em>
+            </button>;
+          })}
+          {confirm && <button className="bt-primary" disabled={!available} onClick={() => {
+            dialog.current.close(); play(confirm);
+          }}>{confirm === 'mirror' ? 'Activer mon miroir' : 'Lancer sur tous mes adversaires'}</button>}
+        </>}
+      </section>
+    </dialog>
+    {picked ? <div className="bt-joker-toast bt-target-hint" role="status">{JOKERS[picked].icon} Choisis une webcam
+      <button onClick={cancel}>Annuler</button></div> :
+      notice && <div className="bt-joker-toast" role="status">{notice}</div>}
+  </>;
+}

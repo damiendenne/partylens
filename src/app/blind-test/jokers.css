@@ -1,0 +1,83 @@
+.bt-room button.bt-hand {
+  min-height: 34px; padding: 4px 10px; gap: 7px; color: #f7ecff; border: 1px solid #8562c5;
+  background: linear-gradient(120deg,#5b35a2,#412465); border-radius: 12px; font-size: .9em;
+}
+.bt-hand i { font-style: normal; color: #26153a; background: #e2c6ff; border-radius: 7px; min-width: 22px; }
+.bt-jokers {
+  position: fixed; inset: 0; margin: auto; width: min(94vw,440px); max-height: 92dvh;
+  border: 1px solid #675482; border-radius: 22px; background: #1c182d; color: white;
+  box-shadow: 0 15px 65px #03010aaa; padding: 0; overflow-y: auto;
+}
+.bt-jokers::backdrop { background: #070412b8; backdrop-filter: blur(4px); }
+.bt-jokers section { display: grid; padding: 16px; gap: 10px; font-size: 15px; }
+.bt-jokers h2 { font-size: 20px; font-weight: 850; }
+.bt-jokers p { color: #d3cadf; font-size: 14px; margin: 0 0 3px; }
+.bt-room .bt-jokers .bt-card-choice {
+  display: grid; grid-template-columns: auto 1fr auto; text-align: left; gap: 11px;
+  padding: 12px; background: #302944; border: 1px solid #4d4365; border-radius: 14px;
+}
+.bt-room .bt-card-choice:is([aria-pressed=true],:hover:enabled) { background: #483369; border-color: #b680ff; }
+.bt-card-choice i { font-style: normal; font-size: 26px; }
+.bt-room .bt-jokers .bt-card-choice span { display: block; white-space: normal; }
+.bt-room .bt-jokers button { white-space: normal; }
+.bt-card-choice small { display: block; color: #d1c9e2; font-size: 13px; font-weight: 450; margin-top: 3px; }
+.bt-card-choice em { font-size: 12px; color: #ebcdff; font-style: normal; }
+.bt-room .bt-jokers .bt-primary { width: 100%; padding: 12px; background: #7d3bcd; color: white; }
+.bt-joker-toast {
+  position: fixed; top: max(8px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 8; display: flex; align-items: center; gap: 10px; background: #281943; color: white;
+  width: max-content; max-width: 94vw; overflow-wrap: anywhere; pointer-events: none;
+  font-size: 14px; font-weight: 700; padding: 9px 16px; border: 1px solid #c396ff;
+  border-radius: 16px; box-shadow: 0 8px 26px #05031066; animation: bt-pop .2s ease-out;
+}
+.bt-target-hint { padding: 4px 6px 4px 14px; pointer-events: auto; }
+.bt-room .bt-target-hint button { min-height: 34px; padding: 4px 10px; background: #533576; color: #fff; }
+.bt-room .bt-feeds button.bt-target {
+  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; background: #10052142;
+  border: 3px solid #d6a5ff; border-radius: inherit; color: white; padding: 0;
+}
+.bt-target b { padding: 3px 6px; background: #4a1b80; border-radius: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-feeds article:has(.bt-target) { box-shadow: 0 0 15px #b558ff80; }
+.bt-feeds article:has(.bt-target) :is(span,.bt-volume-control,.bt-retry,.bt-listen) { display:none; }
+.bt-penalties { display: flex; gap: 5px; font-variant-numeric: tabular-nums; color: #ffdd88; }
+.bt-room button.bt-effect-freeze, .bt-room button.bt-effect-ice {
+  opacity: 1; background: radial-gradient(ellipse at 42% 18%,#abebff,#2473c9 58%,#242172);
+  border-color: #b3f2ff; box-shadow: 0 4px 0 #154887, 0 0 24px #70c4ff55;
+}
+.bt-room button.bt-effect-mini { transform: scale(.55); }
+.bt-room button:is(.bt-effect-chaos,.bt-effect-run) {
+  transform: translate(var(--shift-x),var(--shift-y)) scale(.64); transition: transform .18s ease-out;
+}
+.bt-room button.bt-effect-run { font-size: calc(var(--buzz-size) * .125); }
+.bt-room .bt-mix {
+  width: var(--buzz-size); height: var(--buzz-size); display: grid; grid-template-columns: repeat(2,1fr);
+  place-items: center; align-self: center;
+}
+.bt-room .bt-mix button.bt-buzz {
+  grid-area: auto; width: 90%; height: auto; aspect-ratio: 1; margin: 0;
+  font-size: calc(var(--buzz-size) * .11); place-self: center;
+}
+.bt-room .bt-mix button:last-child { grid-column: span 2; width: 45%; }
+@media (max-width: 760px), (max-height: 580px) {
+  .bt-invite > span > span, .bt-hand b { display: none; }
+  .bt-room .bt-invite { gap: 4px; }
+  .bt-room button.bt-hand { padding: 2px 6px; gap: 4px; min-height: 30px; }
+  .bt-invite > span { white-space: nowrap; }
+  .bt-jokers section { padding: 11px; gap: 6px; }
+  .bt-room .bt-jokers .bt-card-choice { padding: 8px; }
+  .bt-joker-toast { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .bt-room .bt-invite { margin-right: 210px; }
+  .bt-cameras > .bt-between { margin-right: 138px; }
+  .bt-jokers { width: min(94vw,680px); }
+  .bt-jokers section { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .bt-jokers section > :not(.bt-card-choice) { grid-column: 1/-1; }
+  .bt-room .bt-jokers .bt-card-choice { grid-template-columns: 1fr; gap: 3px; text-align: center; }
+  .bt-card-choice i { font-size: 20px; }
+  .bt-card-choice small { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt-joker-toast { animation: none; }
+  .bt-room button:is(.bt-effect-chaos,.bt-effect-run) { transition: none; }
+}

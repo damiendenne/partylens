@@ -109,7 +109,7 @@ function RemoteFeed({ roomRef, me, remote, media, camera, volume }) {
     : <><small>{view.status}</small>{view.error && <Retry retry={retry} name={name} />}</>;
 }
 
-export default function Webcams({ game, players }) {
+export default function Webcams({ game, players, choose }) {
   const [media, setMedia] = useState(null);
   const [mic, setMic] = useState(false);
   const [camera, setCamera] = useState('pending');
@@ -180,6 +180,8 @@ export default function Webcams({ game, players }) {
           {!local && <label className="bt-volume-control" title={`Volume de ${p.name}`}><Volume2 aria-hidden="true"/><input aria-label={`Volume de ${p.name}`} type="range" min="0" max="1" step="0.1" value={volumes[p.uid] ?? 1} onChange={event => setVolumes(current => ({ ...current, [p.uid]: Number(event.target.value) }))} /></label>}
           {p.reaction && now - p.reactionAt < 3000 && <b className="bt-feed-reaction" aria-label={`Réaction de ${p.name}`}>{p.reaction}</b>}
           <span>{p.name}{local && ' · toi'}</span>
+          {!local && choose && <button className="bt-target" onClick={() => choose(p.uid)}
+            aria-label={'Viser ' + p.name}><b>{p.name}</b></button>}
         </article>;
       })}
     </div>

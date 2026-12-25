@@ -7,7 +7,10 @@ import { AudioLines, Check, DoorOpen, LogOut, Maximize, Plus, Send, SquarePlay, 
 import { beginRoomCheckout, explain, EXPIRY, gameClient, hasSavedHostRoom, invitation, joinGame, LIMIT, openGame, resumeHostGame, forgetSavedHostRoom, noteHostRoomPaid, youtubeId } from './game';
 import Player, { REVIEW_PAUSED } from './Player';
 import Webcams from './Webcams';
+import JokerMenu, { jokerRequest, useJokers } from './JokerMenu';
+import { playbackClock } from './playbackClock';
 import './blind-test.css';
+import './jokers.css';
 
 function Brand() {
   return <h1 className="bt-brand"><AudioLines /><span>BuzzLive <b>by PartyLens</b></span></h1>;
@@ -153,6 +156,7 @@ function Lobby({ enter, initialMessage }) {
           <tr><th>Prix</th><td>0 €</td><td>4,99 € une fois</td></tr>
           <tr><th>Vidéos YouTube</th><td>1 lien</td><td>Plusieurs liens</td></tr>
           <tr><th>Buzzer</th><td>Essai</td><td>Oui</td></tr>
+          <tr><th>Jokers aléatoires</th><td>—</td><td>3 par joueur et par partie</td></tr>
           <tr><th>Points et classement entre amis</th><td>—</td><td>Oui</td></tr>
           <tr><th>Inviter des amis en visio</th><td>—</td><td>Oui</td></tr>
           <tr><th>Participants au total, DJ compris</th><td>DJ seul</td><td>Jusqu’à 6</td></tr>
@@ -165,6 +169,7 @@ function Lobby({ enter, initialMessage }) {
         <details><summary>Comment jouer à BuzzLive ?</summary><p>Le DJ crée un salon avec un lien YouTube, puis partage son code à 6 chiffres. Les invités rejoignent avec leur pseudo et le code.</p></details>
         <details><summary>Faut-il installer une application ou créer un compte ?</summary><p>Non. BuzzLive s’ouvre dans le navigateur, sur ordinateur, tablette ou téléphone.</p></details>
         <details><summary>Combien de personnes peuvent participer ?</summary><p>Jusqu’à 6 personnes au total, DJ compris.</p></details>
+        <details><summary>Comment utiliser mes jokers ?</summary><p>Pendant la lecture, ouvre « Jokers », choisis une carte puis touche la webcam de ton adversaire. Chaos total et Black-out visent tous les adversaires. Miroir renvoie la prochaine attaque. Quand le DJ remet les scores à zéro, chacun reçoit trois nouveaux jokers.</p></details>
         <details><summary>Quel type de vidéo YouTube puis-je utiliser ?</summary><p>Utilise un lien YouTube public dont la lecture intégrée est autorisée. Les vidéos privées ou bloquées pour l’intégration ne pourront pas être lues dans le salon.</p></details>
         <details><summary>Comment fonctionnent les webcams et le micro ?</summary><p>Le navigateur demande l’accès à la caméra et au micro quand tu rejoins le salon. Tu peux couper ou réactiver chacun depuis les commandes Webcam.</p></details>
         <details><summary>Qui paie les 4,99 € ?</summary><p>Le DJ débloque une fois son salon. Les invités rejoignent gratuitement.</p></details>
@@ -180,6 +185,8 @@ function Room({ game, exit }) {
   const [room, setRoom] = useState(game.room);
   const [players, setPlayers] = useState([me]);
   const [error, setError] = useState('');
+  const [clock] = useState(playbackClock);
+  const jokers = useJokers(game, room, setError);
   const [canExpand, setCanExpand] = useState(false);
   const roomElement = useRef(null);
   useEffect(() => {
@@ -331,14 +338,12 @@ function Room({ game, exit }) {
     } else await navigator.clipboard.writeText(url.href).then(() => setCopied(true)).catch(() => setError('Copie impossible.'));
   }
   async function resetScores() {
-    if (!host || resetBusy) return;
+    if (!host || resetBusy || held) return;
     setResetBusy(true);
     try {
-      const batch = writeBatch(ref.firestore);
-      players.forEach(player => batch.update(doc(ref, 'participants', player.uid), { score: 0 }));
-      await batch.commit();
-      await updateDoc(ref, { round: increment(1), lastBuzz: null, playing: false, syncId: '', updatedAt: serverTimestamp() });
-    } catch (reason) { setError(explain(reason)); }
+      await jokerRequest(game, jokers.generation, 'reset');
+      setPodiumOpen(false);
+    } catch (reason) { setError(reason.message); }
     finally { setResetBusy(false); }
   }
   async function shareResults() {
@@ -400,7 +405,7 @@ function Room({ game, exit }) {
     const round = room.round ?? 0;
     try {
       // The rule accepts only the first write of this round. No read before the tap.
-      await updateDoc(ref, { lastBuzz: { uid: me.uid, name: me.name, at: Date.now(), round } });
+      await updateDoc(ref, { lastBuzz: { uid: me.uid, name: me.name, at: Math.round(clock.now()), round } });
     } catch (reason) {
       // A simultaneous buzz is expected. Resolve from the server after rollback.
       const current = reason.code === 'permission-denied'
@@ -470,7 +475,8 @@ function Room({ game, exit }) {
       </div>
     </header>
     <div className="bt-invite">
-      <span>{room.paid ? <>Salon <b>#{room.inviteCode || 'privé'}</b> · {players.length}/{LIMIT} joueurs</> : <>Essai gratuit · 1 lien YouTube</>}</span>
+      <span>{room.paid ? <><span>Salon </span><b>#{room.inviteCode || 'privé'}</b> · {players.length}/{LIMIT}<span> joueurs</span></> : <>Essai gratuit · 1 lien YouTube</>}</span>
+      {room.paid && <JokerMenu game={game} room={room} players={players} actions={jokers} clock={clock} />}
       {room.paid ? <button onClick={() => setShareOpen(true)}>{copied ? <><Check /> Copié</> : <>Inviter <span>des amis</span> <Plus /></>}</button>
         : <span className="bt-trial-hint">Débloque le salon pour inviter</span>}
       {room.paid && <div className="bt-reactions" aria-label="Réactions rapides">{['👏','😂','🔥','🎶'].map(emoji => <button key={emoji} aria-label={`Réagir ${emoji}`} onClick={() => react(emoji)}>{emoji}</button>)}</div>}
@@ -522,10 +528,10 @@ function Room({ game, exit }) {
         <button className="bt-primary" onClick={() => setPaymentComplete(false)}>OK</button>
       </section>
     </div>}
-    <Player room={room} game={game} players={players} host={host} onBuzz={sendBuzz}
+    <Player room={room} game={game} players={players} host={host} onBuzz={sendBuzz} clock={clock}
       sendingBuzz={sendingBuzz} busy={busy} report={setError} playRound={playRound} />
     <aside className="bt-ranking">
-      <div className="bt-ranking-heading"><h2>Classement</h2><div className="bt-row bt-ranking-tools">{host && <label className="bt-answer-limit">Réponse <select aria-label="Durée pour répondre après le buzzer" value={room.answerTimeLimit ?? 15} disabled={!!buzz} onChange={event => updateDoc(ref, { answerTimeLimit: Number(event.target.value) }).catch(reason => setError(explain(reason)))}>{[5, 10, 15, 20, 30].map(seconds => <option key={seconds} value={seconds}>{seconds} s</option>)}</select></label>}{host && room.paid && <><button title="Afficher le podium" aria-label="Afficher le podium" onClick={() => setPodiumOpen(true)}>🏆</button><button title="Remettre tous les scores à zéro" aria-label="Remettre les scores à zéro" disabled={resetBusy || !!buzz} onClick={resetScores}><RotateCcw /></button></>}</div></div>
+      <div className="bt-ranking-heading"><h2>Classement</h2><div className="bt-row bt-ranking-tools">{host && <label className="bt-answer-limit">Réponse <select aria-label="Durée pour répondre après le buzzer" value={room.answerTimeLimit ?? 15} disabled={!!buzz} onChange={event => updateDoc(ref, { answerTimeLimit: Number(event.target.value) }).catch(reason => setError(explain(reason)))}>{[5, 10, 15, 20, 30].map(seconds => <option key={seconds} value={seconds}>{seconds} s</option>)}</select></label>}{host && room.paid && <><button title="Afficher le podium" aria-label="Afficher le podium" onClick={() => setPodiumOpen(true)}>🏆</button><button title="Remettre les scores à zéro et redistribuer les jokers" aria-label="Remettre les scores à zéro et redistribuer les jokers" disabled={resetBusy || !!buzz} onClick={resetScores}><RotateCcw /></button></>}</div></div>
       <ol aria-live="polite">
         {[...players].sort((a,b) => b.score - a.score).map((p,index) => <li key={p.uid}>
           <span>{index + 1}. {p.name}{p.uid === me.uid ? ' (toi)' : ''}</span>
@@ -537,7 +543,7 @@ function Room({ game, exit }) {
         </li>)}
       </ol>
     </aside>
-    <Webcams game={game} players={players} />
+    <Webcams game={game} players={players} choose={jokers.choose} />
   </div>;
 }
 

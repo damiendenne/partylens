@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { collection, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 import { Check, Pause, Play, RotateCw, Volume2, Zap } from 'lucide-react';
-import { playbackClock } from './playbackClock';
+import JokerBuzzer from './JokerBuzzer';
+import { activeEffects, JOKERS } from './jokers';
 
 let api;
 function loadYouTube() {
@@ -36,13 +37,12 @@ function youtubeErrorMessage(code) {
 }
 
 
-export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound }) {
+export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound, clock }) {
   const mount = useRef(null);
   const control = useRef(null);
   const buzzAudio = useRef(null);
   const latest = useRef({ room, players });
   const hold = useRef(false);
-  const clockRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [silent, setSilent] = useState(false);
@@ -57,7 +57,8 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   const buzzed = room.lastBuzz;
   const hasBuzzed = Boolean(buzzed);
   const buzzedAt = buzzed?.at;
-  const answerLimit = [5, 10, 15, 20, 30].includes(room.answerTimeLimit) ? room.answerTimeLimit : 15;
+  const bomb = hasBuzzed && !!activeEffects(room, buzzed.uid, buzzedAt).bomb;
+  const answerLimit = bomb ? 3 : [5, 10, 15, 20, 30].includes(room.answerTimeLimit) ? room.answerTimeLimit : 15;
   const locked = sendingBuzz || !!buzzed;
   const review = reviewing(room);
   const deciding = !!buzzed && syncId === REVIEW_PAUSED && !playing;
@@ -67,22 +68,36 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   const localWaiting = preparing && waiting.some(p => p.uid === me.uid);
   const running = playing && !held && !countdown;
   const canBuzz = !locked && running && ready && !failure && !blocked && playingId === (syncId || 'legacy');
+  const [, tick] = useState(0);
+  const nowMs = clock.now();
+  const effects = activeEffects(room, me.uid, nowMs);
+  const generation = room.jokers?.generation ?? 0;
+  const timed = [effects.button, effects.audio].some(e => e && Number.isFinite(e.until));
+  const silenced = !!effects.audio && !locked;
+  useEffect(() => {
+    if (!timed) return;
+    const timer = setInterval(() => tick(n => n + 1), 150);
+    return () => clearInterval(timer);
+  }, [timed]);
 
   useEffect(() => { playRoundRef.current = playRound; }, [playRound]);
   useEffect(() => {
     if (!hasBuzzed) { setAnswerSeconds(15); return; }
     let passed = false;
-    const timer = setInterval(() => {
-      const remaining = Math.max(0, answerLimit - (Date.now() - buzzedAt) / 1000);
+    function count() {
+      const remaining = Math.max(0, answerLimit - (clock.now() - buzzedAt) / 1000);
       setAnswerSeconds(Math.ceil(remaining));
-      if (!remaining && host && !passed) { passed = true; playRoundRef.current(0); }
-    }, 250);
+      if (!remaining && host && !passed && !playing && !sendingBuzz && !busy) {
+        passed = true;
+        playRoundRef.current(0);
+      }
+    }
+    const timer = setInterval(count, 250);
+    setAnswerSeconds(Math.max(0, Math.ceil(answerLimit - (clock.now() - buzzedAt) / 1000)));
     return () => clearInterval(timer);
-  }, [answerLimit, buzzedAt, hasBuzzed, host]);
+  }, [answerLimit, buzzedAt, hasBuzzed, host, clock, playing, sendingBuzz, busy]);
 
   useEffect(() => {
-    const clock = playbackClock();
-    clockRef.current = clock;
     function refresh() {
       if (!document.hidden) clock.calibrate();
     }
@@ -96,7 +111,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, []);
+  }, [clock]);
 
   useEffect(() => {
     latest.current = { room, players };
@@ -143,7 +158,19 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     let lastCorrection = -Infinity;
     let nextCalibration = 0;
     let ignorePauseUntil = 0;
-    const clock = clockRef.current;
+    let activeGeneration = latest.current.room.jokers?.generation ?? 0;
+    let mutedByJoker = false;
+    let restoreSound = false;
+    function jokerMute(value) {
+      if (value) {
+        if (!mutedByJoker) restoreSound = !player.isMuted() || mutedForLoad;
+        mutedByJoker = true;
+        if (!player.isMuted()) player.mute();
+      } else if (mutedByJoker) {
+        mutedByJoker = false;
+        if (restoreSound && !mutedRetry && !mutedForLoad) player.unMute();
+      }
+    }
     const memberRef = doc(roomRef, 'participants', me.uid);
     const container = mount.current;
     const timeout = setTimeout(() => {
@@ -208,7 +235,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     function unmute() {
       if (mutedForLoad) {
         mutedForLoad = false;
-        player.unMute();
+        if (!mutedByJoker) player.unMute();
       }
     }
     function promptPlayback() {
@@ -356,6 +383,13 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       const now = performance.now();
       const time = player.getCurrentTime() || 0;
       const id = current.syncId;
+      const nextGeneration = current.jokers?.generation ?? 0;
+      if (activeGeneration !== nextGeneration) {
+        activeGeneration = nextGeneration;
+        // A remote score reset stops playback. Don't interpret a still-playing
+        // iframe as a manual click on YouTube's start button.
+        if (!current.playing && !id) pause();
+      }
       if (hold.current || !current.playing) {
         setPlayingId(null);
         cancelStart();
@@ -465,7 +499,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
         mutedForLoad = false;
         mutedRetry = false;
         setSilent(false);
-        player.unMute();
+        if (!mutedByJoker) player.unMute();
         lastSeek = -Infinity;
         driftDirection = 0;
         askToPlay(true);
@@ -495,7 +529,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
             if (!active || failed) return;
             clearTimeout(timeout);
             setFailure('');
-            control.current = { sync, toggle, verify };
+            control.current = { sync, toggle, verify, jokerMute };
             setReady(true);
             sync();
             timer = setInterval(sync, POLL);
@@ -512,7 +546,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
             if (data === 1) {
               setBlocked(false);
               needsTap = false;
-              if (current.playing) setSilent(mutedRetry || (!host && player.isMuted()));
+              if (current.playing) setSilent(mutedRetry || (!mutedByJoker && !host && player.isMuted()));
             }
             if (hold.current && (data === 1 || data === 3)) { pause(); return; }
             if (host && current.playing && startedId && !hold.current && !writing) {
@@ -544,10 +578,14 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       control.current = null;
       player?.destroy?.();
     };
-  }, [videoId, roomRef, me, host, attempt, report]);
+  }, [videoId, roomRef, me, host, attempt, report, clock]);
+
+  useEffect(() => {
+    if (ready) control.current?.jokerMute?.(silenced);
+  }, [ready, silenced, playingId]);
 
   function buzz() {
-    if (busy || hold.current || !canBuzz || room.updatedAt?.toMillis?.() > clockRef.current.now()) return;
+    if (busy || hold.current || !canBuzz || room.updatedAt?.toMillis?.() > clock.now()) return;
     hold.current = true;
     try {
       if (!buzzAudio.current) {
@@ -577,7 +615,10 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       </div>}
     </div>
     <div className="bt-playback">
-      <span role="status" title={status}>{status}</span>
+      {canBuzz && (effects.button || effects.audio || effects.bomb) ?
+        <span className="bt-penalties">{Object.values(effects).map(e => <b key={e.id} title={JOKERS[e.kind].name}>
+          {JOKERS[e.kind].icon} {Number.isFinite(e.until) ? Math.ceil((e.until - nowMs) / 1000) + ' s' : e.kind === 'bomb' ? '3 s' : '×5'}
+        </b>)}</span> : <span role="status" title={status}>{status}</span>}
       {deciding && host && <button disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
       {!held && !failure && <button className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
         {activate ? <><Play /> Activer YouTube</> : running && silent ? <><Volume2 /> Son</> : host ? preparing || countdown ? 'Annuler' : playing ? <><Pause /> Pause</> : <><Play /> Lancer</>
@@ -586,7 +627,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     </div>
     {locked ? <div className="bt-answer">
       <strong role="status"><Zap />
-        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')} {!sendingBuzz && <small className="bt-answer-timer">{answerSeconds}s pour décider</small>}</span>
+        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')} {!sendingBuzz && <small className="bt-answer-timer">{bomb && '💣 '}{answerSeconds}s pour décider</small>}</span>
       </strong>
       {host && !sendingBuzz && <div className="bt-row">
         {deciding ? <Fragment key="decision">
@@ -599,6 +640,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
             <button disabled={busy || playing} onClick={() => control.current?.verify(false)}><Check /> Réponse vérifiée</button>
           </>}
       </div>}
-    </div> : canBuzz && <button type="button" className="bt-buzz" disabled={busy} onClick={buzz}><Zap fill="currentColor" /> Buzzer !</button>}
+    </div> : canBuzz && <JokerBuzzer key={generation + ':' + syncId}
+      effect={effects.button} busy={busy} onBuzz={buzz} clock={clock} />}
   </>;
 }
