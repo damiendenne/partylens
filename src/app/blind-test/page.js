@@ -413,14 +413,15 @@ function Room({ game, exit }) {
     }
   }
   async function playRound(points) {
-    if (!host || busy || !buzz || sendingBuzz || room.playing || room.syncId !== REVIEW_PAUSED) return;
+    if (!host || busy || !buzz || sendingBuzz || room.playing) return;
     setBusy(true);
     try {
+      const resumeSyncId = doc(collection(ref, 'participants')).id;
       await runTransaction(ref.firestore, async tx => {
         const current = (await tx.get(ref)).data();
         if (current?.status !== 'open') throw new Error('Ce salon est fermé.');
         if (current.lastBuzz?.uid !== buzz.uid || current.lastBuzz.at !== buzz.at ||
-          current.lastBuzz.round !== buzz.round || current.playing || current.syncId !== REVIEW_PAUSED) return;
+          current.lastBuzz.round !== buzz.round || current.playing) return;
         if (!current.paid) {
           tx.update(ref, { lastBuzz: null, playing: false, trialUsed: true, updatedAt: serverTimestamp() });
           return;
@@ -428,7 +429,9 @@ function Room({ game, exit }) {
         const winner = doc(ref, 'participants', buzz.uid);
         const row = (await tx.get(winner)).data();
         if (row && points) tx.update(winner, { score: Math.max(0, row.score + points) });
-        tx.update(ref, { lastBuzz: null, playing: false, syncId: '', round: increment(1) });
+        // Prepare a fresh shared start. Every player aligns to the paused
+        // position, then the host starts playback once the room is ready.
+        tx.update(ref, { lastBuzz: null, playing: false, syncId: resumeSyncId, round: increment(1), updatedAt: serverTimestamp() });
       });
       if (!room.paid) setPaywall(true);
     } catch (reason) { setError(explain(reason)); }
