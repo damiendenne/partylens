@@ -169,7 +169,7 @@ function Lobby({ enter, initialMessage }) {
         <details><summary>Comment jouer à BuzzLive ?</summary><p>Le DJ crée un salon avec un lien YouTube, puis partage son code à 6 chiffres. Les invités rejoignent avec leur pseudo et le code.</p></details>
         <details><summary>Faut-il installer une application ou créer un compte ?</summary><p>Non. BuzzLive s’ouvre dans le navigateur, sur ordinateur, tablette ou téléphone.</p></details>
         <details><summary>Combien de personnes peuvent participer ?</summary><p>Jusqu’à 6 personnes au total, DJ compris.</p></details>
-        <details><summary>Comment utiliser mes jokers ?</summary><p>Pendant la lecture, ouvre « Jokers », choisis une carte puis touche la webcam de ton adversaire. Chaos total et Black-out visent tous les adversaires. Miroir renvoie la prochaine attaque. Quand le DJ remet les scores à zéro, chacun reçoit trois nouveaux jokers.</p></details>
+        <details><summary>Comment utiliser mes jokers ?</summary><p>Pendant la lecture, touche un joker à droite de la webcam du joueur que tu veux viser. Tu as trois jokers en tout. Une fois utilisé, le joker se grise sur toutes les webcams. Chaos total et Black-out visent tous tes adversaires. Miroir te protège en renvoyant la prochaine attaque. Ouvre « Jokers » pour lire les effets. Quand le DJ remet les scores à zéro, chacun reçoit trois nouveaux jokers.</p></details>
         <details><summary>Quel type de vidéo YouTube puis-je utiliser ?</summary><p>Utilise un lien YouTube public dont la lecture intégrée est autorisée. Les vidéos privées ou bloquées pour l’intégration ne pourront pas être lues dans le salon.</p></details>
         <details><summary>Comment fonctionnent les webcams et le micro ?</summary><p>Le navigateur demande l’accès à la caméra et au micro quand tu rejoins le salon. Tu peux couper ou réactiver chacun depuis les commandes Webcam.</p></details>
         <details><summary>Qui paie les 4,99 € ?</summary><p>Le DJ débloque une fois son salon. Les invités rejoignent gratuitement.</p></details>
@@ -186,7 +186,7 @@ function Room({ game, exit }) {
   const [players, setPlayers] = useState([me]);
   const [error, setError] = useState('');
   const [clock] = useState(playbackClock);
-  const jokers = useJokers(game, room, setError);
+  const jokers = useJokers(game, room, players, clock, setError);
   const [canExpand, setCanExpand] = useState(false);
   const roomElement = useRef(null);
   useEffect(() => {
@@ -543,7 +543,7 @@ function Room({ game, exit }) {
         </li>)}
       </ol>
     </aside>
-    <Webcams game={game} players={players} choose={jokers.choose} />
+    <Webcams game={game} players={players} jokers={room.paid ? jokers : null} />
   </div>;
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Layers, X } from 'lucide-react';
+import { Layers, Shield, Users, X } from 'lucide-react';
 import { JOKERS } from './jokers';
 
 export async function jokerRequest(game, generation, action, options = {}) {
@@ -14,16 +14,31 @@ export async function jokerRequest(game, generation, action, options = {}) {
   return result;
 }
 
-export function useJokers(game, room, report) {
+export function useJokers(game, room, players, clock, report) {
   const [picked, setPicked] = useState(null);
   const [pending, setPending] = useState(false);
   const sending = useRef(false);
   const generation = room.jokers?.generation ?? 0;
+  const [deal, setDeal] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [confirm, setConfirm] = useState(null);
+  const [started, setStarted] = useState(false);
+  const dialog = useRef(null);
+  const uid = game.me.uid;
+  const hand = deal?.generation === generation ? deal.cards : null;
+  const spent = new Set(room.jokers?.events.filter(e => e.by === uid).map(e => e.kind));
+  const stamp = room.updatedAt?.toMillis?.();
   const canPlay = room.paid && room.playing && !room.lastBuzz;
+  const available = canPlay && started && players.length > 1 && !pending;
   const cancel = () => setPicked(null);
-  useEffect(() => { setPicked(null); }, [generation, room.syncId, canPlay]);
+  useEffect(() => { setPicked(null); setConfirm(null); }, [generation, room.syncId, canPlay]);
+  function openMenu(kind = null) {
+    cancel();
+    setConfirm(kind);
+    dialog.current?.showModal();
+  }
   async function play(kind, target) {
-    if (!canPlay || sending.current) return;
+    if (!available || sending.current || !hand?.includes(kind) || spent.has(kind)) return;
     sending.current = true;
     setPending(true);
     cancel();
@@ -31,35 +46,19 @@ export function useJokers(game, room, report) {
     catch (error) { report(error.message); }
     finally { sending.current = false; setPending(false); }
   }
-  const choose = picked && canPlay ? uid => play(picked, uid) : null;
-  return { generation, pending, picked, choose, cancel, play, setPicked, canPlay };
-}
-
-export default function JokerMenu({ game, room, players, actions, clock }) {
-  const { generation, picked, pending, cancel, play, setPicked, canPlay } = actions;
-  const [hand, setHand] = useState(null);
-  const [retry, setRetry] = useState(0);
-  const [confirm, setConfirm] = useState(null);
-  const [notice, setNotice] = useState('');
-  const [started, setStarted] = useState(false);
-  const dialog = useRef(null);
-  const previousGeneration = useRef(generation);
-  const uid = game.me.uid;
-  const latest = room.jokers?.events.at(-1);
-  const spent = new Set(room.jokers?.events.filter(e => e.by === uid).map(e => e.kind));
-  const shield = room.jokers?.mirrors.includes(uid);
-  const stamp = room.updatedAt?.toMillis?.();
-  const names = useRef(players);
-  names.current = players;
+  function playOn(kind, target) {
+    if (kind === 'mirror' || JOKERS[kind].group) openMenu(kind);
+    else play(kind, target);
+  }
   useEffect(() => {
+    if (!room.paid) return;
     let active = true;
-    setHand(null);
-    setConfirm(null);
+    setDeal(null);
     jokerRequest(game, generation, 'deal')
-      .then(result => { if (active) setHand(result.cards); })
-      .catch(() => { if (active) setHand([]); });
+      .then(result => { if (active) setDeal({ generation, cards: result.cards }); })
+      .catch(() => { if (active) setDeal({ generation, cards: [] }); });
     return () => { active = false; };
-  }, [game, generation, retry]);
+  }, [game, room.paid, generation, retry]);
   useEffect(() => {
     if (!canPlay) { setStarted(false); return; }
     const delay = stamp - clock.now();
@@ -74,6 +73,38 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
   }, [picked, setPicked]);
+  return { generation, hand, spent, available, playOn, play, openMenu, dialog,
+    confirm, setConfirm, picked, setPicked, cancel, setRetry };
+}
+
+export function WebcamJokers({ player, actions }) {
+  const { hand, spent, available, playOn, openMenu } = actions;
+  if (!hand) return null;
+  if (!hand.length) return <button className="bt-joker-retry" aria-label="Réessayer le tirage des jokers" onClick={() => openMenu()}>↻</button>;
+  return <div className="bt-joker-rail" role="group" aria-label={'Mes jokers · ' + player.name}>
+    {hand.map(kind => {
+      const card = JOKERS[kind];
+      const used = spent.has(kind);
+      const target = card.group ? 'Tous les adversaires' : kind === 'mirror' ? 'Me protéger' : 'Viser ' + player.name;
+      const label = card.name + ' · ' + (used ? 'Déjà utilisé' : target);
+      return <button type="button" key={kind} aria-label={label} title={label + ' — ' + card.text}
+        disabled={!available || used} data-used={used} onClick={() => playOn(kind, player.uid)}>
+        <i aria-hidden="true">{card.icon}</i>
+        {!used && (card.group ? <Users aria-hidden="true" /> : kind === 'mirror' && <Shield aria-hidden="true" />)}
+      </button>;
+    })}
+  </div>;
+}
+
+export default function JokerMenu({ game, room, players, actions, clock }) {
+  const { generation, hand, spent, available, play, openMenu, dialog,
+    confirm, setConfirm, picked, setPicked, cancel, setRetry } = actions;
+  const [notice, setNotice] = useState('');
+  const previousGeneration = useRef(generation);
+  const latest = room.jokers?.events.at(-1);
+  const shield = room.jokers?.mirrors.includes(game.me.uid);
+  const names = useRef(players);
+  names.current = players;
   useEffect(() => {
     setNotice('');
     if (previousGeneration.current !== generation) {
@@ -91,8 +122,7 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
     setNotice(card.icon + ' ' + name(latest.by) + ' · ' + card.name + (target ? ' → ' + target : '') + bounce);
     const timer = setTimeout(() => setNotice(''), 3200);
     return () => clearTimeout(timer);
-  }, [generation, latest?.id, clock]); // eslint-disable-line react-hooks/exhaustive-deps
-  const available = canPlay && started && players.length > 1 && !pending;
+  }, [generation, latest?.id, clock, dialog]); // eslint-disable-line react-hooks/exhaustive-deps
   function select(kind) {
     if (kind === 'mirror' || JOKERS[kind].group) { setConfirm(kind); return; }
     dialog.current.close();
@@ -101,9 +131,8 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
       document.querySelector('.bt-feeds')?.scrollIntoView({ block: 'center' });
   }
   return <>
-    <button className="bt-hand" aria-label={'Mes jokers, ' + (3 - spent.size) + ' sur 3'} onClick={() => {
-      cancel(); setConfirm(null); dialog.current.showModal();
-    }}><Layers /><b>Jokers</b>{shield && '🪞'}<i>{3 - spent.size}</i></button>
+    <button className="bt-hand" aria-label={'Mes jokers, ' + (3 - spent.size) + ' sur 3'} onClick={() => openMenu()}>
+      <Layers /><b>Jokers</b>{shield && '🪞'}<i>{3 - spent.size}</i></button>
     <dialog className="bt-jokers" ref={dialog} aria-label="Mes jokers" onClick={e => {
       if (e.target === dialog.current) dialog.current.close();
     }}>
@@ -114,7 +143,7 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
           <button onClick={() => setRetry(n => n + 1)}>Tirage indisponible · Réessayer</button> : <>
           <p>{spent.size === 3 ? 'Le DJ redistribue les jokers en remettant les scores à zéro.' :
             players.length < 2 ? 'En attente d’un adversaire.' : !available ? 'Joue tes cartes pendant la lecture.' :
-              'Choisis une carte, puis touche la webcam de ta cible.'}</p>
+              'Touche un joker à droite de la webcam adverse ou choisis une carte ici.'}</p>
           {hand.map(kind => {
             const card = JOKERS[kind];
             return <button key={kind} className="bt-card-choice" aria-pressed={confirm === kind}

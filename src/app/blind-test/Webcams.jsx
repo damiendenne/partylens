@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CameraOff, Mic, MicOff, RotateCw, Video, VideoOff, Volume2 } from 'lucide-react';
 import { webcamPeer } from './webcamPeer';
+import { WebcamJokers } from './JokerMenu';
 
 const constraints = { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 270 }, frameRate: { ideal: 20 } };
 const labels = {
@@ -109,7 +110,7 @@ function RemoteFeed({ roomRef, me, remote, media, camera, volume }) {
     : <><small>{view.status}</small>{view.error && <Retry retry={retry} name={name} />}</>;
 }
 
-export default function Webcams({ game, players, choose }) {
+export default function Webcams({ game, players, jokers }) {
   const [media, setMedia] = useState(null);
   const [mic, setMic] = useState(false);
   const [camera, setCamera] = useState('pending');
@@ -173,15 +174,19 @@ export default function Webcams({ game, players, choose }) {
     <div className="bt-feeds">
       {players.map(p => {
         const local = p.uid === game.me.uid;
-        return <article key={p.uid + ':' + p.sessionId}>
-          {local ? media && camera === 'on' ? <Feed stream={media} camera={camera} local retry={retry} name={p.name} />
-            : <><div className="bt-camera-placeholder"><b className="bt-avatar" aria-hidden="true">{(p.name || 'Joueur').trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</b><small><CameraOff /> {labels[camera]}</small></div>{['paused', 'denied'].includes(camera) && <Retry retry={retry} name={p.name} />}</>
-            : <RemoteFeed roomRef={game.ref} me={game.me} remote={p} media={media} camera={camera} volume={volumes[p.uid] ?? 1} />}
-          {!local && <label className="bt-volume-control" title={`Volume de ${p.name}`}><Volume2 aria-hidden="true"/><input aria-label={`Volume de ${p.name}`} type="range" min="0" max="1" step="0.1" value={volumes[p.uid] ?? 1} onChange={event => setVolumes(current => ({ ...current, [p.uid]: Number(event.target.value) }))} /></label>}
-          {p.reaction && now - p.reactionAt < 3000 && <b className="bt-feed-reaction" aria-label={`Réaction de ${p.name}`}>{p.reaction}</b>}
-          <span>{p.name}{local && ' · toi'}</span>
-          {!local && choose && <button className="bt-target" onClick={() => choose(p.uid)}
-            aria-label={'Viser ' + p.name}><b>{p.name}</b></button>}
+        const withJokers = !local && !!jokers;
+        return <article key={p.uid + ':' + p.sessionId} className={withJokers ? 'bt-opponent' : undefined}>
+          <div className="bt-feed-image">
+            {local ? media && camera === 'on' ? <Feed stream={media} camera={camera} local retry={retry} name={p.name} />
+              : <><div className="bt-camera-placeholder"><b className="bt-avatar" aria-hidden="true">{(p.name || 'Joueur').trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</b><small><CameraOff /> {labels[camera]}</small></div>{['paused', 'denied'].includes(camera) && <Retry retry={retry} name={p.name} />}</>
+              : <RemoteFeed roomRef={game.ref} me={game.me} remote={p} media={media} camera={camera} volume={volumes[p.uid] ?? 1} />}
+            {!local && <label className="bt-volume-control" title={`Volume de ${p.name}`}><Volume2 aria-hidden="true"/><input aria-label={`Volume de ${p.name}`} type="range" min="0" max="1" step="0.1" value={volumes[p.uid] ?? 1} onChange={event => setVolumes(current => ({ ...current, [p.uid]: Number(event.target.value) }))} /></label>}
+            {p.reaction && now - p.reactionAt < 3000 && <b className="bt-feed-reaction" aria-label={`Réaction de ${p.name}`}>{p.reaction}</b>}
+            <span>{p.name}{local && ' · toi'}</span>
+            {withJokers && jokers.picked && <button className="bt-target" onClick={() => jokers.play(jokers.picked, p.uid)}
+              aria-label={'Viser ' + p.name}><b>{p.name}</b></button>}
+          </div>
+          {withJokers && <WebcamJokers player={p} actions={jokers} />}
         </article>;
       })}
     </div>
