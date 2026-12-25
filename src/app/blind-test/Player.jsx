@@ -26,6 +26,15 @@ function reviewing(room) {
   return !!room.lastBuzz && !!room.syncId?.startsWith('review-') && room.syncId !== REVIEW_PAUSED;
 }
 
+function youtubeErrorMessage(code) {
+  if (code === 2) return 'YouTube refuse ce lien (erreur 2). Vérifie que le lien est complet.';
+  if (code === 5) return 'Le lecteur YouTube de cet appareil ne peut pas lire cette vidéo (erreur 5). Essaie un autre navigateur.';
+  if (code === 100) return 'Cette vidéo est privée ou a été supprimée (erreur 100).';
+  if (code === 101 || code === 150) return 'YouTube bloque la lecture intégrée de cette vidéo sur cet appareil (erreur ' + code + '). Essaie une autre vidéo.';
+  if (code === 153) return 'YouTube ne reçoit pas l’adresse de ce site depuis ton navigateur (erreur 153). Recharge BuzzLive hors navigation privée, puis réessaie sans bloqueur de contenu.';
+  return 'Le lecteur YouTube a rencontré une erreur (' + (Number.isFinite(code) ? 'code ' + code : 'inconnue') + '). Réessaie ou ouvre BuzzLive dans un autre navigateur.';
+}
+
 
 export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound }) {
   const mount = useRef(null);
@@ -488,9 +497,9 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
               retryMuted();
             } else promptPlayback();
           },
-          onError: () => {
+          onError: ({ data }) => {
             if (!active) return;
-            failPlayback('Lecture impossible. Essaie un autre lien YouTube.');
+            failPlayback(youtubeErrorMessage(data));
           },
         },
       });
