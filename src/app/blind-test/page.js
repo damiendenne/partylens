@@ -11,6 +11,8 @@ import JokerMenu, { jokerRequest, useJokers } from './JokerMenu';
 import { playbackClock } from './playbackClock';
 import './blind-test.css';
 import './jokers.css';
+import RoomHelp, { ButtonHints } from './RoomHelp';
+import './room-help.css';
 
 function Brand() {
   return <h1 className="bt-brand"><AudioLines /><span>BuzzLive <b>by PartyLens</b></span></h1>;
@@ -124,16 +126,16 @@ function Lobby({ enter, initialMessage }) {
     </div>
     <form className="bt-card bt-form" id="jouer" onSubmit={submit}>
       <div className="bt-tabs">
-        <button type="button" disabled={busy} aria-pressed={!joining} onClick={() => { setJoining(false); setError(''); }}><Plus /> Créer</button>
-        <button type="button" disabled={busy} aria-pressed={joining} onClick={() => { setJoining(true); setError(''); }}><DoorOpen /> Rejoindre</button>
+        <button type="button" data-tip="Animer un salon en tant que DJ" disabled={busy} aria-pressed={!joining} onClick={() => { setJoining(false); setError(''); }}><Plus /> Créer</button>
+        <button type="button" data-tip="Entrer le code à six chiffres reçu du DJ" disabled={busy} aria-pressed={joining} onClick={() => { setJoining(true); setError(''); }}><DoorOpen /> Rejoindre</button>
       </div>
       <label>Ton pseudo<input autoComplete="nickname" required maxLength={30} value={name} onChange={event => setName(event.target.value)} placeholder="Ex. Camille" /></label>
       {joining ? <label>Code du salon<input key="code" required inputMode="numeric" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} placeholder="6 chiffres" /></label>
         : <label>{trialAvailable === false ? 'Lien YouTube de ton salon' : 'Ton lien YouTube pour l’essai'}<input key="video" required value={video} onChange={event => setVideo(event.target.value)} placeholder="https://youtu.be/…" /></label>}
-      {joining && <div className="bt-media-check"><button type="button" onClick={checkMedia}>Tester caméra et micro</button>{mediaCheck && <small role="status">{mediaCheck}</small>}</div>}
+      {joining && <div className="bt-media-check"><button type="button" data-tip="Vérifier les autorisations de la caméra et du micro avant d’entrer" onClick={checkMedia}>Tester caméra et micro</button>{mediaCheck && <small role="status">{mediaCheck}</small>}</div>}
       <Notice message={error} dismiss={() => setError('')} />
-      <button className="bt-primary" disabled={busy}>{busy ? 'Connexion…' : joining ? 'Rejoindre le salon' : trialAvailable === false ? 'Payer 4,99 € et créer mon salon' : 'Créer mon salon'}</button>
-      {canResume && !joining && <button type="button" className="bt-resume" disabled={resuming} onClick={resume}>
+      <button className="bt-primary" data-tip={joining ? 'Entrer dans le salon avec ce pseudo' : trialAvailable === false ? 'Ouvrir le paiement unique du salon' : 'Tester une manche en solo'} disabled={busy}>{busy ? 'Connexion…' : joining ? 'Rejoindre le salon' : trialAvailable === false ? 'Payer 4,99 € et créer mon salon' : 'Créer mon salon'}</button>
+      {canResume && !joining && <button type="button" className="bt-resume" data-tip="Retrouver ton salon DJ sur ce navigateur" disabled={resuming} onClick={resume}>
         {resuming ? 'Reconnexion au salon…' : 'Reprendre mon salon DJ'}
       </button>}
       {canResume && !joining && <small className="bt-resume-note">Bouton disponible pendant 24 h après le déblocage du salon.</small>}
@@ -468,27 +470,30 @@ function Room({ game, exit }) {
       <span className="bt-lights" aria-hidden="true"><i /><i /><i /></span>
       <h1>BuzzLive by PartyLens</h1>
       <div className="bt-row">
-        {host && <button aria-label="Changer la vidéo YouTube" title="Vidéo YouTube" disabled={held || (!room.paid && room.trialUsed)} onClick={() => room.paid ? setSourceOpen(true) : setPaywall(true)}><SquarePlay /></button>}
-        {host && room.paid && <button aria-label="Ouvrir la file des vidéos" title="File des vidéos YouTube" onClick={() => setQueueOpen(value => !value)}><ListVideo /></button>}
+        {host && <button className="bt-change-video" aria-label="Changer la vidéo YouTube" data-tip={room.paid ? 'Charger une autre vidéo YouTube pour tout le salon' : 'Débloquer le salon pour changer de vidéo'} disabled={held || (!room.paid && room.trialUsed)} onClick={() => room.paid ? setSourceOpen(true) : setPaywall(true)}><SquarePlay /></button>}
+        {host && room.paid && <button className="bt-open-queue" aria-label="Ouvrir la file des vidéos" data-tip={queueOpen ? 'Fermer la file des vidéos' : 'Préparer plusieurs liens YouTube pour les prochaines manches'} onClick={() => setQueueOpen(value => !value)}><ListVideo /></button>}
         {canExpand && <button className="bt-expand" aria-label="Basculer en plein écran" onClick={fullscreen}><Maximize /></button>}
-        <button className="bt-exit" aria-label={host ? 'Fermer le salon' : 'Quitter le salon'} onClick={() => host ? setConfirm(true) : leave()}><LogOut /></button>
+        <button className="bt-exit" data-tip={host ? 'Fermer le salon pour tous les joueurs' : 'Quitter la partie sans fermer le salon'} aria-label={host ? 'Fermer le salon' : 'Quitter le salon'} onClick={() => host ? setConfirm(true) : leave()}><LogOut /></button>
       </div>
     </header>
     <div className="bt-invite">
       <span>{room.paid ? <><span>Salon </span><b>#{room.inviteCode || 'privé'}</b> · {players.length}/{LIMIT}<span> joueurs</span></> : <>Essai gratuit · 1 lien YouTube</>}</span>
+      <RoomHelp host={host} paid={room.paid} canExpand={canExpand}
+        blocked={host && (paymentComplete || (paywall && !room.paid))}
+        onReplay={() => { setQueueOpen(false); setSourceOpen(false); setConfirm(false); jokers.cancel(); }} />
       {room.paid && <JokerMenu game={game} room={room} players={players} actions={jokers} clock={clock} />}
-      {room.paid ? <button onClick={() => setShareOpen(true)}>{copied ? <><Check /> Copié</> : <>Inviter <span>des amis</span> <Plus /></>}</button>
+      {room.paid ? <button className="bt-invite-friends" data-tip="Inviter par QR code, lien ou WhatsApp" onClick={() => setShareOpen(true)}>{copied ? <><Check /> Copié</> : <>Inviter <span>des amis</span> <Plus /></>}</button>
         : <span className="bt-trial-hint">Débloque le salon pour inviter</span>}
-      {room.paid && <div className="bt-reactions" aria-label="Réactions rapides">{['👏','😂','🔥','🎶'].map(emoji => <button key={emoji} aria-label={`Réagir ${emoji}`} onClick={() => react(emoji)}>{emoji}</button>)}</div>}
+      {room.paid && <div className="bt-reactions" aria-label="Réactions rapides">{['👏','😂','🔥','🎶'].map(emoji => <button key={emoji} data-tip={'Afficher ' + emoji + ' sur ta webcam pendant 3 secondes'} aria-label={`Réagir ${emoji}`} onClick={() => react(emoji)}>{emoji}</button>)}</div>}
     </div>
     {shareOpen && <div className="bt-share-overlay" role="dialog" aria-modal="true" aria-labelledby="bt-share-title">
       <section className="bt-share-card"><button className="bt-share-close" aria-label="Fermer" onClick={() => setShareOpen(false)}><X /></button>
         <h2 id="bt-share-title">Inviter tes amis</h2><p>Scanne le QR code ou partage le lien et le code du salon.</p>
         <div className="bt-share-qr"><QRCodeSVG value={new URL(`/buzzlive?code=${room.inviteCode}`, location.origin).href} size={210} level="H" includeMargin /></div>
         <strong className="bt-share-code">Code {room.inviteCode}</strong>
-        <div className="bt-row bt-share-actions"><button onClick={invite}>{copied ? <><Check /> Lien copié</> : <><Share2 /> Copier le lien</>}</button>
+        <div className="bt-row bt-share-actions"><button data-tip="Copier le lien d’invitation dans le presse-papiers" onClick={invite}>{copied ? <><Check /> Lien copié</> : <><Share2 /> Copier le lien</>}</button>
           <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Rejoins mon salon BuzzLive avec le code ${room.inviteCode} : ${new URL(`/buzzlive?code=${room.inviteCode}`, location.origin).href}`)}`}>WhatsApp</a>
-          <button onClick={shareInvite}>Partager…</button></div>
+          <button data-tip="Ouvrir le partage de l’appareil ou copier le lien" onClick={shareInvite}>Partager…</button></div>
       </section></div>}
     {podiumOpen && <div className="bt-share-overlay" role="dialog" aria-modal="true" aria-labelledby="bt-podium-title">
       <section className="bt-share-card bt-podium"><button className="bt-share-close" aria-label="Fermer" onClick={() => setPodiumOpen(false)}><X /></button>
@@ -498,14 +503,14 @@ function Room({ game, exit }) {
       </section></div>}
     {host && sourceOpen && <form onSubmit={change} className="bt-source">
       <input autoFocus aria-label="Lien YouTube" placeholder="Coller un lien YouTube" value={link} onChange={event => setLink(event.target.value)} />
-      <button disabled={held || !link.trim()}><Send /> Charger</button>
+      <button data-tip="Remplacer la vidéo du salon par ce lien YouTube" disabled={held || !link.trim()}><Send /> Charger</button>
       <button type="button" aria-label="Fermer" onClick={() => setSourceOpen(false)}><X /></button>
     </form>}
     {host && room.paid && queueOpen && <section className="bt-queue">
       <button className="bt-queue-close" aria-label="Fermer la file" onClick={() => setQueueOpen(false)}><X /></button>
       <h2>File des vidéos YouTube</h2>
       <form className="bt-queue-add" onSubmit={addQueuedVideo}><input aria-label="Lien YouTube à ajouter à la file" placeholder="Ajouter un lien YouTube à la file" value={queueLink} onChange={event => setQueueLink(event.target.value)} /><button disabled={queueBusy || !queueLink.trim()}>{queueBusy ? 'Vérification…' : 'Ajouter à la file'}</button></form>
-      {!!room.videoQueue?.length && <ol>{room.videoQueue.map((id, index) => <li key={`${id}-${index}`}><span>Vidéo {index + 1}</span><button onClick={() => playQueuedVideo(index)}>Lancer</button></li>)}</ol>}
+      {!!room.videoQueue?.length && <ol>{room.videoQueue.map((id, index) => <li key={`${id}-${index}`}><span>Vidéo {index + 1}</span><button data-tip={'Charger la vidéo ' + (index + 1) + ' dans le lecteur du salon'} onClick={() => playQueuedVideo(index)}>Lancer</button></li>)}</ol>}
     </section>}
     {confirm && <div className="bt-confirm" role="alert">
       <strong>Fermer le salon pour tous les joueurs ?</strong>
@@ -531,7 +536,7 @@ function Room({ game, exit }) {
     <Player room={room} game={game} players={players} host={host} onBuzz={sendBuzz} clock={clock}
       sendingBuzz={sendingBuzz} busy={busy} report={setError} playRound={playRound} />
     <aside className="bt-ranking">
-      <div className="bt-ranking-heading"><h2>Classement</h2><div className="bt-row bt-ranking-tools">{host && <label className="bt-answer-limit">Réponse <select aria-label="Durée pour répondre après le buzzer" value={room.answerTimeLimit ?? 15} disabled={!!buzz} onChange={event => updateDoc(ref, { answerTimeLimit: Number(event.target.value) }).catch(reason => setError(explain(reason)))}>{[5, 10, 15, 20, 30].map(seconds => <option key={seconds} value={seconds}>{seconds} s</option>)}</select></label>}{host && room.paid && <><button title="Afficher le podium" aria-label="Afficher le podium" onClick={() => setPodiumOpen(true)}>🏆</button><button title="Remettre les scores à zéro et redistribuer les jokers" aria-label="Remettre les scores à zéro et redistribuer les jokers" disabled={resetBusy || !!buzz} onClick={resetScores}><RotateCcw /></button></>}</div></div>
+      <div className="bt-ranking-heading"><h2>Classement</h2><div className="bt-row bt-ranking-tools">{host && <label className="bt-answer-limit">Réponse <select data-tip="Temps accordé après le buzz avant de passer automatiquement" aria-label="Durée pour répondre après le buzzer" value={room.answerTimeLimit ?? 15} disabled={!!buzz} onChange={event => updateDoc(ref, { answerTimeLimit: Number(event.target.value) }).catch(reason => setError(explain(reason)))}>{[5, 10, 15, 20, 30].map(seconds => <option key={seconds} value={seconds}>{seconds} s</option>)}</select></label>}{host && room.paid && <><button className="bt-show-podium" data-tip="Voir le podium et partager le classement" aria-label="Afficher le podium" onClick={() => setPodiumOpen(true)}>🏆</button><button className="bt-reset-scores" aria-label="Remettre les scores à zéro et redistribuer les jokers" disabled={resetBusy || !!buzz} onClick={resetScores}><RotateCcw /></button></>}</div></div>
       <ol aria-live="polite">
         {[...players].sort((a,b) => b.score - a.score).map((p,index) => <li key={p.uid}>
           <span>{index + 1}. {p.name}{p.uid === me.uid ? ' (toi)' : ''}</span>
@@ -539,7 +544,7 @@ function Room({ game, exit }) {
             {p.readyFor === room.syncId ? 'Prêt' : p.stalledFor === room.syncId ? 'À activer' : 'Charge…'}
           </small>}
           <strong>{p.score} pt{p.score > 1 ? 's' : ''}</strong>
-          {host && p.uid !== me.uid && <button className="bt-kick" title={'Exclure ' + p.name} aria-label={'Exclure ' + p.name} onClick={() => deleteDoc(doc(ref, 'participants', p.uid)).catch(reason => setError(explain(reason)))}><UserRoundX /></button>}
+          {host && p.uid !== me.uid && <button className="bt-kick" data-tip={'Exclure immédiatement ' + p.name + ' du salon'} aria-label={'Exclure ' + p.name} onClick={() => deleteDoc(doc(ref, 'participants', p.uid)).catch(reason => setError(explain(reason)))}><UserRoundX /></button>}
         </li>)}
       </ol>
     </aside>
@@ -552,6 +557,7 @@ export default function BlindTestPage() {
   const [message, setMessage] = useState('');
   const exit = useRef(note => { setMessage(note); setGame(null); });
   return <main className={game ? "bt bt-active" : "bt"}>
+    <ButtonHints />
     {game ? <Room game={game} exit={exit.current} /> : <Lobby enter={setGame} initialMessage={message} />}
   </main>;
 }

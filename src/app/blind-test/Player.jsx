@@ -600,6 +600,12 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     control.current?.sync();
   }
   const activate = ready && !failure && !held && ((blocked && (playing || preparing)) || (!host && localWaiting));
+  const playbackHint = !ready ? 'Le lecteur YouTube se prépare'
+    : activate ? 'Autoriser la lecture sur cet appareil pour rejoindre les autres'
+    : running && silent ? 'Rétablir le son de la vidéo sur ton appareil'
+    : !host ? running ? 'Resynchroniser ta vidéo avec celle du DJ' : 'Le DJ contrôle la lecture'
+    : preparing || countdown ? 'Annuler le départ pour tout le salon'
+    : playing ? 'Mettre la vidéo en pause pour tout le salon' : 'Préparer les lecteurs puis démarrer ensemble';
   const status = failure ? 'Lecture bloquée' : deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
     : running && !playingId && !activate ? 'Chargement…'
     : activate ? (blocked ? 'Action requise' : 'Préparation…') : running && silent ? 'Vidéo sans son'
@@ -611,16 +617,16 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       {(!videoId || failure) && <div className="bt-empty">
         <Play fill="currentColor" />
         <strong>{failure || (host ? 'Ajoute une vidéo YouTube' : 'Le DJ prépare le premier extrait')}</strong>
-        {failure && <button onClick={() => setAttempt(n => n + 1)}><RotateCw /> Réessayer</button>}
+        {failure && <button data-tip="Recharger le lecteur YouTube sur ton appareil" onClick={() => setAttempt(n => n + 1)}><RotateCw /> Réessayer</button>}
       </div>}
     </div>
     <div className="bt-playback">
       {canBuzz && (effects.button || effects.audio || effects.bomb) ?
-        <span className="bt-penalties">{Object.values(effects).map(e => <b key={e.id} title={JOKERS[e.kind].name}>
+        <span className="bt-penalties">{Object.values(effects).map(e => <b key={e.id} data-tip={JOKERS[e.kind].name + ' · ' + JOKERS[e.kind].text}>
           {JOKERS[e.kind].icon} {Number.isFinite(e.until) ? Math.ceil((e.until - nowMs) / 1000) + ' s' : e.kind === 'bomb' ? '3 s' : '×5'}
         </b>)}</span> : <span role="status" title={status}>{status}</span>}
-      {deciding && host && <button disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
-      {!held && !failure && <button className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
+      {deciding && host && <button data-tip="Continuer à écouter pour vérifier la réponse" disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
+      {!held && !failure && <button data-tip={playbackHint} className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
         {activate ? <><Play /> Activer YouTube</> : running && silent ? <><Volume2 /> Son</> : host ? preparing || countdown ? 'Annuler' : playing ? <><Pause /> Pause</> : <><Play /> Lancer</>
           : running ? <><RotateCw /> Recaler</> : preparing && !waiting.some(p => p.uid === me.uid) ? 'Prêt' : 'Joueur'}
       </button>}
@@ -631,13 +637,13 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       </strong>
       {host && !sendingBuzz && <div className="bt-row">
         {deciding ? <Fragment key="decision">
-          <button disabled={busy} onClick={() => playRound(2)}>+2 points</button>
-          <button disabled={busy} onClick={() => playRound(1)}>+1 point</button>
-          <button disabled={busy} onClick={() => playRound(0)}>Passer</button>
-        </Fragment> : review ? <button disabled={busy} onClick={() => control.current?.verify(false)}><Check /> Décider</button>
+          <button data-tip={'Donner 2 points à ' + buzzed.name + ' et reprendre la partie'} disabled={busy} onClick={() => playRound(2)}>+2 points</button>
+          <button data-tip={'Donner 1 point à ' + buzzed.name + ' et reprendre la partie'} disabled={busy} onClick={() => playRound(1)}>+1 point</button>
+          <button data-tip="Reprendre la partie sans donner de point" disabled={busy} onClick={() => playRound(0)}>Passer</button>
+        </Fragment> : review ? <button data-tip="Arrêter la vérification pour choisir les points" disabled={busy} onClick={() => control.current?.verify(false)}><Check /> Décider</button>
           : <>
-            <button disabled={busy || playing || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Vérifier en vidéo</button>
-            <button disabled={busy || playing} onClick={() => control.current?.verify(false)}><Check /> Réponse vérifiée</button>
+            <button data-tip="Écouter la suite de la vidéo avant de décider" disabled={busy || playing || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Vérifier en vidéo</button>
+            <button data-tip="Choisir les points sans relancer la vidéo" disabled={busy || playing} onClick={() => control.current?.verify(false)}><Check /> Réponse vérifiée</button>
           </>}
       </div>}
     </div> : canBuzz && <JokerBuzzer key={generation + ':' + syncId}

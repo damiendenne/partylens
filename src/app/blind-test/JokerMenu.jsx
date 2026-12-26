@@ -87,7 +87,7 @@ export function WebcamJokers({ player, actions }) {
       const used = spent.has(kind);
       const target = card.group ? 'Tous les adversaires' : kind === 'mirror' ? 'Me protéger' : 'Viser ' + player.name;
       const label = card.name + ' · ' + (used ? 'Déjà utilisé' : target);
-      return <button type="button" key={kind} aria-label={label} title={label + ' — ' + card.text}
+      return <button type="button" key={kind} aria-label={label} data-tip={label + ' · ' + card.text}
         disabled={!available || used} data-used={used} onClick={() => playOn(kind, player.uid)}>
         <i aria-hidden="true">{card.icon}</i>
         {!used && (card.group ? <Users aria-hidden="true" /> : kind === 'mirror' && <Shield aria-hidden="true" />)}
@@ -131,7 +131,7 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
       document.querySelector('.bt-feeds')?.scrollIntoView({ block: 'center' });
   }
   return <>
-    <button className="bt-hand" aria-label={'Mes jokers, ' + (3 - spent.size) + ' sur 3'} onClick={() => openMenu()}>
+    <button className="bt-hand" data-tip="Voir tes trois jokers et découvrir leurs effets" aria-label={'Mes jokers, ' + (3 - spent.size) + ' sur 3'} onClick={() => openMenu()}>
       <Layers /><b>Jokers</b>{shield && '🪞'}<i>{3 - spent.size}</i></button>
     <dialog className="bt-jokers" ref={dialog} aria-label="Mes jokers" onClick={e => {
       if (e.target === dialog.current) dialog.current.close();
@@ -146,7 +146,7 @@ export default function JokerMenu({ game, room, players, actions, clock }) {
               'Touche un joker à droite de la webcam adverse ou choisis une carte ici.'}</p>
           {hand.map(kind => {
             const card = JOKERS[kind];
-            return <button key={kind} className="bt-card-choice" aria-pressed={confirm === kind}
+            return <button key={kind} className="bt-card-choice" data-tip={card.name + ' · ' + card.text} aria-pressed={confirm === kind}
               disabled={!available || spent.has(kind)} onClick={() => select(kind)}>
               <i>{card.icon}</i><span><b>{card.name}</b><small>{card.text}</small></span>
               <em>{spent.has(kind) ? 'Utilisé' : card.group ? 'Tous' : kind === 'mirror' ? 'Moi' : 'Cibler'}</em>

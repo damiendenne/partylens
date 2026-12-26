@@ -12,7 +12,7 @@ const labels = {
 };
 
 function Retry({ retry, name }) {
-  return <button className="bt-retry" aria-label={'Reconnecter la caméra de ' + name} title="Réessayer" onClick={retry}><RotateCw /></button>;
+  return <button className="bt-retry" aria-label={'Reconnecter la caméra de ' + name} onClick={retry}><RotateCw /></button>;
 }
 
 function Feed({ stream, camera, local = false, retry, name, volume = 1 }) {
@@ -167,7 +167,7 @@ export default function Webcams({ game, players, jokers }) {
     <div className="bt-between">
       <h2>Webcams</h2>
       <div className="bt-row">
-        <button disabled={!media?.getAudioTracks().length} aria-label={mic ? 'Couper le micro' : 'Activer le micro'} aria-pressed={mic} onClick={toggleMic}>{mic ? <Mic /> : <MicOff />}</button>
+        <button data-tip={!media?.getAudioTracks().length ? 'Autorise le micro dans ton navigateur pour parler' : undefined} disabled={!media?.getAudioTracks().length} aria-label={mic ? 'Couper le micro' : 'Activer le micro'} aria-pressed={mic} onClick={toggleMic}>{mic ? <Mic /> : <MicOff />}</button>
         <button disabled={camera === 'pending'} aria-label={camera === 'on' ? 'Couper la caméra' : 'Activer la caméra'} aria-pressed={camera === 'on'} onClick={toggleCamera}>{camera === 'on' ? <Video /> : <VideoOff />}</button>
       </div>
     </div>

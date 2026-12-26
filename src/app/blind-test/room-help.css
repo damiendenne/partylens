@@ -1,0 +1,77 @@
+.bt .bt-hint {
+  position: fixed; z-index: 500; width: max-content; max-width: min(295px,calc(100vw - 12px));
+  pointer-events: none; padding: 8px 12px; border-radius: 10px; white-space: normal;
+  background: #302643; border: 1px solid #936ed2; color: #fff;
+  font: 600 13px/1.4 system-ui,sans-serif; text-align: center; overflow-wrap: anywhere;
+  box-shadow: 0 6px 22px #08061177;
+}
+.bt-room button.bt-help {
+  color: #e4ceff; background: #433260; border: 1px solid #765999;
+  min-width: 32px; min-height: 32px; padding: 5px; border-radius: 50%;
+}
+.bt-room button.bt-help:hover:enabled { background: #61478e; }
+.bt-guide {
+  position: fixed; inset: 0; width: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: none;
+  background: transparent; color: #fff; overflow: hidden; overscroll-behavior: contain;
+  text-align: left; white-space: normal; font-size: 15px; line-height: 1.4;
+}
+.bt-guide::backdrop { background: transparent; }
+html:has(.bt-guide[open]) { overflow: hidden; }
+.bt-guide-ring {
+  position: absolute; pointer-events: none; border: 2px solid #e8c3ff; border-radius: 15px;
+  box-shadow: 0 0 0 100vmax #050410bf, inset 0 0 10px #b279ff66, 0 0 18px #b279ff;
+}
+.bt-guide-card {
+  position: absolute; width: min(370px,calc(100% - 20px)); max-height: calc(100% - 20px);
+  overflow: auto; overscroll-behavior: contain; padding: 13px 18px 17px;
+  background: linear-gradient(135deg,#302445,#1d192e 75%);
+  border: 1px solid #b487ff; border-radius: 20px; box-shadow: 0 14px 40px #06010cab;
+}
+.bt-guide-meta, .bt-guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.bt-guide-meta b { color: #d7b4ff; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.bt-guide-progress { height: 4px; background: #ffffff19; border-radius: 8px; overflow: hidden; }
+.bt-guide-progress i { display: block; height: 100%; background: linear-gradient(90deg,#bd88ff,#ff9cd7); }
+.bt-guide-step { margin: 14px 0 17px; }
+.bt .bt-guide-step h2 { display: block; font-size: 21px; line-height: 1.15; font-weight: 800; margin: 0 0 7px; color: white; }
+.bt .bt-guide-step p { font-size: 15px; line-height: 1.43; color: #e2ddf2; margin: 0; }
+.bt .bt-guide button { min-height: 36px; border-radius: 10px; color: #ede3ff; font: 650 14px/1.2 system-ui,sans-serif; }
+.bt .bt-guide-meta button { color: #e5dcf5; font-size: 13px; padding: 5px; }
+.bt .bt-guide-nav button { min-height: 41px; padding: 7px 12px; background: #403650; }
+.bt .bt-guide-nav .bt-guide-next { background: #d8b8ff; color: #211331; }
+.bt .bt-guide-nav button:hover:enabled { filter: brightness(1.13); }
+.bt .bt-guide-nav button:disabled { visibility: hidden; }
+.bt-example { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 750; margin-top: 8px; color: #edccff; }
+.bt-example i { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(ellipse at 40% 15%,#ffbda8,#ff243e 45%,#ab0924); box-shadow: 0 2px 0 #800d28; }
+@media (prefers-reduced-motion: no-preference) {
+  .bt-guide-progress i { transition: width .2s ease-out; }
+  .bt-guide-step, .bt-hint { animation: bt-help-in .16s ease-out; }
+  @keyframes bt-help-in { from { opacity: 0; transform: translateY(4px); } }
+}
+@media (max-width: 460px) {
+  .bt-room .bt-invite { padding-inline: 5px; font-size: 12px; }
+  .bt-room .bt-invite > button { padding-inline: 4px; min-width: 28px; }
+  .bt-room .bt-invite > button.bt-help { min-height: 28px; padding: 4px; }
+  .bt-invite .bt-trial-hint { display: none; }
+  .bt-room .bt-guide-card { padding: 10px 12px 12px; }
+  .bt-room .bt-guide-nav button { padding: 7px 9px; }
+  .bt-room .bt-ranking-heading { flex-wrap: wrap; }
+}
+@media (max-width: 355px) {
+  .bt-room .bt-guide-step { margin: 8px 0 11px; }
+  .bt-room .bt-guide-step h2 { font-size: 18px; }
+  .bt-room .bt-guide-step p { font-size: 14px; line-height: 1.35; }
+}
+@media (max-height: 550px) {
+  .bt-guide-card { padding: 6px 12px 10px; width: min(390px,calc(100% - 20px)); border-radius: 14px; }
+  .bt-guide-step { margin: 8px 0 10px; }
+  .bt .bt-guide-step h2 { font-size: 17px; margin-bottom: 4px; }
+  .bt .bt-guide-step p { font-size: 13px; line-height: 1.32; }
+  .bt .bt-guide button { min-height: 30px; font-size: 13px; }
+  .bt .bt-guide-nav button { min-height: 34px; }
+  .bt-room .bt-ranking-heading { flex-wrap: wrap; }
+}
+.bt-room .bt-guide-narrow { padding: 7px 10px 10px; }
+.bt-room .bt-guide-narrow .bt-guide-meta b { font-size: 10px; }
+.bt-room .bt-guide-narrow .bt-guide-nav button { padding: 3px 5px; font-size: 12px; }
+.bt-room .bt-guide-narrow .bt-guide-nav svg { display: none; }
