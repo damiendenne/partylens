@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Info, ShieldAlert, X } from "lucide-react";
 import { DIALOG_EVENT } from "@/lib/dialogs";
 
@@ -9,6 +9,11 @@ export default function DialogLayer({ darkMode }) {
   const dialog = dialogs[0];
   const isConfirm = dialog?.kind === "confirm";
   const isDestructive = isConfirm && /supprimer|refuser|clôturer|annuler|déconnecter|remboursement/i.test(dialog.message);
+
+  const close = useCallback((result) => {
+    dialog?.resolve?.(result);
+    setDialogs((current) => current[0] === dialog ? current.slice(1) : current);
+  }, [dialog]);
 
   useEffect(() => {
     const handleDialog = (event) => {
@@ -30,18 +35,11 @@ export default function DialogLayer({ darkMode }) {
   useEffect(() => {
     if (!dialog) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isConfirm) close(false);
+      if (event.key === "Escape" && !event.repeat) close(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-    // The active dialog changes when the queue advances.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dialog, isConfirm]);
-
-  const close = (result) => {
-    dialog?.resolve?.(result);
-    setDialogs((current) => current.slice(1));
-  };
+  }, [dialog, close]);
 
   if (!dialog) return null;
 
@@ -60,7 +58,7 @@ export default function DialogLayer({ darkMode }) {
         aria-describedby="partylens-dialog-message"
         aria-modal="true"
         role={isConfirm ? "alertdialog" : "dialog"}
-        className={`w-full max-w-md overflow-hidden rounded-[26px] border shadow-[0_24px_90px_rgba(0,0,0,.4)] animate-in zoom-in-95 duration-150 ${
+        className={`w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-[26px] border shadow-[0_24px_90px_rgba(0,0,0,.4)] animate-in zoom-in-95 duration-150 ${
           darkMode
             ? "border-[#D080A0]/35 bg-[#170f1c] text-white"
             : "border-[#e8cbd8] bg-white text-[#2c1a28]"

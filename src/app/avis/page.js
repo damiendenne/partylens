@@ -16,15 +16,18 @@ export default function AvisPage() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("idle");
   const [feedbacks, setFeedbacks] = useState([]);
+  const [feedState, setFeedState] = useState("loading");
+  const [retry, setRetry] = useState(0);
 
   // Lecture des avis en temps réel (limité aux 10 derniers)
   useEffect(() => {
     const q = query(collection(db, "publicFeedbacks"), orderBy("createdAt", "desc"), limit(10));
     const unsub = onSnapshot(q, (snap) => {
       setFeedbacks(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
+      setFeedState("ready");
+    }, () => setFeedState("error"));
     return () => unsub();
-  }, []);
+  }, [retry]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,8 +36,8 @@ export default function AvisPage() {
     try {
       await ensureGuestSession();
       await addDoc(collection(db, "publicFeedbacks"), {
-        name: name || "Anonyme",
-        message: message,
+        name: name.trim() || "Anonyme",
+        message: message.trim(),
         rating: rating,
         createdAt: serverTimestamp()
       });
@@ -149,6 +152,7 @@ export default function AvisPage() {
                   <input 
                     type="text" 
                     placeholder="Votre Nom ou Pseudonyme" 
+                    maxLength={120}
                     value={name} 
                     onChange={e => setName(e.target.value)} 
                     className={`w-full pl-12 pr-4 py-3.5 rounded-xl outline-none transition-all text-xs font-medium border ${
@@ -162,6 +166,7 @@ export default function AvisPage() {
                 <textarea 
                   required 
                   placeholder="Partagez votre expérience PartyLens..." 
+                  maxLength={3000}
                   rows={4} 
                   value={message} 
                   onChange={e => setMessage(e.target.value)} 
@@ -198,7 +203,9 @@ export default function AvisPage() {
             </h2>
             
             <div className="max-h-[520px] overflow-y-auto pr-2 space-y-4 custom-scrollbar">
-              {feedbacks.length === 0 ? (
+              {feedState === "error" ? <p role="alert">Avis indisponibles. <button className="underline" onClick={() => { setFeedState("loading"); setRetry(n => n + 1); }}>Réessayer</button></p>
+                : feedState === "loading" ? <p role="status">Chargement des avis…</p>
+                : feedbacks.length === 0 ? (
                 <div className={`p-6 rounded-2xl text-center border shadow-sm ${
                   darkMode ? 'bg-white/[0.02] border-white/5 text-slate-400' : 'bg-[#eaeaea] border-slate-300/60 text-slate-600'
                 }`}>

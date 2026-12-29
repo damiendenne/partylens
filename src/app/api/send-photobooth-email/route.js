@@ -59,7 +59,7 @@ export async function POST(request) {
     await adminDb.collection('photoboothEmails').doc(email.toLowerCase()).set({ email: email.toLowerCase(), eventId, createdAt: new Date() }, { merge: true });
 
     // 2. Envoi de l'e-mail via Resend
-    const data = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    const result = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'PartyLens <contact@partylens.fr>',
       to: [email],
       subject: '📸 Merci d’avoir utilisé le photobooth PartyLens !',
@@ -112,11 +112,14 @@ export async function POST(request) {
       ],
     });
 
-    return NextResponse.json({ success: true, data });
+    if (result?.error || !result?.data?.id) {
+      return NextResponse.json({ error: "L’e-mail n’a pas été accepté. Vérifie l’adresse et réessaie." }, { status: 502 });
+    }
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Erreur Resend API :", error);
     return NextResponse.json(
-      { error: error.message || "Erreur interne lors de l'envoi de l'e-mail" }, 
+      { error: "Impossible d’envoyer la photo pour le moment. Réessaie dans un instant." },
       { status: 500 }
     );
   }

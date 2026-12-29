@@ -87,6 +87,8 @@ export async function POST(req) {
         // A duplicate notification must not restart the DJ window or change the video clock.
         if (!room.paid) tx.update(roomRef, { paid: true, paidAt: admin.firestore.FieldValue.serverTimestamp() });
       });
+      await eventMarker.update({ status: 'completed', completedAt: admin.firestore.FieldValue.serverTimestamp() });
+      return NextResponse.json({ received: true });
     } else if (purchaseType === 'photobooth_rental') {
       try {
         const reservationId = session.metadata?.reservationId;
@@ -98,23 +100,25 @@ export async function POST(req) {
           const availabilitySnap = await transaction.get(availabilityRef);
           if (!reservationSnap.exists) throw new Error('Réservation photobooth introuvable.');
           const booking = reservationSnap.data();
+          const rentalUserId = session.client_reference_id || session.metadata.userId;
+          if (!rentalUserId || rentalUserId !== booking.userId || (session.metadata.userId && rentalUserId !== session.metadata.userId)) {
+            throw new Error('Compte de location incohérent.');
+          }
           if (booking.stripeSessionId === session.id && booking.paymentStatus === 'paid' && booking.status === 'confirmed') return;
           if (!matchesPendingPayment(booking, session.id, date)) throw new Error("Cette réservation ne correspond plus au paiement.");
           if (availabilitySnap.exists && availabilitySnap.data()?.reservationId !== reservationId) throw new Error('La date photobooth est déjà utilisée.');
+          const userRef = adminDb.collection('users').doc(rentalUserId);
+          const profile = (await transaction.get(userRef)).data();
           transaction.update(reservationRef, { status: 'confirmed', paymentStatus: 'paid', depositStatus: session.metadata?.depositPaymentMethod === 'cheque' ? 'cheque_pending' : 'held', depositPaymentMethod: session.metadata?.depositPaymentMethod || 'card', stripeSessionId: session.id, paymentIntentId: session.payment_intent || '', paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
           transaction.set(availabilityRef, { date, status: 'reserved', label: 'Réservé', reservationId, paymentSessionId: session.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
-          const rentalUserId = session.metadata?.userId || session.client_reference_id;
-          if (rentalUserId) {
-            transaction.set(adminDb.collection('users').doc(rentalUserId), {
-              plan: 'PRO',
-              billingCycle: 'Inclus avec location photobooth',
-              status: 'active',
-              lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
-              photoboothRentalAccess: true,
-              photoboothRentalReservationId: reservationId,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-            }, { merge: true });
-          }
+          transaction.set(userRef, {
+            ...(profile?.plan === 'VIP GOLD' ? {} : { plan: 'PRO', billingCycle: 'Inclus avec location photobooth' }),
+            status: 'active',
+            lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
+            photoboothRentalAccess: true,
+            photoboothRentalReservationId: reservationId,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          }, { merge: true });
         });
         if (customerEmail || reservationEmailFromMetadata(session)) {
           const reservation = (await reservationRef.get()).data();
@@ -207,15 +211,13 @@ export async function POST(req) {
           ]);
           if (!currentEvent.exists) throw new Error('Soirée introuvable pour la commande USB.');
           if (currentEvent.data().userId !== userId) throw new Error('Propriétaire de la soirée incohérent.');
-          if (hasShippingInfo) {
-            transaction.set(adminDb.collection('orders').doc(session.id), {
-              userId, eventId, productType: 'extra_usb_event', shippingInfo,
-              email: customerEmail || '', customerName: shippingInfo.name,
-              items: [{ name: 'Clé USB souvenir', quantity: 1, price: (session.amount_total || 0) / 100 }],
-              amountTotal: session.amount_total || 0, currency: session.currency || 'eur',
-              status: 'paid', stripeSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-          }
+          transaction.set(adminDb.collection('orders').doc(session.id), {
+            userId, eventId, productType: 'extra_usb_event', ...(hasShippingInfo ? { shippingInfo } : {}),
+            email: customerEmail || '', customerName: shippingInfo.name,
+            items: [{ name: 'Clé USB souvenir', quantity: 1, price: (session.amount_total || 0) / 100 }],
+            amountTotal: session.amount_total || 0, currency: session.currency || 'eur',
+            status: 'paid', stripeSessionId: session.id, createdAt: admin.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
           const alreadyCounted = currentMarker.data()?.usbCounted === true;
           transaction.set(eventRef, updateData, { merge: true });
           transaction.set(userRef, {
@@ -253,19 +255,7 @@ export async function POST(req) {
         const cleanPlanName = planName ? planName.trim().toUpperCase() : 'UNIQUE';
         const usbQuantity = (cleanPlanName === 'PRO' ? 1 : 0) + Number(session.metadata?.usbQty || 0);
 
-        await adminDb.collection('users').doc(userId).set({
-          plan: cleanPlanName,
-          usbQuantity,
-          billingCycle: billingCycle || 'Unique',
-          status: "active",
-          lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
-          manualPlanOverride: false,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        // Keep a durable admin history for one-time plan purchases. Recurring
-        // subscription invoices are loaded directly from Stripe on the client page.
-        await adminDb.collection('orders').doc(session.id).set({
+        const order = {
           userId,
           email: customerEmail || '',
           customerName: session.customer_details?.name || session.metadata?.customerName || '',
@@ -279,7 +269,21 @@ export async function POST(req) {
           invoiceNumber: session.invoice || session.id,
           status: 'paid',
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        }, { merge: true });
+        };
+        // The confirmation and access must be saved together.
+        const userRef = adminDb.collection('users').doc(userId);
+        await adminDb.runTransaction(async tx => {
+          const profile = (await tx.get(userRef)).data();
+          tx.set(userRef, {
+            ...(profile?.plan === 'VIP GOLD' ? {} : {
+              plan: cleanPlanName, usbQuantity, billingCycle: order.billingCycle, manualPlanOverride: false,
+            }),
+            status: 'active',
+            lastPaymentDate: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          }, { merge: true });
+          tx.set(adminDb.collection('orders').doc(session.id), order, { merge: true });
+        });
 
         console.log(`✅ Pack ${cleanPlanName} activé pour l'utilisateur ${userId}`);
       }

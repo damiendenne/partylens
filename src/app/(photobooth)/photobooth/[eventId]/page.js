@@ -1130,7 +1130,7 @@ export default function PhotoboothPage({ params }) {
 
   const handleSendEmail = async (e) => {
     e.preventDefault();
-    if (!emailInput) return;
+    if (!emailInput.trim() || isSendingEmail) return;
     setIsSendingEmail(true);
 
     try {
@@ -1139,11 +1139,14 @@ export default function PhotoboothPage({ params }) {
       const response = await fetch('/api/send-photobooth-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ email: emailInput, photoUrl: capturedPhotoUrl, eventId }),
+        body: JSON.stringify({ email: emailInput.trim(), photoUrl: capturedPhotoUrl, eventId }),
       });
 
-      if (!response.ok) {
-        throw new Error("Erreur lors de l'envoi de l'e-mail");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        alert(result?.error || "Impossible d’envoyer la photo. Réessaie dans un instant.");
+        setIsSendingEmail(false);
+        return;
       }
 
       setStep("sent");

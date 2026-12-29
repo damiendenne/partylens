@@ -1,5 +1,6 @@
 "use client";
 import { useEventData } from "@/components/EventBoundary";
+import { fetchGuestbookAudio } from "@/lib/guestbookAudio.mjs";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, use, useRef } from 'react';
 import { db } from '@/lib/firebase';
@@ -62,25 +63,26 @@ export default function GuestbookView({ params }) {
       docPdf.save(`Livre_d_Or_${eventData?.eventName || 'PartyLens'}.pdf`);
     } catch (err) {
       console.error("Erreur export PDF:", err);
+      alert("Impossible de créer le PDF du livre d’or. Réessaie dans un instant.");
     }
     setExporting(false);
   };
 
   const downloadSingleAudio = async (url, filename) => {
     try {
-      const response = await fetch(url);
-      const blob = await response.blob();
+      const { blob, extension } = await fetchGuestbookAudio(url);
       const blobUrl = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = filename;
+      a.download = filename.replace(/\.webm$/, '.' + extension);
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      window.URL.revokeObjectURL(blobUrl);
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60000);
+      return true;
     } catch (err) {
       console.error("Erreur téléchargement audio:", err);
-      window.open(url, '_blank');
+      return false;
     }
   };
 
@@ -88,12 +90,14 @@ export default function GuestbookView({ params }) {
     const audioMessages = messages.filter(m => m.audioUrl);
     if (audioMessages.length === 0) return;
 
+    let failed = 0;
     for (let i = 0; i < audioMessages.length; i++) {
       const m = audioMessages[i];
       const filename = `Vocal_${m.author || 'Invite'}_${i + 1}.webm`;
-      await downloadSingleAudio(m.audioUrl, filename);
+      if (!await downloadSingleAudio(m.audioUrl, filename)) failed++;
       await new Promise(resolve => setTimeout(resolve, 400));
     }
+    if (failed) alert(`Messages vocaux non téléchargés : ${failed}. Réessaie dans un instant.`);
   };
 
   if (loadError) return <main className="p-8" role="alert">Livre d’or indisponible. <button onClick={() => location.reload()}>Réessayer</button></main>;
@@ -242,7 +246,9 @@ export default function GuestbookView({ params }) {
                               <span className="text-[11px] font-black text-[#503214] uppercase tracking-wider">Mémo Vocal</span>
                             </div>
                             <button
-                              onClick={() => downloadSingleAudio(m.audioUrl, `Vocal_${m.author || 'Invite'}_${index + 1}.webm`)}
+                              onClick={async () => {
+                                if (!await downloadSingleAudio(m.audioUrl, `Vocal_${m.author || 'Invite'}_${index + 1}.webm`)) alert("Message vocal indisponible. Réessaie dans un instant.");
+                              }}
                               className="flex items-center gap-1.5 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:scale-105 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md cursor-pointer border border-[#D080A0]"
                             >
                               <DownloadCloud size={14} /> Télécharger

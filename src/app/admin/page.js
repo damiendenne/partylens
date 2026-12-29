@@ -1,6 +1,7 @@
 "use client";
 
 import { canManageEvent } from "@/lib/access.mjs";
+import CheckoutReceipt from "@/components/CheckoutReceipt";
 import { showConfirm } from "@/lib/dialogs";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { useState, useEffect, Suspense } from 'react';
@@ -55,6 +56,8 @@ function AdminContent() {
   const [user, setUser] = useState(null);
   const [userData, setUserData] = useState(null);
   const [myEvents, setMyEvents] = useState([]);
+  const [eventsError, setEventsError] = useState(false);
+  const [receiptSession, setReceiptSession] = useState(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState({ eventName: "", eventDate: "", includeUsb: false });
   const [loading, setLoading] = useState(true);
@@ -92,7 +95,8 @@ function AdminContent() {
       setUserData(null);
       if (!currentUser || currentUser.isAnonymous) {
         setUser(null);
-        router.replace('/login');
+        const redirect = location.pathname + location.search;
+        router.replace('/login?redirect=' + encodeURIComponent(redirect));
         return;
       }
 
@@ -133,6 +137,7 @@ function AdminContent() {
             });
           }
 
+          setEventsError(false);
           setMyEvents(evts);
           if (window.ReactNativeWebView) {
             window.ReactNativeWebView.postMessage(JSON.stringify({
@@ -147,6 +152,7 @@ function AdminContent() {
           setLoading(false);
         }, (error) => {
           console.error("Erreur Firestore events:", error);
+          setEventsError(true);
           setLoading(false);
         });
       }, (error) => {
@@ -169,9 +175,7 @@ function AdminContent() {
     const success = params.get("success");
 
     if (success === "true") {
-      window.history.replaceState({}, document.title, window.location.pathname);
-      setNotify({ show: true, msg: "🎉 ABONNEMENT ACTIVÉ ! MERCI POUR VOTRE CONFIANCE." });
-      setTimeout(() => setNotify({ show: false, msg: "" }), 5000);
+      setReceiptSession(params.get('session_id') || '');
     }
   }, []);
 
@@ -471,6 +475,10 @@ function AdminContent() {
       </div>
 
       <div className="max-w-6xl mx-auto relative z-10 w-full flex-grow">
+        {receiptSession !== null && <CheckoutReceipt kind="order" user={user} sessionId={receiptSession} />}
+        {eventsError && <p role="alert" className="my-8 rounded-xl border border-[#D080A0] p-4 text-center">
+          Impossible de charger tes soirées. <button className="underline" onClick={() => location.reload()}>Réessayer</button>
+        </p>}
 
         {step === 0 && (
           <div>

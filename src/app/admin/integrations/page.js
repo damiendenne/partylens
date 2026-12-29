@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { ArrowLeft, CheckCircle2, Loader2, Moon, Music2, Sun, Unplug } from 'lucide-react';
@@ -47,7 +47,7 @@ export default function IntegrationsPage() {
     }))).catch(() => setError('Certaines connexions sont indisponibles. Réessaie dans un instant.'));
   }, [user]);
 
-  const connect = async (provider) => {
+  const connect = useCallback(async (provider) => {
     if (!user) return;
     setBusy(provider);
     try {
@@ -60,14 +60,14 @@ export default function IntegrationsPage() {
       alert(error.message);
       setBusy('');
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     const provider = new URLSearchParams(window.location.search).get('provider');
-    if (!user || !['youtube', 'spotify'].includes(provider) || status[provider] !== false || autoConnectStarted === provider) return;
+    if (!user || busy || !['youtube', 'spotify'].includes(provider) || status[provider] === undefined || autoConnectStarted === provider) return;
     setAutoConnectStarted(provider);
-    connect(provider);
-  }, [user, status, autoConnectStarted]);
+    if (status[provider] === false) connect(provider);
+  }, [user, status, autoConnectStarted, busy, connect]);
 
   async function change(provider, operation, body) {
     if (!user || busy) return;

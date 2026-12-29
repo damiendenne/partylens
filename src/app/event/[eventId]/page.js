@@ -31,6 +31,7 @@ export default function GuestPage({ params }) {
   const [karaokeNote, setKaraokeNote] = useState("");
   // États pour l'enregistrement vocal (Mémo audio)
   const [recording, setRecording] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
 
@@ -49,6 +50,19 @@ export default function GuestPage({ params }) {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recognitionRef = useRef(null);
+  const recordingAttempt = useRef(0);
+
+  useEffect(() => () => {
+    recordingAttempt.current++;
+    const recorder = mediaRecorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      recorder.stream.getTracks().forEach(track => track.stop());
+    }
+    recognitionRef.current?.abort();
+  }, []);
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
 
   useEffect(() => {
     setMounted(true);
@@ -84,6 +98,9 @@ export default function GuestPage({ params }) {
 
   // Gestion de l'enregistrement vocal + Retranscription texte robuste
   const startRecording = async () => {
+    if (starting || recording || loading) return;
+    setStarting(true);
+    const attempt = ++recordingAttempt.current;
     audioChunksRef.current = [];
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -101,7 +118,7 @@ export default function GuestPage({ params }) {
           for (let i = 0; i < event.results.length; i++) {
             transcript += event.results[i][0].transcript;
           }
-          setGuestMsg(transcript);
+          if (recordingAttempt.current === attempt) setGuestMsg(transcript.slice(0, 3000));
         };
 
         recognition.onerror = (event) => {
@@ -120,8 +137,13 @@ export default function GuestPage({ params }) {
       }
     }
 
+    let stream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (recordingAttempt.current !== attempt) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       const mimeType = MediaRecorder.isTypeSupported('audio/webm')
         ? 'audio/webm'
         : MediaRecorder.isTypeSupported('audio/mp4')
@@ -139,10 +161,14 @@ export default function GuestPage({ params }) {
       };
 
       mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(track => track.stop());
+        if (recordingAttempt.current !== attempt) return;
+        mediaRecorderRef.current = null;
+        setRecording(false);
         const blob = new Blob(audioChunksRef.current, { type: mimeType || 'audio/webm' });
+        if (!blob.size) return alert("Aucun son enregistré. Réessaie.");
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        stream.getTracks().forEach(track => track.stop());
       };
 
       mediaRecorder.start();
@@ -150,17 +176,20 @@ export default function GuestPage({ params }) {
       showNotification("🎙️ Enregistrement & retranscription en cours...");
     } catch (err) {
       console.error("Erreur accès micro (MediaRecorder) :", err);
+      stream?.getTracks().forEach(track => track.stop());
+      if (recordingAttempt.current !== attempt) return;
       if (recognitionRef.current) {
         recognitionRef.current.stop();
       }
       alert("Impossible d'accéder au microphone. Vérifiez vos autorisations.");
+    } finally {
+      if (recordingAttempt.current === attempt) setStarting(false);
     }
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && recording) {
+    if (mediaRecorderRef.current?.state === 'recording') {
       mediaRecorderRef.current.stop();
-      setRecording(false);
 
       if (recognitionRef.current) {
         recognitionRef.current.stop();
@@ -301,7 +330,7 @@ export default function GuestPage({ params }) {
 
   const handleGuestbookSubmit = async (e) => {
     e.preventDefault();
-    if (!guestName.trim() || (!guestMsg.trim() && !audioBlob)) return;
+    if (loading || starting || recording || !guestName.trim() || (!guestMsg.trim() && !audioBlob)) return;
     setLoading(true);
     try {
       await ensureGuestSession();
@@ -309,7 +338,7 @@ export default function GuestPage({ params }) {
 
       if (audioBlob) {
         const extension = audioBlob.type.includes('mp4') ? 'mp4' : 'webm';
-        const audioRef = ref(storage, `events/${eventId}/audio/${Date.now()}_${guestName.trim()}.${extension}`);
+        const audioRef = ref(storage, `events/${eventId}/audio/${Date.now()}_${crypto.randomUUID()}.${extension}`);
         await uploadBytes(audioRef, audioBlob);
         uploadedAudioUrl = await getDownloadURL(audioRef);
       }
@@ -549,6 +578,7 @@ export default function GuestPage({ params }) {
               required
               placeholder="Ton nom / signature"
               value={guestName}
+              maxLength={120}
               onChange={(e) => setGuestName(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
                 darkMode
@@ -559,6 +589,7 @@ export default function GuestPage({ params }) {
             <textarea
               placeholder="Laissez un petit mot écrit ou parlez pour le transcrire ici..."
               value={guestMsg}
+              maxLength={3000}
               onChange={(e) => setGuestMsg(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium h-28 resize-none ${
                 darkMode
@@ -580,9 +611,10 @@ export default function GuestPage({ params }) {
                   key="btn-start"
                   type="button"
                   onClick={startRecording}
+                  disabled={starting || loading}
                   className="flex items-center gap-2 bg-gradient-to-r from-[#D080A0] to-[#D080A0] hover:brightness-105 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all cursor-pointer"
                 >
-                  <Mic size={15} /> Enregistrer la voix
+                  <Mic size={15} /> {starting ? "Ouverture du micro…" : "Enregistrer la voix"}
                 </button>
               )}
 
@@ -613,7 +645,7 @@ export default function GuestPage({ params }) {
 
             <button
               type="submit"
-              disabled={loading || !guestName.trim() || (!guestMsg.trim() && !audioBlob)}
+              disabled={loading || starting || recording || !guestName.trim() || (!guestMsg.trim() && !audioBlob)}
               className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 active:scale-98 transition-all cursor-pointer disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none"
             >
               {loading ? "Envoi en cours..." : "Envoyer et signer le livre d'or"}
@@ -645,6 +677,7 @@ export default function GuestPage({ params }) {
               type="text"
               placeholder="Titre de la chanson"
               value={song}
+              maxLength={240}
               onChange={(e) => setSong(e.target.value)}
               className={`w-full border p-3.5 rounded-xl outline-none transition text-xs font-medium ${
                 darkMode
@@ -666,12 +699,12 @@ export default function GuestPage({ params }) {
           <h2 className={`text-lg font-black italic uppercase tracking-tight mb-5 flex items-center gap-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}><Mic size={20} className="text-[#D080A0]" /> Demande karaoké</h2>
           <form onSubmit={handleKaraokeRequest} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <input value={karaokeFirstName} onChange={(e) => setKaraokeFirstName(e.target.value)} placeholder="Prénom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
-              <input value={karaokeLastName} onChange={(e) => setKaraokeLastName(e.target.value)} placeholder="Nom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+              <input maxLength={80} value={karaokeFirstName} onChange={(e) => setKaraokeFirstName(e.target.value)} placeholder="Prénom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+              <input maxLength={80} value={karaokeLastName} onChange={(e) => setKaraokeLastName(e.target.value)} placeholder="Nom" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
             </div>
-            <input value={karaokeTitle} onChange={(e) => setKaraokeTitle(e.target.value)} placeholder="Titre de la chanson" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
-            <input value={karaokeArtist} onChange={(e) => setKaraokeArtist(e.target.value)} placeholder="Chanteur / artiste" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
-            <textarea value={karaokeNote} onChange={(e) => setKaraokeNote(e.target.value)} placeholder="Autre précision (facultatif)" rows={3} className={`w-full border p-3.5 rounded-xl outline-none text-xs resize-none ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <input maxLength={240} value={karaokeTitle} onChange={(e) => setKaraokeTitle(e.target.value)} placeholder="Titre de la chanson" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <input maxLength={160} value={karaokeArtist} onChange={(e) => setKaraokeArtist(e.target.value)} placeholder="Chanteur / artiste" required className={`w-full border p-3.5 rounded-xl outline-none text-xs ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
+            <textarea maxLength={1000} value={karaokeNote} onChange={(e) => setKaraokeNote(e.target.value)} placeholder="Autre précision (facultatif)" rows={3} className={`w-full border p-3.5 rounded-xl outline-none text-xs resize-none ${darkMode ? 'bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-[#D080A0]' : 'bg-[#f4f4f6] border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-[#D080A0]'}`} />
             <button type="submit" disabled={loading || !karaokeFirstName.trim() || !karaokeLastName.trim() || !karaokeTitle.trim() || !karaokeArtist.trim()} className="w-full py-4 bg-gradient-to-r from-[#D080A0] to-[#D080A0] text-white rounded-xl font-bold uppercase text-xs tracking-wider shadow-lg shadow-[#D080A0]/20 hover:brightness-105 transition-all cursor-pointer disabled:opacity-40">{loading ? "Envoi..." : "Envoyer la demande karaoké"}</button>
           </form>
         </section>}

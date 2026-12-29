@@ -11,6 +11,7 @@ import { ArrowLeft, Download, Image as ImageIcon, Loader2, BookOpen, Play, Sun, 
 import JSZip from 'jszip'; 
 import { buildGuestbookPdf } from '@/lib/guestbookPdf';
 import { prepareMedia } from './prepareMedia';
+import { fetchGuestbookAudio } from '@/lib/guestbookAudio.mjs';
 
 // A code entered at signup links the account without making it an event editor.
 async function galleryAccess(eventId, user) {
@@ -129,39 +130,56 @@ export default function GaleriePage() {
       const folderName = `Souvenirs_${eventName || 'PartyLens'}`.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 100);
       const imgFolder = zip.folder(folderName);
 
+      const skipped = [];
+      let added = 0;
       let next = 0;
       async function addMedia() {
         while (next < mediaItems.length && !request.signal.aborted) {
           const index = next++;
           const item = mediaItems[index];
-          const { blob, extension } = await prepareMedia(item, request.signal);
-          if (request.signal.aborted) return;
-          imgFolder.file(`souvenir_${index + 1}.${extension}`, blob);
+          try {
+            const { blob, extension } = await prepareMedia(item, request.signal);
+            imgFolder.file(`souvenir_${index + 1}.${extension}`, blob);
+            added++;
+          } catch {
+            skipped.push(`Souvenir ${index + 1}`);
+          }
           setCompleted(count => count + 1);
         }
       }
       await Promise.all(Array.from({ length: Math.min(2, mediaItems.length) }, addMedia));
 
       // Only event managers export the guestbook along with the gallery.
-      const guestbookMessages = permissions.manager
-        ? (await getDocs(collection(db, 'events', eventId, 'guestbook'))).docs.map(d => d.data())
-        : [];
-
-      if (guestbookMessages.length > 0) {
-        const pdf = buildGuestbookPdf(eventName, guestbookMessages);
-        imgFolder.file('livre_d_or.pdf', pdf.output('arraybuffer'));
+      let guestbookMessages = [];
+      if (permissions.manager) {
+        try {
+          guestbookMessages = (await getDocs(collection(db, 'events', eventId, 'guestbook'))).docs.map(d => d.data());
+          if (guestbookMessages.length) {
+            const pdf = buildGuestbookPdf(eventName, guestbookMessages);
+            imgFolder.file('livre_d_or.pdf', pdf.output('arraybuffer'));
+            added++;
+          }
+        } catch {
+          skipped.push("Livre d’or");
+        }
       }
 
-      await Promise.all(guestbookMessages.filter((message) => message.audioUrl).map(async (message, index) => {
-        const response = await fetch(message.audioUrl);
-        const blob = await response.blob();
-        imgFolder.file(`audio/livre_d_or_${index + 1}.webm`, blob);
-      }));
+      const voices = guestbookMessages.filter(message => message.audioUrl);
+      for (const [index, message] of voices.entries()) {
+        try {
+          const { blob, extension } = await fetchGuestbookAudio(message.audioUrl, request.signal);
+          imgFolder.file(`audio/livre_d_or_${index + 1}.${extension}`, blob);
+          added++;
+        } catch {
+          skipped.push(`Message vocal ${index + 1}`);
+        }
+      }
 
-      if (mediaItems.length === 0 && guestbookMessages.length === 0) {
-        alert("Aucun souvenir à télécharger !");
+      if (!added) {
+        alert(skipped.length ? "Aucun souvenir récupérable. Réessaie dans un instant." : "Aucun souvenir à télécharger !");
         return;
       }
+      if (skipped.length) imgFolder.file('elements_manquants.txt', skipped.join('\r\n'));
 
       const zipContent = await zip.generateAsync({ type: 'blob', streamFiles: true });
       if (auth.currentUser?.uid !== permissions.uid) return;
@@ -174,6 +192,7 @@ export default function GaleriePage() {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => window.URL.revokeObjectURL(zipUrl), 60000);
+      if (skipped.length) alert("ZIP incomplet. Consulte le fichier elements_manquants.txt et réessaie dans un instant.");
 
     } catch (e) {
       request.abort();
@@ -305,7 +324,7 @@ export default function GaleriePage() {
                   )}
 
                   {/* OVERLAY TÉLÉCHARGEMENT */}
-                  {!isDemo && <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                  {!isDemo && <div className="absolute right-2 bottom-2 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                     <button 
                       onClick={() => downloadSingleMedia(item, index)}
                       className="p-3 bg-gradient-to-r from-[#D080A0] to-[#D080A0] rounded-xl text-white cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-all"
