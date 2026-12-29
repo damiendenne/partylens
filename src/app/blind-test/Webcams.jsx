@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CameraOff, Mic, MicOff, RotateCw, Video, VideoOff, Volume2 } from 'lucide-react';
 import { webcamPeer } from './webcamPeer';
 import { WebcamJokers } from './JokerMenu';
+import { roomMedia } from './media.mjs';
 
-const constraints = { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 270 }, frameRate: { ideal: 20 } };
 const labels = {
   pending: 'Autorisation en attente',
   denied: 'Caméra indisponible',
@@ -126,17 +126,10 @@ export default function Webcams({ game, players, jokers }) {
       setMic(false);
       setMedia(null);
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: constraints });
-      } catch (error) {
-        if (!active) return;
-        if (error.name === 'NotAllowedError') {
-          const permission = await navigator.permissions?.query({ name: 'camera' }).catch(() => null);
-          if (!active) return;
-          if (permission?.state !== 'granted') { setCamera('denied'); return; }
-        }
-        // A missing microphone should not prevent a camera-only connection.
-        try { stream = await navigator.mediaDevices.getUserMedia({ video: constraints }); }
-        catch { if (active) setCamera('denied'); return; }
+        stream = await roomMedia(navigator, () => active);
+      } catch {
+        if (active) setCamera('denied');
+        return;
       }
       if (!active) { stream.getTracks().forEach(t => t.stop()); return; }
       stream.getAudioTracks().forEach(t => { t.enabled = false; });

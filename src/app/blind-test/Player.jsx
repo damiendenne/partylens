@@ -3,6 +3,7 @@ import { collection, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase
 import { Check, Pause, Play, RotateCw, Volume2, Zap } from 'lucide-react';
 import JokerBuzzer from './JokerBuzzer';
 import { activeEffects, JOKERS } from './jokers';
+import { answerPhase, REVIEW_PAUSED } from './round.mjs';
 
 let api;
 function loadYouTube() {
@@ -10,9 +11,21 @@ function loadYouTube() {
   if (!api) api = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { previous?.(); resolve(); };
+    const reset = () => {
+      clearTimeout(deadline);
+      script.onerror = null;
+      window.onYouTubeIframeAPIReady = previous;
+    };
+    const fail = () => {
+      reset();
+      script.remove();
+      api = null;
+      reject(new Error('YouTube est inaccessible.'));
+    };
+    const deadline = setTimeout(fail, 14000);
+    window.onYouTubeIframeAPIReady = () => { reset(); resolve(); previous?.(); };
     script.src = 'https://www.youtube.com/iframe_api';
-    script.onerror = () => { api = null; reject(new Error('YouTube est inaccessible.')); };
+    script.onerror = fail;
     document.head.appendChild(script);
   });
   return api;
@@ -21,10 +34,8 @@ function loadYouTube() {
 const DRIFT = 0.22;
 const SEEK_COOLDOWN = 1800;
 const POLL = 250;
-export const REVIEW_PAUSED = 'review-paused';
-// Keep lastBuzz locked in Firestore while the DJ plays the solution for everyone.
 function reviewing(room) {
-  return !!room.lastBuzz && !!room.syncId?.startsWith('review-') && room.syncId !== REVIEW_PAUSED;
+  return answerPhase(room) === 'review';
 }
 
 function youtubeErrorMessage(code) {
@@ -37,7 +48,7 @@ function youtubeErrorMessage(code) {
 }
 
 
-export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound, clock }) {
+export default function Player({ room, game, players, host, onBuzz, sendingBuzz, busy, report, playRound, clock, onUnlock }) {
   const mount = useRef(null);
   const control = useRef(null);
   const buzzAudio = useRef(null);
@@ -55,19 +66,20 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   const { videoId, syncId, playing } = room;
   const { ref: roomRef, me } = game;
   const buzzed = room.lastBuzz;
-  const hasBuzzed = Boolean(buzzed);
+  const phase = answerPhase(room);
   const buzzedAt = buzzed?.at;
-  const bomb = hasBuzzed && !!activeEffects(room, buzzed.uid, buzzedAt).bomb;
+  const bomb = !!buzzed && !!activeEffects(room, buzzed.uid, buzzedAt).bomb;
   const answerLimit = bomb ? 3 : [5, 10, 15, 20, 30].includes(room.answerTimeLimit) ? room.answerTimeLimit : 15;
   const locked = sendingBuzz || !!buzzed;
-  const review = reviewing(room);
-  const deciding = !!buzzed && syncId === REVIEW_PAUSED && !playing;
+  const review = phase === 'review';
+  const deciding = phase === 'decision';
   const held = locked && !review;
   const preparing = !!syncId && !playing && !held;
   const waiting = players.filter(p => p.readyFor !== syncId);
   const localWaiting = preparing && waiting.some(p => p.uid === me.uid);
   const running = playing && !held && !countdown;
-  const canBuzz = !locked && running && ready && !failure && !blocked && playingId === (syncId || 'legacy');
+  const trialEnded = !room.paid && room.trialUsed;
+  const canBuzz = !trialEnded && !locked && running && ready && !failure && !blocked && playingId === (syncId || 'legacy');
   const [, tick] = useState(0);
   const nowMs = clock.now();
   const effects = activeEffects(room, me.uid, nowMs);
@@ -81,21 +93,21 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
   }, [timed]);
 
   useEffect(() => { playRoundRef.current = playRound; }, [playRound]);
+  const expiredBuzz = useRef(null);
   useEffect(() => {
-    if (!hasBuzzed) { setAnswerSeconds(15); return; }
-    let passed = false;
+    if (phase !== 'answer') { expiredBuzz.current = null; return; }
     function count() {
       const remaining = Math.max(0, answerLimit - (clock.now() - buzzedAt) / 1000);
       setAnswerSeconds(Math.ceil(remaining));
-      if (!remaining && host && !passed && !playing && !sendingBuzz && !busy) {
-        passed = true;
-        playRoundRef.current(0);
+      if (!remaining && host && expiredBuzz.current !== buzzedAt && !playing && !sendingBuzz && !busy) {
+        expiredBuzz.current = buzzedAt;
+        playRoundRef.current(0, true);
       }
     }
     const timer = setInterval(count, 250);
-    setAnswerSeconds(Math.max(0, Math.ceil(answerLimit - (clock.now() - buzzedAt) / 1000)));
+    count();
     return () => clearInterval(timer);
-  }, [answerLimit, buzzedAt, hasBuzzed, host, clock, playing, sendingBuzz, busy]);
+  }, [answerLimit, buzzedAt, phase, host, clock, playing, sendingBuzz, busy]);
 
   useEffect(() => {
     function refresh() {
@@ -154,6 +166,8 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     let announced;
     let retryAfter = 0;
     let writing = false;
+    let pendingDecision;
+    let lastRound = latest.current.room.round ?? 0;
     let startedId;
     let lastCorrection = -Infinity;
     let nextCalibration = 0;
@@ -193,7 +207,16 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       writing = true;
       updateDoc(roomRef, values).catch(() => {
         if (active) report('La commande YouTube n’a pas été transmise. Vérifie ta connexion.');
-      }).finally(() => { writing = false; });
+      }).finally(() => {
+        writing = false;
+        if (!active) return;
+        const pending = pendingDecision;
+        pendingDecision = undefined;
+        const buzz = latest.current.room.lastBuzz;
+        if (pending && buzz && pending.at === buzz.at && pending.uid === buzz.uid && pending.round === buzz.round) {
+          verify(false);
+        } else if (failed) syncFailure();
+      });
     }
     function stopAt(time, prepare = false, reviewMode = reviewing(latest.current.room)) {
       const id = prepare ? doc(collection(roomRef, 'participants')).id : '';
@@ -206,7 +229,15 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     }
     function verify(play) {
       const current = latest.current.room;
-      if (!host || !current.lastBuzz || writing) return;
+      if (!host || !current.lastBuzz) return;
+      if (writing) {
+        if (!play) pendingDecision = current.lastBuzz;
+        return;
+      }
+      if (failed) {
+        if (!play) stopAt(current.currentTime, false, true);
+        return;
+      }
       if (play) {
         if (current.playing || reviewing(current)) return;
         stopAt(current.currentTime, true, true);
@@ -260,7 +291,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       setFailure(message);
       // Errors may arrive before onReady, or while a DJ command is in flight.
       // Keep listening for a new syncId until the player is retried or replaced.
-      control.current = { sync: syncFailure };
+      control.current = { sync: syncFailure, verify };
       syncFailure();
     }
     function syncFailure() {
@@ -384,11 +415,21 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
       const time = player.getCurrentTime() || 0;
       const id = current.syncId;
       const nextGeneration = current.jokers?.generation ?? 0;
-      if (activeGeneration !== nextGeneration) {
+      if (!current.paid && current.trialUsed) {
+        cancelStart();
+        setPlayingId(null);
+        if (state === 1 || state === 3) pause();
+        return;
+      }
+      if (activeGeneration !== nextGeneration || lastRound !== (current.round ?? 0)) {
         activeGeneration = nextGeneration;
+        lastRound = current.round ?? 0;
         // A remote score reset stops playback. Don't interpret a still-playing
         // iframe as a manual click on YouTube's start button.
-        if (!current.playing && !id) pause();
+        if (!current.playing && !id) {
+          pause();
+          if (current.currentTime === 0 && time > DRIFT) seek(0);
+        }
       }
       if (hold.current || !current.playing) {
         setPlayingId(null);
@@ -508,7 +549,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
         if (current.playing || current.syncId) {
           pause();
           const inPlayback = current.playing && scheduled === undefined;
-          stopAt(inPlayback ? player.getCurrentTime() : current.currentTime, false, inPlayback && reviewing(current));
+          stopAt(inPlayback ? player.getCurrentTime() : current.currentTime, false, reviewing(current));
         } else {
           const state = player.getPlayerState();
           const time = state === -1 || state === 5 ? current.currentTime : player.getCurrentTime();
@@ -606,7 +647,7 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
     : !host ? running ? 'Resynchroniser ta vidéo avec celle du DJ' : 'Le DJ contrôle la lecture'
     : preparing || countdown ? 'Annuler le départ pour tout le salon'
     : playing ? 'Mettre la vidéo en pause pour tout le salon' : 'Préparer les lecteurs puis démarrer ensemble';
-  const status = failure ? 'Lecture bloquée' : deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
+  const status = trialEnded ? 'Essai terminé' : failure ? 'Lecture bloquée' : deciding ? 'Décision du DJ' : held ? 'Réponse en cours' : countdown ? 'Départ dans ' + countdown + '…'
     : running && !playingId && !activate ? 'Chargement…'
     : activate ? (blocked ? 'Action requise' : 'Préparation…') : running && silent ? 'Vidéo sans son'
     : preparing ? (waiting.length ? 'En attente de ' + waiting.map(p => p.name).join(', ') : 'Lecteurs prêts')
@@ -626,14 +667,18 @@ export default function Player({ room, game, players, host, onBuzz, sendingBuzz,
           {JOKERS[e.kind].icon} {Number.isFinite(e.until) ? Math.ceil((e.until - nowMs) / 1000) + ' s' : e.kind === 'bomb' ? '3 s' : '×5'}
         </b>)}</span> : <span role="status" title={status}>{status}</span>}
       {deciding && host && <button data-tip="Continuer à écouter pour vérifier la réponse" disabled={busy || !ready || !!failure} onClick={() => control.current?.verify(true)}><Play /> Continuer</button>}
-      {!held && !failure && <button data-tip={playbackHint} className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (host && !room.paid && room.trialUsed) || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
+      {trialEnded && host && <button className="bt-activate" onClick={onUnlock}>Débloquer · 4,99 €</button>}
+      {!trialEnded && !held && !failure && <button data-tip={playbackHint} className={activate || (silent && running) ? 'bt-activate' : ''} disabled={!ready || (!host && !activate && !running)} onClick={() => control.current?.toggle()}>
         {activate ? <><Play /> Activer YouTube</> : running && silent ? <><Volume2 /> Son</> : host ? preparing || countdown ? 'Annuler' : playing ? <><Pause /> Pause</> : <><Play /> Lancer</>
           : running ? <><RotateCw /> Recaler</> : preparing && !waiting.some(p => p.uid === me.uid) ? 'Prêt' : 'Joueur'}
       </button>}
     </div>
-    {locked ? <div className="bt-answer">
+    {locked ? <div className={'bt-answer' + (review && host ? ' bt-review' : '')}>
       <strong role="status"><Zap />
-        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')} {!sendingBuzz && <small className="bt-answer-timer">{bomb && '💣 '}{answerSeconds}s pour décider</small>}</span>
+        <span>{sendingBuzz ? 'Buzz envoyé…' : (buzzed.uid === me.uid ? 'Tu as buzzé !' : buzzed.name + ' a buzzé !')}
+          {!sendingBuzz && <small className="bt-answer-timer">{review ? 'Vérification en vidéo' : deciding ? 'Décision du DJ' :
+            <>{bomb && '💣 '}{answerSeconds} s pour répondre</>}</small>}
+        </span>
       </strong>
       {host && !sendingBuzz && <div className="bt-row">
         {deciding ? <Fragment key="decision">

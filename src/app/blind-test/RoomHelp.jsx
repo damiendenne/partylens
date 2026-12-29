@@ -80,14 +80,14 @@ function tourSteps(host, paid, canExpand) {
     paid && ['.bt-invite-friends', 'Inviter des amis', 'Partage le code à six chiffres, le QR code ou le lien par WhatsApp. Le salon accueille six personnes en comptant le DJ. Les invités jouent gratuitement.'],
     !paid && ['.bt-invite', 'Ton essai gratuit', 'Essaie le buzzer sur une vidéo YouTube. Débloquer ce salon coûte 4,99 € en une fois pour le DJ. Tu pourras alors inviter cinq amis et changer de vidéo.'],
     host && paid && ['.bt-change-video', 'Choisir une vidéo', 'Colle un lien YouTube puis clique sur « Charger ». La vidéo remplace celle en cours. Si YouTube refuse la lecture intégrée, essaie un autre lien.'],
-    host && paid && ['.bt-open-queue', 'Préparer les manches', 'Ajoute tes liens un à un dans la file. Choisis « Lancer » à côté d’une vidéo pour la charger, puis démarre la lecture dans le salon.'],
+    host && paid && ['.bt-open-queue', 'Préparer les manches', 'Ajoute jusqu’à 30 liens dans la file. Choisis « Charger » à côté d’une vidéo, puis « Lancer » dans le salon.'],
     ['.bt-player', 'La vidéo partagée', host
       ? 'Tout le monde regarde le même extrait. Utilise les commandes du salon pour lancer la vidéo ou la mettre en pause pour tous.'
       : 'Le DJ choisit la vidéo et contrôle la lecture. Reste sur cet écran pendant le chargement pour que ton lecteur se prépare.'],
     ['.bt-playback', 'Démarrer ensemble', host
       ? 'Clique sur « Lancer ». Le décompte démarre quand les lecteurs sont prêts. « Annuler » interrompt la préparation et « Pause » arrête la lecture.'
       : 'Si « Activer YouTube » apparaît, touche-le pour autoriser la lecture. Utilise « Son » pour rétablir le son ou « Recaler » si ton extrait est décalé.'],
-    host && ['.bt-answer-limit', 'Le temps de réponse', 'Choisis de 5 à 30 secondes avant le buzz. À zéro, la réponse est passée automatiquement.' + (paid ? ' La lecture reprend sans attribuer de point.' : '')],
+    host && ['.bt-answer-limit', 'Le temps de réponse', 'Choisis de 5 à 30 secondes avant le buzz. Le chrono s’arrête dès que tu vérifies la réponse. Sans intervention de ta part, à zéro, ' + (paid ? 'la vidéo reprend sans attribuer de point.' : 'l’essai se termine.')],
     ['.bt-room > .bt-buzz|.bt-playback', 'Buzzer au bon moment', 'Le bouton rouge apparaît pendant la lecture. Appuie dès que tu reconnais le morceau. Le premier buzz met la vidéo en pause. Donne ta réponse au micro.', 'buzz'],
     host && ['.bt-answer|.bt-playback', 'Vérifier la réponse', 'Choisis « Vérifier en vidéo » pour écouter la suite, puis « Décider ». Si tu connais la réponse, clique directement sur « Réponse vérifiée ».'],
     host && paid && ['.bt-answer|.bt-ranking', 'Attribuer les points', 'Accorde 1 ou 2 points au joueur qui a buzzé, ou choisis « Passer » pour ne rien attribuer. La vidéo reprend pour tout le monde.', 'points'],

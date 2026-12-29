@@ -84,7 +84,8 @@ export async function POST(req) {
       await adminDb.runTransaction(async tx => {
         const room = (await tx.get(roomRef)).data();
         if (!room || room.hostUid !== hostUid) throw new Error('Salon BuzzLive introuvable.');
-        tx.update(roomRef, { paid: true, paidAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+        // A duplicate notification must not restart the DJ window or change the video clock.
+        if (!room.paid) tx.update(roomRef, { paid: true, paidAt: admin.firestore.FieldValue.serverTimestamp() });
       });
     } else if (purchaseType === 'photobooth_rental') {
       try {

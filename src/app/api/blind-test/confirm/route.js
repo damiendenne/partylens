@@ -24,7 +24,7 @@ export async function GET(request) {
       if (!room || room.hostUid !== hostUid) throw new Error('Salon BuzzLive introuvable.');
       if (room.paid) return room.paidAt?.toMillis?.() || Date.now();
       const paidAt = admin.firestore.Timestamp.now();
-      tx.update(roomRef, { paid: true, paidAt, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      tx.update(roomRef, { paid: true, paidAt });
       return paidAt.toMillis();
     });
     return Response.json({ paid: true, roomId, paidAtMs });

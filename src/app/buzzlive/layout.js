@@ -1,6 +1,8 @@
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
 export const metadata = {
   title: 'BuzzLive by PartyLens | Blind test YouTube en ligne',
-  description: 'Crée un salon BuzzLive, invite jusqu’à 6 joueurs et lance un blind test YouTube avec buzzer et classement en direct.',
+  description: 'Crée un salon BuzzLive et lance un blind test YouTube avec buzzer et classement en direct. Jusqu’à 6 joueurs, DJ compris.',
   alternates: { canonical: '/buzzlive' },
   openGraph: {
     type: 'website',

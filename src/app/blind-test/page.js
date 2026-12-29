@@ -5,7 +5,9 @@ import { collection, deleteDoc, doc, getDocFromServer, increment, onSnapshot, ru
 import { QRCodeSVG } from 'qrcode.react';
 import { AudioLines, Check, DoorOpen, LogOut, Maximize, Plus, Send, SquarePlay, X, RotateCcw, Share2, UserRoundX, ListVideo } from 'lucide-react';
 import { beginRoomCheckout, explain, EXPIRY, gameClient, hasSavedHostRoom, invitation, joinGame, LIMIT, openGame, resumeHostGame, forgetSavedHostRoom, noteHostRoomPaid, youtubeId } from './game';
-import Player, { REVIEW_PAUSED } from './Player';
+import Player from './Player';
+import { canResolve, REVIEW_PAUSED } from './round.mjs';
+import { roomMedia } from './media.mjs';
 import Webcams from './Webcams';
 import JokerMenu, { jokerRequest, useJokers } from './JokerMenu';
 import { playbackClock } from './playbackClock';
@@ -50,7 +52,7 @@ function Lobby({ enter, initialMessage }) {
   }, [joining]);
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || resuming) return;
     if (!name.trim()) return setError('Choisis un pseudo pour jouer.');
     const id = youtubeId(video);
     if (!joining && !id) return setError('Colle un lien YouTube pour essayer BuzzLive.');
@@ -77,11 +79,12 @@ function Lobby({ enter, initialMessage }) {
         }
         throw new Error('Le paiement n’a pas pu être ouvert. Réessaie depuis ton salon.');
       }
+      checkoutPopup?.close();
       enter(session);
     } catch (reason) { checkoutPopup?.close(); setError(explain(reason)); setCanResume(hasSavedHostRoom()); setBusy(false); }
   }
   async function resume() {
-    if (resuming) return;
+    if (busy || resuming) return;
     setResuming(true);
     setError('');
     try { enter(await resumeHostGame()); }
@@ -92,22 +95,22 @@ function Lobby({ enter, initialMessage }) {
   async function checkMedia() {
     setMediaCheck('Vérification…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      const stream = await roomMedia(navigator);
       stream.getTracks().forEach(track => track.stop());
-      setMediaCheck('Caméra et micro prêts');
+      setMediaCheck(!stream.getVideoTracks().length ? 'Micro prêt. Tu peux jouer sans caméra.'
+        : !stream.getAudioTracks().length ? 'Caméra prête. Micro indisponible pour le moment.'
+        : 'Caméra et micro prêts');
     } catch (reason) {
       if (reason.name === 'NotAllowedError') setMediaCheck('Autorise caméra et micro dans ton navigateur, puis réessaie.');
-      else {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          stream.getTracks().forEach(track => track.stop());
-          setMediaCheck('Caméra prête. Micro indisponible pour le moment.');
-        } catch { setMediaCheck('Caméra et micro indisponibles sur cet appareil.'); }
-      }
+      else setMediaCheck('Caméra et micro indisponibles sur cet appareil.');
     }
   }
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('resume') === '1') resumeRef.current();
+    const url = new URL(location.href);
+    if (url.searchParams.get('resume') !== '1') return;
+    url.searchParams.delete('resume');
+    window.history.replaceState(window.history.state, '', url.href);
+    resumeRef.current();
   }, []);
   return <div className="bt-lobby">
     <div className="bt-welcome">
@@ -135,7 +138,7 @@ function Lobby({ enter, initialMessage }) {
       {joining && <div className="bt-media-check"><button type="button" data-tip="Vérifier les autorisations de la caméra et du micro avant d’entrer" onClick={checkMedia}>Tester caméra et micro</button>{mediaCheck && <small role="status">{mediaCheck}</small>}</div>}
       <Notice message={error} dismiss={() => setError('')} />
       <button className="bt-primary" data-tip={joining ? 'Entrer dans le salon avec ce pseudo' : trialAvailable === false ? 'Ouvrir le paiement unique du salon' : 'Tester une manche en solo'} disabled={busy}>{busy ? 'Connexion…' : joining ? 'Rejoindre le salon' : trialAvailable === false ? 'Payer 4,99 € et créer mon salon' : 'Créer mon salon'}</button>
-      {canResume && !joining && <button type="button" className="bt-resume" data-tip="Retrouver ton salon DJ sur ce navigateur" disabled={resuming} onClick={resume}>
+      {canResume && !joining && <button type="button" className="bt-resume" data-tip="Retrouver ton salon DJ sur ce navigateur" disabled={busy || resuming} onClick={resume}>
         {resuming ? 'Reconnexion au salon…' : 'Reprendre mon salon DJ'}
       </button>}
       {canResume && !joining && <small className="bt-resume-note">Bouton disponible pendant 24 h après le déblocage du salon.</small>}
@@ -224,6 +227,7 @@ function Room({ game, exit }) {
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [resultsCopied, setResultsCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [sendingBuzz, setSendingBuzz] = useState(false);
@@ -337,7 +341,7 @@ function Room({ game, exit }) {
     if (navigator.share) {
       try { await navigator.share({ title: 'Rejoins mon salon BuzzLive', text: `Entre le code ${room.inviteCode} pour jouer avec nous !`, url: url.href }); }
       catch (reason) { if (reason.name !== 'AbortError') setError('Partage indisponible sur cet appareil.'); }
-    } else await navigator.clipboard.writeText(url.href).then(() => setCopied(true)).catch(() => setError('Copie impossible.'));
+    } else await invite();
   }
   async function resetScores() {
     if (!host || resetBusy || held) return;
@@ -353,21 +357,38 @@ function Room({ game, exit }) {
     const results = ordered.map((p, index) => `${index + 1}. ${p.name} · ${p.score} pt${p.score > 1 ? 's' : ''}`).join('\n');
     try {
       if (navigator.share) await navigator.share({ title: 'Résultats BuzzLive', text: `Résultats de notre blind test BuzzLive\n${results}` });
-      else { await navigator.clipboard.writeText(`Résultats de notre blind test BuzzLive\n${results}`); setCopied(true); }
+      else { await navigator.clipboard.writeText(`Résultats de notre blind test BuzzLive\n${results}`); setResultsCopied(true); setTimeout(() => setResultsCopied(false), 2200); }
     } catch (reason) { if (reason.name !== 'AbortError') setError('Impossible de partager le classement.'); }
   }
-  async function change(event) {
+  async function loadVideo(videoId, queueIndex) {
+    if (!host || held || queueBusy) return;
+    setQueueBusy(true);
+    try {
+      await runTransaction(ref.firestore, async tx => {
+        const current = (await tx.get(ref)).data();
+        if (current?.status !== 'open') throw new Error('Ce salon est fermé.');
+        if (current.lastBuzz) throw new Error('Termine la réponse en cours avant de changer de vidéo.');
+        const change = { videoId, syncId: '', playing: false, currentTime: 0, round: increment(1), updatedAt: serverTimestamp() };
+        if (queueIndex !== undefined) {
+          if (current.videoQueue?.[queueIndex] !== videoId) throw new Error('La file a changé. Sélectionne à nouveau ta vidéo.');
+          change.videoQueue = current.videoQueue.filter((_, i) => i !== queueIndex);
+        }
+        tx.update(ref, change);
+      });
+      setLink('');
+      setSourceOpen(false);
+      setQueueOpen(false);
+      setError('');
+    } catch (reason) { setError(explain(reason)); }
+    finally { setQueueBusy(false); }
+  }
+  function change(event) {
     event.preventDefault();
     if (held) return;
     const videoId = youtubeId(link);
     if (!videoId) return setError('Vérifie ton lien YouTube.');
     if (!room.paid && (room.trialUsed || videoId !== game.room.videoId)) return setPaywall(true);
-    try {
-      await updateDoc(ref, { videoId, syncId: '', playing: false, currentTime: 0, round: increment(1), updatedAt: serverTimestamp() });
-      setLink('');
-      setSourceOpen(false);
-      setError('');
-    } catch (reason) { setError(explain(reason)); }
+    loadVideo(videoId);
   }
   async function addQueuedVideo(event) {
     event.preventDefault();
@@ -381,20 +402,17 @@ function Room({ game, exit }) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Cette vidéo YouTube ne semble pas disponible.');
-      const videoQueue = [...(room.videoQueue || []), videoId].slice(0, 30);
-      await updateDoc(ref, { videoQueue });
+      await runTransaction(ref.firestore, async tx => {
+        const current = (await tx.get(ref)).data();
+        if (current?.status !== 'open') throw new Error('Ce salon est fermé.');
+        const queue = current.videoQueue || [];
+        if (queue.length >= 30) throw new Error('La file contient déjà 30 vidéos. Charge une vidéo pour libérer une place.');
+        tx.update(ref, { videoQueue: [...queue, videoId] });
+      });
       setQueueLink('');
+      setError('');
     } catch (reason) { setError(reason.message || 'Impossible d’ajouter la vidéo.'); }
     finally { setQueueBusy(false); }
-  }
-  async function playQueuedVideo(index) {
-    const videoQueue = [...(room.videoQueue || [])];
-    const [videoId] = videoQueue.splice(index, 1);
-    if (!videoId || !host || held) return;
-    try {
-      await updateDoc(ref, { videoId, videoQueue, syncId: '', playing: false, currentTime: 0, round: increment(1), updatedAt: serverTimestamp() });
-      setSourceOpen(false);
-    } catch (reason) { setError(explain(reason)); }
   }
   async function react(emoji) {
     try { await updateDoc(doc(ref, 'participants', me.uid), { reaction: emoji, reactionAt: Date.now() }); }
@@ -419,19 +437,18 @@ function Room({ game, exit }) {
       setSendingBuzz(false);
     }
   }
-  async function playRound(points) {
-    if (!host || busy || !buzz || sendingBuzz || room.playing) return;
+  async function playRound(points, automatic = false) {
+    if (!host || busy || sendingBuzz || !canResolve(room, buzz, automatic)) return;
     setBusy(true);
     try {
       const resumeSyncId = doc(collection(ref, 'participants')).id;
-      await runTransaction(ref.firestore, async tx => {
+      const endedTrial = await runTransaction(ref.firestore, async tx => {
         const current = (await tx.get(ref)).data();
         if (current?.status !== 'open') throw new Error('Ce salon est fermé.');
-        if (current.lastBuzz?.uid !== buzz.uid || current.lastBuzz.at !== buzz.at ||
-          current.lastBuzz.round !== buzz.round || current.playing) return;
+        if (!canResolve(current, buzz, automatic)) return;
         if (!current.paid) {
-          tx.update(ref, { lastBuzz: null, playing: false, trialUsed: true, updatedAt: serverTimestamp() });
-          return;
+          tx.update(ref, { lastBuzz: null, playing: false, syncId: '', trialUsed: true, updatedAt: serverTimestamp() });
+          return true;
         }
         const winner = doc(ref, 'participants', buzz.uid);
         const row = (await tx.get(winner)).data();
@@ -440,7 +457,7 @@ function Room({ game, exit }) {
         // position, then the host starts playback once the room is ready.
         tx.update(ref, { lastBuzz: null, playing: false, syncId: resumeSyncId, round: increment(1), updatedAt: serverTimestamp() });
       });
-      if (!room.paid) setPaywall(true);
+      if (endedTrial) setPaywall(true);
     } catch (reason) { setError(explain(reason)); }
     finally { setBusy(false); }
   }
@@ -449,14 +466,9 @@ function Room({ game, exit }) {
     const popup = window.open('about:blank', '_blank');
     setCheckoutBusy(true);
     try {
-      const currentToken = await game.auth?.currentUser?.getIdToken();
-      if (!currentToken) throw new Error('Session expirée. Recharge BuzzLive puis réessaie.');
-      const response = await fetch('/api/blind-test/checkout', {
-        method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${currentToken}` },
-        body: JSON.stringify({ roomId: ref.id })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Paiement indisponible.');
+      setError('');
+      const result = await beginRoomCheckout(game);
+      if (!result.url && !result.paid) throw new Error('Paiement indisponible.');
       if (result.url) popup ? popup.location.assign(result.url) : window.location.assign(result.url);
       else popup?.close();
     } catch (reason) {
@@ -468,9 +480,9 @@ function Room({ game, exit }) {
   return <div className="bt-room" ref={roomElement}>
     <header>
       <span className="bt-lights" aria-hidden="true"><i /><i /><i /></span>
-      <h1>BuzzLive by PartyLens</h1>
+      <h1>BuzzLive<span> by PartyLens</span></h1>
       <div className="bt-row">
-        {host && <button className="bt-change-video" aria-label="Changer la vidéo YouTube" data-tip={room.paid ? 'Charger une autre vidéo YouTube pour tout le salon' : 'Débloquer le salon pour changer de vidéo'} disabled={held || (!room.paid && room.trialUsed)} onClick={() => room.paid ? setSourceOpen(true) : setPaywall(true)}><SquarePlay /></button>}
+        {host && <button className="bt-change-video" aria-label="Changer la vidéo YouTube" data-tip={room.paid ? 'Charger une autre vidéo YouTube pour tout le salon' : 'Débloquer le salon pour changer de vidéo'} disabled={held} onClick={() => room.paid ? setSourceOpen(true) : setPaywall(true)}><SquarePlay /></button>}
         {host && room.paid && <button className="bt-open-queue" aria-label="Ouvrir la file des vidéos" data-tip={queueOpen ? 'Fermer la file des vidéos' : 'Préparer plusieurs liens YouTube pour les prochaines manches'} onClick={() => setQueueOpen(value => !value)}><ListVideo /></button>}
         {canExpand && <button className="bt-expand" aria-label="Basculer en plein écran" onClick={fullscreen}><Maximize /></button>}
         <button className="bt-exit" data-tip={host ? 'Fermer le salon pour tous les joueurs' : 'Quitter la partie sans fermer le salon'} aria-label={host ? 'Fermer le salon' : 'Quitter le salon'} onClick={() => host ? setConfirm(true) : leave()}><LogOut /></button>
@@ -499,28 +511,29 @@ function Room({ game, exit }) {
       <section className="bt-share-card bt-podium"><button className="bt-share-close" aria-label="Fermer" onClick={() => setPodiumOpen(false)}><X /></button>
         <span className="bt-confetti" aria-hidden="true">✦　✧　✦　✧　✦</span><h2 id="bt-podium-title">🏆 Podium BuzzLive</h2>
         <ol>{[...players].sort((a,b) => b.score - a.score).map((p,index) => <li key={p.uid}><b>{['🥇','🥈','🥉'][index] || `${index + 1}.`}</b><span>{p.name}</span><strong>{p.score} pt{p.score > 1 ? 's' : ''}</strong></li>)}</ol>
-        <button className="bt-primary" onClick={shareResults}><Share2 /> Partager les résultats</button>
+        <button className="bt-primary" onClick={shareResults}><Share2 /> {resultsCopied ? 'Résultats copiés' : 'Partager les résultats'}</button>
       </section></div>}
     {host && sourceOpen && <form onSubmit={change} className="bt-source">
       <input autoFocus aria-label="Lien YouTube" placeholder="Coller un lien YouTube" value={link} onChange={event => setLink(event.target.value)} />
-      <button data-tip="Remplacer la vidéo du salon par ce lien YouTube" disabled={held || !link.trim()}><Send /> Charger</button>
+      <button data-tip="Remplacer la vidéo du salon par ce lien YouTube" disabled={held || queueBusy || !link.trim()}><Send /> Charger</button>
       <button type="button" aria-label="Fermer" onClick={() => setSourceOpen(false)}><X /></button>
     </form>}
     {host && room.paid && queueOpen && <section className="bt-queue">
       <button className="bt-queue-close" aria-label="Fermer la file" onClick={() => setQueueOpen(false)}><X /></button>
       <h2>File des vidéos YouTube</h2>
       <form className="bt-queue-add" onSubmit={addQueuedVideo}><input aria-label="Lien YouTube à ajouter à la file" placeholder="Ajouter un lien YouTube à la file" value={queueLink} onChange={event => setQueueLink(event.target.value)} /><button disabled={queueBusy || !queueLink.trim()}>{queueBusy ? 'Vérification…' : 'Ajouter à la file'}</button></form>
-      {!!room.videoQueue?.length && <ol>{room.videoQueue.map((id, index) => <li key={`${id}-${index}`}><span>Vidéo {index + 1}</span><button data-tip={'Charger la vidéo ' + (index + 1) + ' dans le lecteur du salon'} onClick={() => playQueuedVideo(index)}>Lancer</button></li>)}</ol>}
+      {!!room.videoQueue?.length && <ol>{room.videoQueue.map((id, index) => <li key={`${id}-${index}`}><span>Vidéo {index + 1}</span><button disabled={held || queueBusy} data-tip={'Charger la vidéo ' + (index + 1) + ' dans le lecteur du salon'} onClick={() => loadVideo(id, index)}>Charger</button></li>)}</ol>}
     </section>}
     {confirm && <div className="bt-confirm" role="alert">
       <strong>Fermer le salon pour tous les joueurs ?</strong>
       <div className="bt-row"><button onClick={() => setConfirm(false)}>Annuler</button><button className="bt-primary" onClick={leave}>Fermer le salon</button></div>
     </div>}
-    <Notice message={error} dismiss={() => setError('')} />
+    {!paywall && <Notice message={error} dismiss={() => setError('')} />}
     {paywall && !room.paid && host && <div className="bt-paywall" role="dialog" aria-modal="true" aria-labelledby="bt-paywall-title">
       <section className="bt-card">
         <button className="bt-paywall-close" aria-label="Fermer" onClick={() => setPaywall(false)}><X /></button>
-        <h2 id="bt-paywall-title">Ton essai gratuit est terminé</h2>
+        <h2 id="bt-paywall-title">{room.trialUsed ? 'Ton essai gratuit est terminé' : 'Débloque ton salon'}</h2>
+        {error && <p role="alert">{error}</p>}
         <p>Débloque ce salon pour poursuivre, inviter des amis, jouer jusqu’à {LIMIT} participants avec le DJ et lancer d’autres liens YouTube.</p>
         <button className="bt-primary" disabled={checkoutBusy} onClick={purchase}>{checkoutBusy ? 'Ouverture du paiement…' : 'Débloquer le salon · 4,99 €'}</button>
         <small>Paiement unique par le DJ. Les invités jouent gratuitement.</small>
@@ -534,7 +547,7 @@ function Room({ game, exit }) {
       </section>
     </div>}
     <Player room={room} game={game} players={players} host={host} onBuzz={sendBuzz} clock={clock}
-      sendingBuzz={sendingBuzz} busy={busy} report={setError} playRound={playRound} />
+      sendingBuzz={sendingBuzz} busy={busy} report={setError} playRound={playRound} onUnlock={() => setPaywall(true)} />
     <aside className="bt-ranking">
       <div className="bt-ranking-heading"><h2>Classement</h2><div className="bt-row bt-ranking-tools">{host && <label className="bt-answer-limit">Réponse <select data-tip="Temps accordé après le buzz avant de passer automatiquement" aria-label="Durée pour répondre après le buzzer" value={room.answerTimeLimit ?? 15} disabled={!!buzz} onChange={event => updateDoc(ref, { answerTimeLimit: Number(event.target.value) }).catch(reason => setError(explain(reason)))}>{[5, 10, 15, 20, 30].map(seconds => <option key={seconds} value={seconds}>{seconds} s</option>)}</select></label>}{host && room.paid && <><button className="bt-show-podium" data-tip="Voir le podium et partager le classement" aria-label="Afficher le podium" onClick={() => setPodiumOpen(true)}>🏆</button><button className="bt-reset-scores" aria-label="Remettre les scores à zéro et redistribuer les jokers" disabled={resetBusy || !!buzz} onClick={resetScores}><RotateCcw /></button></>}</div></div>
       <ol aria-live="polite">

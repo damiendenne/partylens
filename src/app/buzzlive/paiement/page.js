@@ -11,16 +11,24 @@ export default function BuzzLivePaymentReturn() {
   useEffect(() => {
     setOpenedFromSalon(Boolean(window.opener && !window.opener.closed));
     const sessionId = new URLSearchParams(location.search).get('session_id');
+    if (!sessionId) {
+      setMessage('Référence de paiement manquante. Retourne dans ton salon pour vérifier son état.');
+      return;
+    }
     let active = true;
     let attempts = 0;
     let timer;
     const confirm = async () => {
-      if (!sessionId || !active) return;
+      if (!active) return;
       try {
         const response = await fetch('/api/blind-test/confirm?session_id=' + encodeURIComponent(sessionId), { cache: 'no-store' });
         const result = await response.json().catch(() => ({}));
+        if (!active) return;
+        if (response.status === 400) {
+          setMessage(result.error || 'Référence de paiement invalide.');
+          return;
+        }
         if (response.ok && result.paid) {
-          if (!active) return;
           noteHostRoomPaid(result.roomId, result.paidAtMs);
           setConfirmed(true);
           setMessage('Ton salon est débloqué. Retourne dans le salon déjà ouvert, ou reprends-le depuis BuzzLive sur ce navigateur.');
@@ -28,9 +36,10 @@ export default function BuzzLivePaymentReturn() {
         }
       } catch {}
       attempts += 1;
-      if (attempts >= 30) {
-        setMessage('Le paiement est reçu, mais sa confirmation prend plus de temps. Garde cette fenêtre ouverte et réessaie.');
-      } else if (active) timer = setTimeout(confirm, 1500);
+      if (!active) return;
+      if (attempts >= 10) {
+        setMessage('Paiement non confirmé pour le moment. Vérifie à nouveau avant de tenter un autre paiement.');
+      } else timer = setTimeout(confirm, 6000);
     };
     confirm();
     return () => { active = false; clearTimeout(timer); };
