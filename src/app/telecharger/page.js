@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { ArrowLeft, Smartphone } from 'lucide-react';
 import { AndroidDownloadButton } from '@/components/AndroidDownloadButton';
+import { pageMetadata } from '@/lib/seoMetadata';
 
 const ANDROID_APK_URL = 'https://github.com/damiendenne/partylens/releases/download/android-v1.0.0-build7/partylens-v29-20261221.apk';
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/telecharger',
   title: 'Télécharger PartyLens pour Android',
-  description: 'Télécharge et installe l’application PartyLens sur ton téléphone Android.',
-};
+  description: 'Télécharge l’application officielle PartyLens pour Android et suis les étapes d’installation pour scanner tes invitations et accéder à tes événements.',
+  image: '/tutoriel/telecharger.png',
+});
 
 export default function DownloadAppPage() {
   return (

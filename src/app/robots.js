@@ -4,7 +4,8 @@ export default function robots() {
       {
         userAgent: "*",
         allow: ["/"],
-        disallow: ["/api/"],
+        // Keep Cloudflare's email decoding script accessible for rendering.
+        disallow: ["/api/", "/cdn-cgi/l/email-protection"],
       },
     ],
     sitemap: "https://www.partylens.fr/sitemap.xml",
